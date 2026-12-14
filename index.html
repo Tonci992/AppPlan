@@ -191,6 +191,7 @@ html.tm .note{color:#aeb3d6}
 #e_avok[aria-pressed=true]{background:#1d9a55;border-color:#1d9a55;color:#fff}
 #e_ru .pkG{font:900 17px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:14px 0 6px;padding-bottom:4px;border-bottom:2px solid var(--ink)}#e_ru .pkG:first-child{margin-top:2px}
 #e_ru .ops b.opn{font:700 13px/1 'Barlow Condensed',sans-serif;align-self:center;margin-right:2px;text-transform:uppercase}
+.napw{position:relative}.napw textarea{padding-right:44px}.napx{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;background:#e3e6ea;color:#333;font-size:16px;font-weight:700;line-height:32px;padding:0;cursor:pointer}.napx[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -384,7 +385,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v186';
+const VER='v187';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -636,7 +637,7 @@ function openEditor(id,preset,goAcc){
   const A=(k,t,body)=>`<div class="acc" data-acc="${k}"><button type="button" class="acch"><span class="at">${t}</span><span class="as" id="as_${k}"></span><span class="ar">▸</span></button><div class="accb" hidden>${body}</div></div>`;
   $('#pane').innerHTML=`<h3>${id?'Narudžba':'Nova narudžba'}</h3>
   <label for="e_t">KUPAC, OBJEKT - PROIZVOD</label><textarea id="e_t" ${ro} rows="2" enterkeyhint="done">${esc(i.tekst)}</textarea>
-  ${A('nap','Napomena',`<textarea id="e_nap" rows="3" placeholder="Upiši napomenu…" ${ro}>${esc(i.napomena||'')}</textarea>${ro?'':'<button type="button" class="mic" data-mic="e_nap" '+(dict?'':'hidden')+'>🎤 Govori</button>'}`)}
+  ${A('nap','Napomena',`<div class="napw"><textarea id="e_nap" rows="3" placeholder="Upiši napomenu…" ${ro}>${esc(i.napomena||'')}</textarea>${ro?'':'<button type="button" id="e_napx" class="napx" aria-label="Obriši tekst" '+(i.napomena?'':'hidden')+'>✕</button>'}</div>${ro?'':'<button type="button" class="mic" data-mic="e_nap" '+(dict?'':'hidden')+'>🎤 Govori</button>'}`)}
   ${A('faze','Odaberi fazu',`<p class="note" id="e_rus" hidden></p><div id="e_ru"></div>`)}
   ${A('rok','Rok 💥',`<div class="seg" id="e_rok">${DANI.map(d=>`<button data-v="${d[0]}">${d[1]}</button>`).join('')}</div>
     <label>Sat 🕘</label><div class="seg" id="e_sat">${[6,7,8,9,10,11,12,13,14,15,16].map(h=>`<button data-v="${h}">${h}h</button>`).join('')}</div>
@@ -692,7 +693,7 @@ function openEditor(id,preset,goAcc){
       catch(err){uvoz=null;$('#e_xls').textContent='Ne mogu pročitati: '+err.message}};
     if($('#e_xdel'))$('#e_xdel').onclick=async e=>{const b=e.currentTarget;if(!await pitajBrisanje('Obrisati radni nalog s ove narudžbe?'))return;uvoz={brisi:true};$('#e_nal').innerHTML='';b.remove();$('#e_xls').textContent='Radni nalog će biti obrisan kad pritisneš Spremi.';paintSum()};
     $('#e_l').onchange=paintSum;
-    $('#e_nap').oninput=paintSum;if($('#e_avu')){$('#e_avu').oninput=paintSum;$('#e_avi').addEventListener('input',paintSum);$('#e_avok').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');paintSum()}}
+    $('#e_nap').oninput=()=>{const x=$('#e_napx');if(x)x.hidden=!$('#e_nap').value;paintSum()};if($('#e_napx'))$('#e_napx').onclick=()=>{const t=$('#e_nap');t.value='';$('#e_napx').hidden=true;t.focus();paintSum()};if($('#e_avu')){$('#e_avu').oninput=paintSum;$('#e_avi').addEventListener('input',paintSum);$('#e_avok').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');paintSum()}}
     for(const b of document.querySelectorAll('#sheet [data-mic]'))b.onclick=()=>micClick(b);
     $('#e_rt').onchange=e=>{const v=e.target.value;paintSum();if(!v)return;const wd=new Date(v+'T12:00').getDay();if(wd>=1&&wd<=5){rok=DANI[wd-1][0];paint()}else if(!rok){rok=DANI[0][0];paint()}};
     $('#e_sat').onclick=e=>{const b=e.target.closest('button');if(b){sat=sat===b.dataset.v?'':b.dataset.v;if(sat&&!rok){const t=todayIdx();rok=(DANI[t]||DANI[0])[0]}paint()}};
