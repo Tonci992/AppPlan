@@ -189,6 +189,7 @@ html.tm .note{color:#aeb3d6}
 #e_nx{display:none!important}
 #e_ru .pkb[data-dn]{outline:3px solid #1d9a55;box-shadow:0 0 0 6px #1d9a5533}#e_ru .pkb small{font:800 11px/1 Barlow,sans-serif;background:#1d9a55;color:#fff;border-radius:5px;padding:2px 5px;margin-left:4px;vertical-align:middle}
 #e_avok[aria-pressed=true]{background:#1d9a55;border-color:#1d9a55;color:#fff}
+#e_ru .pkG{font:900 17px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:14px 0 6px;padding-bottom:4px;border-bottom:2px solid var(--ink)}#e_ru .pkG:first-child{margin-top:2px}
 </style>
 </head>
 <body>
@@ -230,8 +231,8 @@ const PH=[{id:'f1',n:'Gater',m:['gater','lama']},{id:'f2',n:'Ploha',m:['miranda'
 const PHI=[{id:'f0',n:'Nabava – blokovi'},...PH.map(p=>({id:p.id,n:p.m.length?p.n+' – čeka raspored':p.n}))];
 const PHS=[{id:'izmjeri',n:'Izmjeri sastanak',m:[]},{id:'ponuda',n:'Izračun ponuda',m:[]},{id:'f0',n:'Nabava',m:['f0-ploce','f0-repro']},{id:'ncng',n:'Nalog',m:[]},...PH.flatMap(x=>x.id==='dostava'?[{id:'naplata',n:'Naplata',m:[]},x]:[x])];
 const NAB=[['f0','Blokovi','+ upiši blok'],['f0-ploce','Ploče','+ upiši ploče'],['f0-repro','Potrošno','+ upiši potrošno'],['f0-naruceno','Naručeno','']];
-function pkMerge(a){let out='',buf=null;const fl=()=>{if(buf){out+=`<div class="pk"><div class="pkh">${esc(buf.g)}</div><div class="pkg">${buf.b.join('')}</div></div>`;buf=null}};
-  for(const x of a){if(x.o){const b=x.h.replace(/^<div class="pk"><div class="pkh">.*?<\/div><div class="pkg">/,'').replace(/<\/div><\/div>$/,'');if(!buf||buf.g!==x.g){fl();buf={g:x.g,b:[]}}buf.b.push(b)}else{fl();out+=x.h}}fl();return out}
+function pkMerge(a){let out='',buf=null,cg=null;const fl=()=>{if(buf){out+=`<div class="pk"><div class="pkg">${buf.b.join('')}</div></div>`;buf=null}};
+  for(const x of a){if(x.g!==cg){fl();cg=x.g;out+=`<div class="pkG">${esc(x.g)}</div>`}if(x.o){const b=x.h.replace(/^<div class="pk"><div class="pkh">.*?<\/div><div class="pkg">/,'').replace(/<\/div><\/div>$/,'');if(!buf)buf={b:[]};buf.b.push(b)}else{fl();out+=x.h}}fl();return out}
 const PGRP=[['Kancelarija',['izmjeri','ponuda','f0','ncng']],['Proizvodnja',['f1','f2','f3','f4']],['Završetak',['naplata','dostava','montaza','f5']]];
 const KRAJ=['dostava','f5'];
 const phOf=x=>phsIdx(x);
@@ -382,7 +383,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v184';
+const VER='v185';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
