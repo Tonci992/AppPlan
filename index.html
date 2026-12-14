@@ -329,11 +329,11 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v150';
+const VER='v152';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
-  const pins=isAdmin()?`<div class="h3">PIN-ovi radnika</div><p class="note">Postavi ili promijeni PIN. Uređaji koji su već prijavljeni ostaju prijavljeni.</p><div class="chips">${RAD.map(x=>`<button class="chip" data-act="pin" data-o="${x.id}">${esc(x.n.split(' ')[0])}</button>`).join('')}</div><div class="h3">Uvoz podataka</div><p class="note">Jednom: odaberi datoteku migracija.json koju si dobio. Prebacuje narudžbe iz stare aplikacije.</p><input type="file" id="imp" accept=".json,application/json"><p class="note" id="imp_s"></p>`:'';
+  const pins=isAdmin()?`<div class="h3">PIN-ovi radnika</div><p class="note">Postavi ili promijeni PIN. Uređaji koji su već prijavljeni ostaju prijavljeni.</p><div class="chips">${RAD.map(x=>`<button class="chip" data-act="pin" data-o="${x.id}">${esc(x.n.split(' ')[0])}</button>`).join('')}</div><div class="h3">Uvoz podataka</div><p class="note">Jednom: odaberi datoteku migracija.json koju si dobio. Prebacuje narudžbe iz stare aplikacije.</p><input type="file" id="imp" accept=".json,application/json"><p class="note" style="margin-top:8px">Ili zalijepi kopirani tekst:</p><textarea id="imp_t" rows="4" style="width:100%;font-size:12px" placeholder="Zalijepi ovdje"></textarea><button class="btn" id="imp_go" type="button" style="margin-top:6px">Uvezi zalijepljeno</button><p class="note" id="imp_s"></p>`:'';
   return `<div class="h3" style="margin-top:0">Prijavljeni uređaji</div><ul class="log">${list.length?list.map(([id,u])=>`<li style="grid-template-columns:1fr auto"><span><b>${esc(u.ime||'?')}</b>${id===uid?' · ovaj mobitel':''}<br><span class="lt">${esc(u.uredjaj||'')} · prijava ${u.t?hm(u.t):''}</span></span>${isAdmin()&&id!==uid?`<button class="btn ghost" data-act="ukloni" data-u="${esc(id)}" style="min-height:34px;padding:4px 10px">Odjavi</button>`:'<span></span>'}</li>`).join(''):'<li>Nema uređaja.</li>'}</ul>`+pins}
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
@@ -704,10 +704,12 @@ $('#ja').onclick=openJa;
 $('#hide').onclick=()=>{hideDone=!hideDone;ls('hide',hideDone?'1':'0');render()};
 let qt;$('#qx').onclick=()=>{$('#q').value='';$('#qx').hidden=true;q='';render();$('#q').focus()};$('#q').addEventListener('input',e=>{$('#qx').hidden=!e.target.value;clearTimeout(qt);qt=setTimeout(()=>{q=e.target.value.trim();render()},150)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-$('#main').addEventListener('change',async e=>{if(e.target.id!=='imp'||!e.target.files[0])return;const st=$('#imp_s');
-  try{const d=JSON.parse(await e.target.files[0].text());const ops=[];for(const [path,data] of Object.entries(d))ops.push({op:'set',path,data});
+async function doImport(txt){const st=$('#imp_s');
+  try{const d=JSON.parse(txt);const ops=[];for(const [path,data] of Object.entries(d))ops.push({op:'set',path,data});
     let n=0;for(let k=0;k<ops.length;k+=400){await db.batch(ops.slice(k,k+400));n+=Math.min(400,ops.length-k);st.textContent='Uvezeno '+n+' od '+ops.length+'…'}
-    st.textContent='Gotovo: uvezeno '+n+' zapisa.';toast('Uvoz gotov')}catch(x){st.textContent='Uvoz nije uspio: '+(x.message||x.code||x)}});
+    st.textContent='Gotovo: uvezeno '+n+' zapisa.';toast('Uvoz gotov')}catch(x){st.textContent='Uvoz nije uspio: '+(x.message||x.code||x)}}
+$('#main').addEventListener('change',async e=>{if(e.target.id!=='imp'||!e.target.files[0])return;await doImport(await e.target.files[0].text())});
+$('#main').addEventListener('click',async e=>{if(!e.target.closest('#imp_go')||!isAdmin())return;const t=$('#imp_t').value.trim();if(!t){$('#imp_s').textContent='Prvo zalijepi tekst.';return}await doImport(t)});
 // ---- baza ----
 (async()=>{
   route();
