@@ -241,7 +241,8 @@ const stamp=a=>({u:uid||'',t:Date.now(),a});
 const hist=(i,a)=>{const s=stamp(a);return {zadnji:s,povijest:[...(Array.isArray(i&&i.povijest)?i.povijest:[]).slice(-29),s]}};
 function setLive(cls,txt){const l=$('#live');l.className='live '+cls;l.lastElementChild.textContent=txt;l.hidden=cls==='on'}
 function fmt(t){const k=t.indexOf(' - ');return k>0?'<b>'+esc(t.slice(0,k))+'</b> – '+esc(t.slice(k+3)):esc(t)}
-function rokLabel(i){const d=DANI.find(x=>x[0]===i.rok),dn=String(d?d[1]:i.rok||''),hr=/^\d{1,2}$/.test(i.rokTxt||'')?i.rokTxt:'',h=i.rokSat||hr,dt=hr?'':(i.rokTxt||'');return dn.charAt(0).toUpperCase()+dn.slice(1)+(h?' - '+h+'h':'')+(dt?' · '+dt:'')}
+function ovajTj(r){if(!r||!/^\d{4}-\d{2}-\d{2}$/.test(r))return false;const n=new Date(),p=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7)),[y,m,d]=r.split('-').map(Number),x=(new Date(y,m-1,d)-p)/864e5;return x>=0&&x<7}
+function rokLabel(i){const d=DANI.find(x=>x[0]===i.rok),dn=String(d?d[1]:i.rok||''),hr=/^\d{1,2}$/.test(i.rokTxt||'')?i.rokTxt:'',h=i.rokSat||hr,dt=hr||ovajTj(i.rokDat)?'':(i.rokTxt||'');return dn.charAt(0).toUpperCase()+dn.slice(1)+(h?' - '+h+'h':'')+(dt?' · '+dt:'')}
 const DIDX={pon:0,uto:1,sri:2,cet:3,pet:4};
 const todayIdx=()=>{const d=new Date().getDay();return d>=1&&d<=5?d-1:-1};
 function rokDays(i){const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());if(i.rokDat&&/^\d{4}-\d{2}-\d{2}$/.test(i.rokDat)){const[y,m,d]=i.rokDat.split('-').map(Number);return Math.round((new Date(y,m-1,d)-t0)/864e5)}
@@ -335,7 +336,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v165';
+const VER='v166';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
