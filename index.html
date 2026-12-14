@@ -223,7 +223,7 @@ const ST=[{id:'gater',n:'Gater',c:W,b:'bijela',p:'ploča iz bloka'},{id:'lama',n
  {id:'mitsubishi',n:'Mitsubishi',c:'#1f6fd1'},{id:'man',n:'MAN',c:'#1f6fd1'}];
 const LOGO={mitsubishi:'<span class="lgo" aria-hidden="true"><svg viewBox="-19 -19 38 36" width="30" height="28"><g fill="#e60012"><path d="M0 0L-5.2-9L0-18L5.2-9Z"/><path d="M0 0L-5.2-9L0-18L5.2-9Z" transform="rotate(120)"/><path d="M0 0L-5.2-9L0-18L5.2-9Z" transform="rotate(240)"/></g></svg></span><span class="lgt">Mitsubishi</span>',
  man:'<span class="lgo man" aria-hidden="true">MAN</span><span class="vh">MAN</span>'};
-const PH=[{id:'f1',n:'Gateriranje',m:['gater','lama']},{id:'f2',n:'Ploha',m:['miranda','minali']},{id:'f3',n:'Rezanje',m:['plava','crvena','zuta','zelena','poprecna']},{id:'f4',n:'Obrada',m:['reflerica','linija','klesarija','pjeskarenje']},{id:'dostava',n:'Dostava',m:['mitsubishi','man']},{id:'montaza',n:'Montaža',m:['mon-dejan','mon-danko','mon-adrijano','mon-aleksandar','mon-ivan','mon-mogorovic','mon-edo','mon-dean','mon-nikola','mon-sasa','mon-kristijan','mon-mauricio','mon-david','mon-jakus','mon-luka','mon-lakoseljac','mon-roso','mon-erceg']},{id:'f5',n:'Račun',m:['nap-maja','nap-tonci','f5-kiks']}];
+const PH=[{id:'f1',n:'Gater',m:['gater','lama']},{id:'f2',n:'Ploha',m:['miranda','minali']},{id:'f3',n:'Rezanje',m:['plava','crvena','zuta','zelena','poprecna']},{id:'f4',n:'Obrada',m:['reflerica','linija','klesarija','pjeskarenje']},{id:'dostava',n:'Dostava',m:['mitsubishi','man']},{id:'montaza',n:'Montaža',m:['mon-dejan','mon-danko','mon-adrijano','mon-aleksandar','mon-ivan','mon-mogorovic','mon-edo','mon-dean','mon-nikola','mon-sasa','mon-kristijan','mon-mauricio','mon-david','mon-jakus','mon-luka','mon-lakoseljac','mon-roso','mon-erceg']},{id:'f5',n:'Račun',m:['nap-maja','nap-tonci','f5-kiks']}];
 const PHI=[{id:'f0',n:'Nabava – blokovi'},...PH.map(p=>({id:p.id,n:p.m.length?p.n+' – čeka raspored':p.n}))];
 const PHS=[{id:'izmjeri',n:'Izmjeri sastanak',m:[]},{id:'ponuda',n:'Izračun ponuda',m:[]},{id:'f0',n:'Nabava',m:['f0-ploce','f0-repro']},{id:'ncng',n:'Nalog',m:[]},...PH.flatMap(x=>x.id==='dostava'?[{id:'naplata',n:'Naplata',m:[]},x]:[x])];
 const NAB=[['f0','Blokovi','+ upiši blok'],['f0-ploce','Ploče','+ upiši ploče'],['f0-repro','Potrošno','+ upiši potrošno'],['f0-naruceno','Naručeno','']];
@@ -329,7 +329,7 @@ function nextStep(cur,ruta){const ci=phsIdx(cur);if(ci<0)return null;
 function phBody(p,notes){const inb=p.id==='ncng'?[...inList('ncng'),...inList('raspored')]:inList(p.id);
   if(p.id==='izmjeri')return izmHTML(notes);
   if(p.id==='f0')return NAB.map(([id,n])=>card(id,n,id==='f0-naruceno'?'#6f9a7a':'#6a7075','',inList(id),false,'m',false,id)).join('');
-  const h=(notes?({raspored:'<p class="note">Potvrđene narudžbe. Čekaju daljnji proces.</p>',dostava:'<p class="note">Kad je dostavljeno, prstom povuci narudžbu u DOSTAVLJENO (na dnu) ili je otvori i stisni Sljedeća faza.</p>'}[p.id]||''):'')+(inb.length?card(p.id,p.id==='raspored'?'Potvrđene narudžbe':p.m.length?'Čeka raspored':p.n,'#6a7075','',inb,false,'m',true):'')+(p.id==='montaza'?monFold(p)+monPlac(p):p.m.map(id=>stCard(ST.find(x=>x.id===id))).join(''))+(p.id==='dostava'?card('dost-ok','Dostavljeno','#6f9a7a','',inList('dost-ok'),false,'m',true,'dost-ok'):'')+(p.id==='f5'?avansCard()+zatvCard():'');
+  const h=(inb.length?card(p.id,p.id==='raspored'?'Potvrđene narudžbe':p.m.length?'Čeka raspored':p.n,'#6a7075','',inb,false,'m',true):'')+(p.id==='montaza'?monFold(p)+monPlac(p):p.m.map(id=>stCard(ST.find(x=>x.id===id))).join(''))+(p.id==='dostava'?card('dost-ok','Dostavljeno','#6f9a7a','',inList('dost-ok'),false,'m',true,'dost-ok'):'')+(p.id==='f5'?avansCard()+zatvCard():'');
   return h||(notes?'':'<p class="note" style="margin:0 0 12px 4px">Nema projekata.</p>')}
 function izmHTML(notes=true){const arr=inList('izmjeri'),g=[];for(const i of arr){const k=i.grupa||'Ostalo';if(!g.includes(k))g.push(k)}
   return (g.length?g.map(k=>`<div data-grp="${esc(k)}">`+card(null,k,k==='HITNO'?'#d7261e':'#6a7075','',arr.filter(i=>(i.grupa||'Ostalo')===k),false,'m',true,'izmjeri')+'</div>').join(''):'<p class="note">Nema ništa za izmjeriti.</p>')}
@@ -371,7 +371,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v176';
+const VER='v178';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
