@@ -165,7 +165,7 @@ ul{list-style:none;margin:0;padding:0}
 <div id="toast" role="status"></div>
 <div id="login"><h2>Proizvodnja</h2><p>Klesarija Hrast. Odaberi svoje ime i upiši svoj PIN. Ovaj mobitel će se zapamtiti kao tvoj.</p>
 <div class="seg" id="l_ime" style="justify-content:center;max-width:420px"></div>
-<input id="l_pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN" autocomplete="off" style="font-size:24px;text-align:center;width:160px;padding:10px;border-radius:10px;border:0">
+<input id="l_pin" type="text" name="hrast-kod" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" style="-webkit-text-security:disc;font-size:24px;text-align:center;width:160px;padding:10px;border-radius:10px;border:0">
 <button class="btn" id="l_go">Uđi</button><p id="l_err" style="color:#ff8a8a;min-height:1.2em"></p>
 <button class="tg" id="l_first" style="opacity:.6">Prvo pokretanje (samo Tonči)</button></div>
 <script src="config.js"></script>
@@ -333,7 +333,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v157';
+const VER='v158';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -716,6 +716,9 @@ function paintJa(){const b=$('#ja'),m=users[uid];if(!uid){b.hidden=true;return}b
 $('#ja').onclick=openJa;
 $('#hide').onclick=()=>{hideDone=!hideDone;ls('hide',hideDone?'1':'0');render()};
 let qt;$('#qx').onclick=()=>{$('#q').value='';$('#qx').hidden=true;q='';render();$('#q').focus()};$('#q').addEventListener('input',e=>{$('#qx').hidden=!e.target.value;clearTimeout(qt);qt=setTimeout(()=>{q=e.target.value.trim();render()},150)});
+const noAF=el=>{if(el&&/^(INPUT|TEXTAREA)$/.test(el.tagName)&&el.type!=='file'&&el.getAttribute('autocomplete')!=='off'){el.setAttribute('autocomplete','off');el.setAttribute('data-lpignore','true')}};
+document.querySelectorAll('input,textarea').forEach(noAF);document.addEventListener('focusin',e=>noAF(e.target),true);
+new MutationObserver(m=>{for(const r of m)for(const n of r.addedNodes)if(n.nodeType===1){noAF(n);n.querySelectorAll&&n.querySelectorAll('input,textarea').forEach(noAF)}}).observe(document.documentElement,{childList:true,subtree:true});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 async function doImport(txt){const st=$('#imp_s');
   try{const d=JSON.parse(txt);const ops=[];for(const [path,data] of Object.entries(d))ops.push({op:'set',path,data});
