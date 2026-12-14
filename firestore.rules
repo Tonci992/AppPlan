@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return /databases/$(db)/documents/korisnici/$(request.auth.uid); }
+    function approved() { return signedIn() && exists(me()); }
+    function isAdmin() { return approved() && get(me()).data.osoba == 'tonci'; }
+
+    // PIN-ovi: nitko ih ne može čitati. Postavlja ih samo Tonči (prvi PIN za Tonča jednom, pri prvom pokretanju).
+    match /pin/{osoba} {
+      allow read: if false;
+      allow create: if isAdmin() || (signedIn() && osoba == 'tonci' && !exists(/databases/$(db)/documents/pin/tonci));
+      allow update, delete: if isAdmin();
+    }
+    // Pokušaj prijave uređaja (ime + PIN sažetak). Nitko ne čita.
+    match /prijave/{uid} {
+      allow read: if false;
+      allow create, update: if signedIn() && request.auth.uid == uid;
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+    // Prijavljeni uređaji. Nastaju samo ako PIN odgovara.
+    match /korisnici/{uid} {
+      allow get: if approved() || (signedIn() && request.auth.uid == uid);
+      allow list: if approved();
+      allow create: if signedIn() && request.auth.uid == uid
+        && getAfter(/databases/$(db)/documents/prijave/$(uid)).data.osoba == request.resource.data.osoba
+        && getAfter(/databases/$(db)/documents/prijave/$(uid)).data.h
+           == getAfter(/databases/$(db)/documents/pin/$(request.resource.data.osoba)).data.h;
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+    match /postavke/{id} { allow read, write: if approved(); }
+    match /stavke/{id} { allow read, write: if approved(); }
+    match /obrisano/{id} { allow read, write: if approved(); }
+  }
+}
