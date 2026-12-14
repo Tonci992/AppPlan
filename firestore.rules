@@ -31,6 +31,7 @@ service cloud.firestore {
     }
     match /postavke/{id} { allow read, write: if approved(); }
     match /stavke/{id} { allow read, write: if approved(); }
+    match /kupci/{id} { allow read, write: if approved(); }
     match /obrisano/{id} { allow read, write: if approved(); }
   }
 }
