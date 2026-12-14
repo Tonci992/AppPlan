@@ -339,7 +339,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v170';
+const VER='v171';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -618,7 +618,7 @@ function openEditor(id,preset,goAcc){
   const gs={};for(const x of ST)gs[x.id]=!!(i.gotoviStrojevi||{})[x.id];for(const x of (Array.isArray(i.faze)?i.faze:[]))if(x&&x.st in gs)gs[x.st]=true;
   const rtx=x=>listName(x).replace(' – čeka raspored','')+(gs[x]?' ✓':'');
   const paintRu=()=>{$('#e_ru').innerHTML=PH.map((p,k)=>{const sel=ruta.find(x=>p.m.includes(x)||x===p.id),m=ST.find(x=>x.id===sel);
-    return `<div class="pk"><div class="pkh">${esc(p.n)}</div><div class="pkg">${(p.m.length?p.m:[p.id]).map(id=>{const c=(ST.find(x=>x.id===id)||{}).c||'#6a7075';return `<span class="mw"><button type="button" class="pkb" style="--c:${c};--hc:${tint(c)}" data-ph="${p.id}" data-v="${id}" aria-pressed="${sel===id}">${sel===id?'✓ ':''}${esc(id===p.id?p.n:listName(id))}</button>${sel===id?`<button type="button" class="pkok" data-fok="${id}" aria-pressed="${gs[id]}" aria-label="Stroj gotov" title="Gotovo" ${ro}>✓</button>`:''}</span>`}).join('')}${sel===p.id&&p.m.length?`<button type="button" class="pkb w" data-ph="${p.id}" data-v="${p.id}" aria-pressed="true">čeka raspored</button>`:''}</div>${m&&m.o&&canWrite?`<div class="ops">${m.o.map(o=>`<button type="button" data-m="${m.id}" data-o="${esc(o)}" aria-pressed="${(obr[m.id]||[]).includes(o)}">${esc(o)}</button>`).join('')}</div>`:''}</div>`}).join('');
+    return `<div class="pk"><div class="pkh">${esc(p.n)}</div><div class="pkg">${(p.m.length?(p.id==='montaza'?p.m.filter((x,n)=>n<=p.m.indexOf('mon-ivan')||x===sel):p.m):[p.id]).map(id=>{const c=(ST.find(x=>x.id===id)||{}).c||'#6a7075';return `<span class="mw"><button type="button" class="pkb" style="--c:${c};--hc:${tint(c)}" data-ph="${p.id}" data-v="${id}" aria-pressed="${sel===id}">${sel===id?'✓ ':''}${esc(id===p.id?p.n:listName(id))}</button>${sel===id?`<button type="button" class="pkok" data-fok="${id}" aria-pressed="${gs[id]}" aria-label="Stroj gotov" title="Gotovo" ${ro}>✓</button>`:''}</span>`}).join('')}${sel===p.id&&p.m.length?`<button type="button" class="pkb w" data-ph="${p.id}" data-v="${p.id}" aria-pressed="true">čeka raspored</button>`:''}</div>${m&&m.o&&canWrite?`<div class="ops">${m.o.map(o=>`<button type="button" data-m="${m.id}" data-o="${esc(o)}" aria-pressed="${(obr[m.id]||[]).includes(o)}">${esc(o)}</button>`).join('')}</div>`:''}</div>`}).join('');
     $('#e_rus').textContent=(id?'Sada: '+listName(i.lista).replace(' – čeka raspored',' (čeka raspored)')+(ruta.length?' · ':''):'')+(ruta.length?'Put: '+ruta.map(rtx).join(' → '):(id?'':'Odaberi faze i strojeve.'));paintSum()};
   paintRu();
   const kvLocal={...(i.kvacice||{})};window._nvSrc=()=>({n:uvoz?uvoz.nalog:i.nalog,kv:kvLocal});
