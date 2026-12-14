@@ -147,7 +147,7 @@ ul{list-style:none;margin:0;padding:0}
 .btn.nxf{display:block;width:100%;margin:10px 0 4px;background:#1f6fd1;color:#fff;border-color:#1f6fd1;font-weight:800;font-size:17px;min-height:48px}
 .phb.on{background:#e3e6ea!important;border-color:#1c232b!important;border-width:3px!important;color:#1c232b!important;box-shadow:inset 0 0 0 1px #1c232b,0 2px 6px #0003;transform:translateY(-1px)}.phb.on b,.phb.on span{color:#1c232b!important}
 .phb.dropT{outline:4px dashed #2a9d4b;outline-offset:2px;background:#e6f6ea!important}
-.phT{margin:2px 0 10px;padding:8px 12px;border-left:6px solid #5b6670;background:var(--card);border-radius:8px;font:800 28px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.5px;text-align:center}
+.phT{margin:2px 0 10px;padding:8px 12px;border-left:6px solid #5b6670;background:light-dark(#d3d8dd,#3a4047);border-radius:8px;font:800 28px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.5px;text-align:center}
 .phT.uk{margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--top);color:#fff}.phT.uk span{font:700 20px 'Barlow',sans-serif;color:#cfd5db}
 .row1 #back,.row1 h1{display:none!important}.row1:not(:has(#live:not([hidden]))){display:none!important}
 .phb.uk{order:-1;grid-column:1/-1;min-height:30px;padding:4px 10px;flex-direction:row;justify-content:center;gap:10px;font-size:17px}.phb.uk b{font-size:16px}.phb.uk span{font-size:18px}
@@ -329,7 +329,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v149';
+const VER='v150';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
