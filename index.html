@@ -185,6 +185,7 @@ html.tm .acc{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);
 html.tm .btn.spremi{background:linear-gradient(135deg,#00c853,#00e5ff);border:0;border-radius:16px;box-shadow:0 8px 24px #00e5ff55}
 html.tm .note{color:#aeb3d6}
 .pgl{font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:8px 2px 4px}.phs.pgr{margin-bottom:4px}.phs:has(.phb.uk){margin-bottom:2px}html.tm .pgl{color:#00e5ff}
+.zt th.zsub{text-align:left;padding:14px 4px 4px;font-size:15px;letter-spacing:.08em;color:var(--mute);border-bottom:2px solid var(--line)}
 </style>
 </head>
 <body>
@@ -291,7 +292,7 @@ function postotak(i){
   return null}
 async function syncVeza(i,sh,msg){if(!i||!i.veza)return;for(const x of items.filter(y=>y.veza===i.veza&&y.id!==i.id)){Object.assign(x,sh);await guard(ref(x.id).update({...sh,t:Date.now(),...hist(x,msg)}))}}
 function itemHTML(i,showList){
-  const o=i.oznake||{},G=(c,k)=>c?`<span data-go="${k}">${c}</span>`:'',ic=(i.placeno?'💶':'')+G(i.avans&&i.avans.st?(i.avans.st==='placen'?'💶✓':'💶⏳'):'','av')+G((i.napomena||'').trim()?'✏️':'','nap')+G(i.nalog?'📄':'','nal')+G((o.hitno?'🔥':'')+(o.bitno?'➡':'')+(o.nalog?'📐':'')+(o.upitno?'❓':'')+(o.pauza?'📌':''),'oz');
+  const o=i.oznake||{},G=(c,k)=>c?`<span data-go="${k}">${c}</span>`:'',ic=(i.placeno?'💶':'')+G(!zakl('avans')&&i.avans&&i.avans.st?(i.avans.st==='placen'?'💶✓':'💶⏳'):'','av')+G((i.napomena||'').trim()?'✏️':'','nap')+G(i.nalog?'📄':'','nal')+G((o.hitno?'🔥':'')+(o.bitno?'➡':'')+(o.nalog?'📐':'')+(o.upitno?'❓':'')+(o.pauza?'📌':''),'oz');
   const m=showList?ST.find(x=>x.id===i.lista):null;
   const loc=showList?`<span class="loc" style="--c:${m?m.c:'#6a7075'};--hc:${tint(m?m.c:'#6a7075')}">${esc(listName(i.lista).replace(' – čeka raspored',' ?'))}</span>`:'';
   const rok=i.rok?`<span class="rok ${rokCls(i)}" data-go="rok">${esc(rokLabel(i))}</span>`:'<span class="rok no"></span>';
@@ -310,7 +311,7 @@ function card(lista,title,color,extra,arr,showList,cls,fold,drop){
   return `<section class="card ${cls||''} ${shut?'shut':''}"${drop?` data-drop="${esc(drop)}"`:''} style="--c:${color};--hc:${tint(color)}">${head}${shut?'':listHTML(arr,showList,showList?null:lista)}</section>`}
 function platitCard(id){const s=ST.find(x=>x.id===id),a=inList(id),zp=a.filter(i=>i.status==='gotovo'&&!i.placeno);if(!zp.length&&!a.some(i=>!i.status))return '';
   return `<section class="card m zaplatiti" data-drop="__zaplatiti" style="--c:#6b7a2e;--hc:#fff;margin-top:-4px"><header><span class="tw"></span><h2>💰 PLATIT – ${esc(s.n)}</h2><span class="cnt">${zp.length}</span></header><ul>${zp.length?zp.map(i=>itemHTML({...i,status:''},false)).join(''):'<li class="empty">Ništa za platiti. Gotov posao povuci ovdje.</li>'}</ul></section>`}
-function avansCard(){const a=items.filter(i=>i.avans&&i.avans.st&&!i.status&&i.lista!=='f5-zatvoreno'),tr=a.filter(i=>i.avans.st==='trazi').sort((x,y)=>(x.avans.t||0)-(y.avans.t||0)),pl=a.filter(i=>i.avans.st==='placen').sort((x,y)=>(y.avans.t||0)-(x.avans.t||0)),otv=!closed.has('avans-zatv');
+function avansCard(){if(zakl('avans'))return '';const a=items.filter(i=>i.avans&&i.avans.st&&!i.status&&i.lista!=='f5-zatvoreno'),tr=a.filter(i=>i.avans.st==='trazi').sort((x,y)=>(x.avans.t||0)-(y.avans.t||0)),pl=a.filter(i=>i.avans.st==='placen').sort((x,y)=>(y.avans.t||0)-(x.avans.t||0)),otv=!closed.has('avans-zatv');
   const row=i=>itemHTML(i,true).replace('<span class="ic">',`<span class="pd">${i.avans.iznos?esc(i.avans.iznos)+' €':''}${i.avans.st==='placen'&&i.avans.t?' · '+new Date(i.avans.t).toLocaleDateString('hr-HR',{day:'numeric',month:'numeric'}):''}</span><span class="ic">`);
   return `<section class="card m zatvsec avsec" style="--c:#b8860b;--hc:#fff"><header data-fold="avans-zatv"><span class="tw">${otv?'▾':'▸'}</span><h2>💶 Avansi</h2><span class="cnt">${tr.length}</span></header>${otv?`<div class="plg">⏳ Uplaćeno - nema rč. <span>${tr.length}</span></div><ul>${tr.length?tr.map(row).join(''):'<li class="empty">Nema.</li>'}${canWrite?'<li><button type="button" class="avplus" data-act="avplus">＋ upiši uplaćeni avans</button></li>':''}</ul><div class="plg">✅ Uplaćeno <span>${pl.length}</span></div><ul>${pl.length?pl.map(row).join(''):'<li class="empty">Nema uplaćenih avansa.</li>'}</ul>`:''}</section>`}
 function zatvCard(){const a=items.filter(i=>i.lista==='f5-zatvoreno').sort((x,y)=>(y.zatvorenoT||y.t||0)-(x.zatvorenoT||x.t||0)),otv=closed.has('zatv-open'),d=i=>{const t=i.zatvorenoT||i.t;return t?new Date(t).toLocaleDateString('hr-HR',{day:'numeric',month:'numeric'}):''};return `<section class="card m zatvsec" data-drop="__zatvoreno" style="--c:#2f6b46;--hc:#fff"><header data-fold="zatv-open"><span class="tw">${otv?'▾':'▸'}</span><h2>🔒 Zatvoreni projekti</h2><span class="cnt">${a.length}</span></header>${otv?`<ul>${a.length?a.map(i=>itemHTML({...i,status:''},false).replace('<span class="ic">',`<span class="pd">${d(i)}</span><span class="ic">`)).join(''):'<li class="empty">Još nema zatvorenih projekata.</li>'}</ul>`:''}</section>`}
@@ -370,7 +371,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v174';
+const VER='v175';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -513,7 +514,8 @@ const ROLE=[['admin','Administrator'],['uredi','Uređuje'],['gleda','Samo gleda'
 const uloga=o=>o==='tonci'?'admin':((cfg.prava||{})[o]||'uredi');
 const adm=()=>isAdm===true||(isAdm===null&&me==='tonci')||(!!me&&uloga(me)==='admin');
 const ZMAPE=()=>[...PHS.map(p=>[p.id,p.n]),['odrzavanje','Održavanje']];
-const zakl=m=>!!me&&!adm()&&!!(((cfg.zakljucano||{})[me]||{})[m]);
+const zakV=(o,m)=>{const v=((cfg.zakljucano||{})[o]||{})[m];return v===undefined&&m==='avans'?!['tonci','maja','zvonko'].includes(o):!!v};
+const zakl=m=>!!me&&!adm()&&zakV(me,m);
 const mapaOd=l=>{l=String(l||'');if(POP.some(p=>p.id===l))return 'odrzavanje';if(l==='dost-ok')return 'dostava';if(l==='raspored')return 'ncng';const p=PHS.find(p=>p.id===l||p.m.includes(l)||l.startsWith(p.id+'-'));return p?p.id:''};
 const skriven=i=>zakl(mapaOd(i.lista));
 
@@ -540,7 +542,7 @@ async function mapaProjekti(nova){
 function vPrava(){if(!adm())return '<p class="note">Ovo može vidjeti samo administrator.</p>';
   return `<div class="tbl"><p class="note">Administrator sve vidi, sve uređuje i jedini može brisati. Uređuje = može dodavati i mijenjati, ali ne brisati. Samo gleda = ne može ništa mijenjati.</p><section class="card m" style="--c:#3d4247;--hc:#fff"><header><span class="tw"></span><h2>🔑 Prava pristupa</h2></header><ul>${RAD.map(r=>`<li class="prv"><b>${esc(r.n)}</b><div class="seg">${ROLE.map(([k,n])=>`<button data-act="prava" data-o="${r.id}" data-r="${k}" class="${uloga(r.id)===k?'on':''}" ${r.id==='tonci'?'disabled':''}>${n}</button>`).join('')}</div></li>`).join('')}</ul></section>${zakTab()}</div>`}
 function zakTab(){const L=RAD.filter(r=>r.id!=='tonci'),z=cfg.zakljucano||{};
-  return `<section class="card m" style="--c:#3d4247;--hc:#fff;margin-top:14px"><header><span class="tw"></span><h2>🔒 Zaključane mape</h2></header><div class="ztw"><table class="zt"><thead><tr><th></th>${L.map(r=>`<th>${esc(r.n.split(' ')[0])}</th>`).join('')}</tr></thead><tbody>${ZMAPE().map(([m,n])=>`<tr><th>${esc(n)}</th>${L.map(r=>{const a=uloga(r.id)==='admin',on=!a&&!!(z[r.id]||{})[m];return `<td><button type="button" data-act="zak" data-o="${r.id}" data-m="${m}" class="${on?'on':''}" ${a?'disabled title="Administrator vidi sve"':''} aria-pressed="${on}">${on?'🔒':'✓'}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div></section>`}
+  return `<section class="card m" style="--c:#3d4247;--hc:#fff;margin-top:14px"><header><span class="tw"></span><h2>🔒 Zaključane mape</h2></header><div class="ztw"><table class="zt"><thead><tr><th></th>${L.map(r=>`<th>${esc(r.n.split(' ')[0])}</th>`).join('')}</tr></thead><tbody>${[...ZMAPE(),['#','Oznake'],['avans','Avans 💶']].map(([m,n])=>m==='#'?`<tr><th colspan="${L.length+1}" class="zsub">${n}</th></tr>`:`<tr><th>${esc(n)}</th>${L.map(r=>{const a=uloga(r.id)==='admin',on=!a&&zakV(r.id,m);return `<td><button type="button" data-act="zak" data-o="${r.id}" data-m="${m}" class="${on?'on':''}" ${a?'disabled title="Administrator vidi sve"':''} aria-pressed="${on}">${on?'🔒':'✓'}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div></section>`}
 function render(){
   canWrite=baseW&&(adm()||!me||uloga(me)!=='gleda');
   if(drag&&drag.on){pendingRender=true;return}
@@ -660,6 +662,7 @@ function openEditor(id,preset,goAcc){
     await guard(ref(id).update({kvacice:{[k]:nv},...hist(cur,(nv.includes(f)?'označio ':'odznačio ')+kx[2]+': '+(r.opis||(n.grupe[gi]||{}).naziv||'stavka')+' '+(r.d||'')+'×'+(r.s||''))}));await syncVeza(cur,{kvacice:{[k]:nv}},'kvačica (kopija)')};
   const paint=()=>{for(const b of document.querySelectorAll('#e_rok button'))b.setAttribute('aria-pressed',b.dataset.v===rok);for(const b of document.querySelectorAll('#e_oz button'))b.setAttribute('aria-pressed',!!o[b.dataset.v]);for(const b of document.querySelectorAll('#e_st button'))b.setAttribute('aria-pressed',b.dataset.v===status);for(const b of document.querySelectorAll('#e_sat button'))b.setAttribute('aria-pressed',b.dataset.v===sat);for(const b of document.querySelectorAll('#e_avs button'))b.setAttribute('aria-pressed',b.dataset.v===avs);paintSum()};
   paint();
+  if(zakl('avans')){const a=$('.acc[data-acc="av"]');if(a)a.hidden=true}
   if(canWrite){
     $('#e_ru').onclick=e=>{const b=e.target.closest('button');if(!b)return;
       if(b.dataset.fok){gs[b.dataset.fok]=!gs[b.dataset.fok];paintRu();return}
@@ -744,7 +747,7 @@ $('#main').addEventListener('click',async e=>{if(Date.now()-dragBlock<500){e.pre
   else if(b.dataset.act==='ed'&&id){const go=e.target.closest('[data-go]');openEditor(id,null,go&&go.dataset.go)}
   else if(b.dataset.act==='avplus'&&canWrite)openEditor(null,{lista:'ncng',avans:{st:'trazi'}},'av');
   else if(b.dataset.act==='rad')openRadnici(b.dataset.st);
-  else if(b.dataset.act==='zak'&&adm()&&baseW){const o=b.dataset.o,m=b.dataset.m,z=JSON.parse(JSON.stringify(cfg.zakljucano||{}));z[o]=z[o]||{};z[o][m]=!z[o][m];cfg.zakljucano=z;render();await guard(db.doc('postavke/glavno').set({...cfg,zakljucano:z}))}
+  else if(b.dataset.act==='zak'&&adm()&&baseW){const o=b.dataset.o,m=b.dataset.m,z=JSON.parse(JSON.stringify(cfg.zakljucano||{}));z[o]=z[o]||{};z[o][m]=!zakV(o,m);cfg.zakljucano=z;render();await guard(db.doc('postavke/glavno').set({...cfg,zakljucano:z}))}
   else if(b.dataset.act==='prava'&&adm()&&baseW){const o=b.dataset.o,r=b.dataset.r;if(o==='tonci')return;const prava={...(cfg.prava||{}),[o]:r};cfg.prava=prava;render();if(await guard(db.doc('postavke/glavno').set({...cfg,prava})))toast((RAD.find(x=>x.id===o)||{}).n+': '+(ROLE.find(x=>x[0]===r)||[])[1])}});
 $('#main').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,inp=f.querySelector('input'),v=inp.value;if(!v.trim())return;inp.value='';await addItem(f.dataset.lista,v);const again=document.querySelector(`form.add[data-lista="${f.dataset.lista}"] input`);if(again)again.focus()});
 function openJa(){
