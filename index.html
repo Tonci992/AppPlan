@@ -333,7 +333,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v160';
+const VER='v161';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -457,7 +457,7 @@ function qrBlok(){const u=location.origin+location.pathname;let svg='';try{const
 function pitajBrisanje(txt){return new Promise(res=>{const d=document.createElement('div');d.id='delq';
   d.innerHTML=`<div class="dq"><p>${esc(txt)}</p><button type="button" class="btn dqy">🗑 Trajno obriši</button></div><button type="button" class="btn ghost dqn">Odustani</button>`;
   const end=v=>{d.remove();res(v)};d.onclick=e=>{if(e.target.closest('.dqy'))end(true);else if(e.target.closest('.dq'))return;else end(false)};document.body.appendChild(d)})}
-function vVise(){return `<div class="menu">${canWrite?`<a href="#vise" data-act="nova">➕ Nova narudžba (uvoz radnog naloga)<span>›</span></a>`:''}${uid?`<a href="#vise" data-act="ja">👤 ${esc((users[uid]||{}).ime||'Tko si?')}<span>›</span></a>`:''}${SUB.map(([h,n])=>`<a href="#${h}">${esc(n)}<span>›</span></a>`).join('')}${adm()?'<a href="#prava">🔑 Prava pristupa (administrator)<span>›</span></a>':''}</div>${qrBlok()}<p class="note" style="margin-top:12px;text-align:center">Verzija aplikacije: <b>${VER}</b> · ${esc((users[uid]||{}).ime||'')}</p><p style="text-align:center"><button class="btn ghost" data-act="odjava">Odjava</button></p>`}
+function vVise(){return `<div class="menu">${canWrite?`<a href="#vise" data-act="nova">➕ Nova narudžba<span>›</span></a><a href="#vise" data-act="upit">➕ Novi upit<span>›</span></a>`:''}${uid?`<a href="#vise" data-act="ja">👤 ${esc((users[uid]||{}).ime||'Tko si?')}<span>›</span></a>`:''}${SUB.map(([h,n])=>`<a href="#${h}">${esc(n)}<span>›</span></a>`).join('')}${adm()?'<a href="#prava">🔑 Prava pristupa (administrator)<span>›</span></a>':''}</div>${qrBlok()}<p class="note" style="margin-top:12px;text-align:center">Verzija aplikacije: <b>${VER}</b> · ${esc((users[uid]||{}).ime||'')}</p><p style="text-align:center"><button class="btn ghost" data-act="odjava">Odjava</button></p>`}
 const NAVOF={materijali:'vise',korisnici:'vise',proizvodnja:'proizvodnja',moje:'moje',odrzavanje:'odrzavanje',vise:'vise',nalozi:'vise',dostave:'vise',ljudi:'vise',dnevnik:'vise',pravila:'vise',prava:'vise'};
 const VIEWS=Object.keys(NAVOF);
 function vSearch(){
@@ -659,7 +659,7 @@ $('#main').addEventListener('click',async e=>{if(Date.now()-dragBlock<500){e.pre
   const b=e.target.closest('[data-act],[data-p]');if(!b)return;
   if(b.dataset.act==='ja'){openJa();return}
   if(b.dataset.act==='prav'){openPravila();return}
-  if(b.dataset.act==='nova'){e.preventDefault();openEditor(null,{lista:'raspored'});return}
+  if(b.dataset.act==='nova'){e.preventDefault();openEditor(null,{lista:'raspored'});return}if(b.dataset.act==='upit'){e.preventDefault();openEditor(null,{lista:'ponuda'});return}
   if(b.dataset.act==='odjava'){await guard(db.doc('korisnici/'+uid).delete());fbAuth.signOut();return}
   if(b.dataset.act==='ukloni'){if(!await pitajBrisanje('Odjaviti ovaj uređaj?'))return;await guard(db.doc('korisnici/'+b.dataset.u).delete());return}
   if(b.dataset.act==='pin'){openPin(b.dataset.o);return}
