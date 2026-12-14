@@ -31,7 +31,7 @@ h1{font:800 26px/1 'Barlow Condensed',sans-serif;margin:0;letter-spacing:.06em;t
 .sheet .zg{background:#e2efda;font-size:25px}.sheet .nr{background:#fce4d6;font-size:25px}.sheet .it{font-style:italic;font-size:25px;justify-content:flex-start;letter-spacing:1px}.sheet .big2{font-size:32px}
 #nv{position:fixed;inset:0;z-index:60;background:#fff;color:#15181a;display:none;flex-direction:column}#nv.open{display:flex}#nv .bar{display:flex;gap:6px;align-items:center;padding:8px;background:var(--top);color:#fff}#nv .bar .btn{min-height:40px;padding:6px 12px;font-size:18px}#nvc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}#nvs{position:relative;overflow:hidden}#nvz{padding:10px;width:max-content;transform-origin:0 0;position:absolute;left:0;top:0}#nvz .scroll{overflow:visible}#nvz .nt{width:auto}#nvz .nvopen,#nvz>label{display:none}
 .acc{border:1px solid var(--line);border-radius:10px;margin-top:8px;background:var(--card);overflow:hidden}.acch{display:flex;width:100%;align-items:center;gap:10px;padding:13px 12px;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left;min-height:50px}.acch .at{font:700 16px 'Barlow Condensed',sans-serif;text-transform:uppercase;min-width:112px}.acch .as{flex:1;min-width:0;font-size:14px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acch .ar{transition:transform .15s}.acc.open .ar{transform:rotate(90deg)}.acc.open .acch{border-bottom:1px solid var(--line)}.accb{padding:6px 12px 12px}
-#e_x{background:light-dark(#fff6d6,#3a3214);color:light-dark(#7a5c00,#ffe08a);border-color:light-dark(#f2dc8f,#6b5a22)}.prv{display:block;padding:8px 12px;border-top:1px solid var(--line)}.prv b{display:block;margin-bottom:6px}.prv .seg button.on{background:#3d4247;color:#fff}.dupb{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1fa3a3;color:#fff;font-size:12px;font-weight:700;margin-right:6px}#e_dup{background:#1fa3a3;color:#fff;border-color:#178686}#e_del{background:light-dark(#fde8e6,#3a1d1b);color:light-dark(#b3261e,#ffb4ab);border-color:light-dark(#f4c7c2,#6b2f2a)}
+#delq{position:fixed;inset:0;z-index:10000;background:#000a;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:max(24px,env(safe-area-inset-top)) 16px 30vh}#delq .dq{background:var(--card,#fff);color:inherit;border-radius:14px;padding:16px;width:min(420px,100%);text-align:center;box-shadow:0 8px 30px #0006}#delq .dq p{margin:0 0 12px;font-weight:600}#delq .dqy{width:100%;background:#b3261e;color:#fff;border-color:#8c1d17;font-size:18px}#delq .dqn{background:#fff;min-width:160px}#e_x{background:light-dark(#fff6d6,#3a3214);color:light-dark(#7a5c00,#ffe08a);border-color:light-dark(#f2dc8f,#6b5a22)}.prv{display:block;padding:8px 12px;border-top:1px solid var(--line)}.prv b{display:block;margin-bottom:6px}.prv .seg button.on{background:#3d4247;color:#fff}.dupb{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1fa3a3;color:#fff;font-size:12px;font-weight:700;margin-right:6px}#e_dup{background:#1fa3a3;color:#fff;border-color:#178686}#e_del{background:light-dark(#fde8e6,#3a1d1b);color:light-dark(#b3261e,#ffb4ab);border-color:light-dark(#f4c7c2,#6b2f2a)}
 .btn.spremi{display:block;width:100%;margin:16px 0 4px;padding:16px;font-size:20px;font-weight:700;background:#2a9d4b;border-color:#2a9d4b;color:#fff}
 .live i{width:9px;height:9px;border-radius:50%;background:#888;display:inline-block}
 .live.on i{background:#2fd47a;box-shadow:0 0 0 3px #2fd47a33}.live.bad i{background:#ff4a4a}
@@ -330,7 +330,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v153';
+const VER='v154';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -451,6 +451,9 @@ function vMaterijali(){
   return `<p class="note">Otvorene narudžbe po materijalu i debljini. Narudžbe s istim materijalom mogu se rezati i obrađivati zajedno.</p>`+(keys.length?`<div class="tbl">${keys.map(k=>card(null,k,'#6a7075','',map[k],true,'m')).join('')}</div>`:'<p class="note">Još nijedna narudžba nema radni nalog s materijalima.</p>')}
 function qrBlok(){const u=location.origin+location.pathname;let svg='';try{const q=qrcode(0,'M');q.addData(u);q.make();svg=q.createSvgTag({cellSize:6,margin:4,scalable:true})}catch(e){return ''}
   return `<div style="text-align:center;margin-top:16px"><div style="background:#fff;display:inline-block;width:220px;max-width:70vw;border-radius:12px;padding:6px">${svg}</div><p class="note" style="margin:6px 0 0">Skeniraj za otvaranje aplikacije<br><b>${esc(u)}</b></p></div>`}
+function pitajBrisanje(txt){return new Promise(res=>{const d=document.createElement('div');d.id='delq';
+  d.innerHTML=`<div class="dq"><p>${esc(txt)}</p><button type="button" class="btn dqy">🗑 Trajno obriši</button></div><button type="button" class="btn ghost dqn">Odustani</button>`;
+  const end=v=>{d.remove();res(v)};d.onclick=e=>{if(e.target.closest('.dqy'))end(true);else if(e.target.closest('.dq'))return;else end(false)};document.body.appendChild(d)})}
 function vVise(){return `<div class="menu">${canWrite?`<a href="#vise" data-act="nova">➕ Nova narudžba (uvoz radnog naloga)<span>›</span></a>`:''}${uid?`<a href="#vise" data-act="ja">👤 ${esc((users[uid]||{}).ime||'Tko si?')}<span>›</span></a>`:''}${SUB.map(([h,n])=>`<a href="#${h}">${esc(n)}<span>›</span></a>`).join('')}${adm()?'<a href="#prava">🔑 Prava pristupa (administrator)<span>›</span></a>':''}</div>${qrBlok()}<p class="note" style="margin-top:12px;text-align:center">Verzija aplikacije: <b>${VER}</b> · ${esc((users[uid]||{}).ime||'')}</p><p style="text-align:center"><button class="btn ghost" data-act="odjava">Odjava</button></p>`}
 const NAVOF={materijali:'vise',korisnici:'vise',proizvodnja:'proizvodnja',moje:'moje',odrzavanje:'odrzavanje',vise:'vise',nalozi:'vise',dostave:'vise',ljudi:'vise',dnevnik:'vise',pravila:'vise',prava:'vise'};
 const VIEWS=Object.keys(NAVOF);
@@ -600,7 +603,7 @@ function openEditor(id,preset,goAcc){
         if(!$('#e_t').value.trim())$('#e_t').value=[n.kupac,n.objekt].filter(Boolean).join(', ')+(n.proizvod?' - '+n.proizvod:'');
         paintSum();$('#e_xls').textContent='Učitano: '+n.grupe.length+' grupa, '+n.ukupno.kom+' kom. Materijali: '+uvoz.materijali.join(', ')+'. Pritisni Spremi.'}
       catch(err){uvoz=null;$('#e_xls').textContent='Ne mogu pročitati: '+err.message}};
-    if($('#e_xdel'))$('#e_xdel').onclick=e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Sigurno? Klikni opet';return}uvoz={brisi:true};$('#e_nal').innerHTML='';b.remove();$('#e_xls').textContent='Radni nalog će biti obrisan kad pritisneš Spremi.';paintSum()};
+    if($('#e_xdel'))$('#e_xdel').onclick=async e=>{const b=e.currentTarget;if(!await pitajBrisanje('Obrisati radni nalog s ove narudžbe?'))return;uvoz={brisi:true};$('#e_nal').innerHTML='';b.remove();$('#e_xls').textContent='Radni nalog će biti obrisan kad pritisneš Spremi.';paintSum()};
     $('#e_l').onchange=paintSum;
     $('#e_nap').oninput=paintSum;
     for(const b of document.querySelectorAll('#sheet [data-mic]'))b.onclick=()=>micClick(b);
@@ -626,7 +629,7 @@ function openEditor(id,preset,goAcc){
       $('#e_dup').onclick=async()=>{const {id:_x,povijest,zadnji,faze,placeno,placenoT,...c}=i;const vz=i.veza||i.id;c.veza=vz;if(!i.veza){i.veza=vz;await guard(ref(i.id).update({veza:vz}))}const nx=inList(i.lista).filter(x=>x.id!==i.id&&(x.red||0)>(i.red||0)).sort(byRed)[0];const r=nx?((i.red||0)+(nx.red||0))/2:(i.red||0)+1;const nid='d'+Date.now().toString(36);closeSheet();
         if(!await guard(db.collection('stavke').doc(nid).set({...c,status:'',red:r,t:Date.now(),...hist(null,'duplicirao iz '+(i.tekst||''))})))return;toast('Duplicirano: '+(i.tekst||''));
         for(let k=0;k<30&&!items.find(x=>x.id===nid);k++)await new Promise(z=>setTimeout(z,100));};
-      if($('#e_del'))$('#e_del').onclick=async e=>{if(!confirmDel){confirmDel=true;e.target.textContent='Sigurno obrisati?';e.target.classList.add('red');return}closeSheet();if(await guard(db.collection('obrisano').doc(id).set({tekst:i.tekst,lista:i.lista,povijest:[...(i.povijest||[]),stamp('obrisao')],...stamp('obrisao')})))await guard(ref(id).delete())};
+      if($('#e_del'))$('#e_del').onclick=async e=>{if(!await pitajBrisanje('Obrisati narudžbu „'+(i.tekst||'')+'“?'))return;closeSheet();if(await guard(db.collection('obrisano').doc(id).set({tekst:i.tekst,lista:i.lista,povijest:[...(i.povijest||[]),stamp('obrisao')],...stamp('obrisao')})))await guard(ref(id).delete())};
       }}
   $('#e_x').onclick=closeSheet;
   $('#sheet').classList.add('open');if(!id)setTimeout(()=>$('#e_t').focus(),50)}
@@ -652,7 +655,7 @@ $('#main').addEventListener('click',async e=>{if(Date.now()-dragBlock<500){e.pre
   if(b.dataset.act==='prav'){openPravila();return}
   if(b.dataset.act==='nova'){e.preventDefault();openEditor(null,{lista:'raspored'});return}
   if(b.dataset.act==='odjava'){await guard(db.doc('korisnici/'+uid).delete());fbAuth.signOut();return}
-  if(b.dataset.act==='ukloni'){await guard(db.doc('korisnici/'+b.dataset.u).delete());return}
+  if(b.dataset.act==='ukloni'){if(!await pitajBrisanje('Odjaviti ovaj uređaj?'))return;await guard(db.doc('korisnici/'+b.dataset.u).delete());return}
   if(b.dataset.act==='pin'){openPin(b.dataset.o);return}
   if(b.dataset.p&&!b.dataset.act){person=b.dataset.p;personSet=true;render();return}
   const li=b.closest('[data-id]'),id=li&&li.dataset.id;
