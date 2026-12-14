@@ -184,7 +184,7 @@ html.tm .pane{background:rgba(16,16,32,.92);backdrop-filter:blur(20px);-webkit-b
 html.tm .acc{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);border-radius:16px}
 html.tm .btn.spremi{background:linear-gradient(135deg,#00c853,#00e5ff);border:0;border-radius:16px;box-shadow:0 8px 24px #00e5ff55}
 html.tm .note{color:#aeb3d6}
-.pgl{font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:8px 2px 4px}.phs.pgr{margin-bottom:4px}.phs:has(.phb.uk){margin-bottom:2px}html.tm .pgl{color:#00e5ff}
+.pgl b{color:var(--ink);font-size:14px}html.tm .pgl b{color:#fff}.pgl{font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:8px 2px 4px}.phs.pgr{margin-bottom:4px}.phs:has(.phb.uk){margin-bottom:2px}html.tm .pgl{color:#00e5ff}
 .zt th.zsub{text-align:left;padding:14px 4px 4px;font-size:15px;letter-spacing:.08em;color:var(--mute);border-bottom:2px solid var(--line)}
 #e_nx{display:none!important}
 #e_ru .pkb[data-dn]{outline:3px solid #1d9a55;box-shadow:0 0 0 6px #1d9a5533}#e_ru .pkb small{font:800 11px/1 Barlow,sans-serif;background:#1d9a55;color:#fff;border-radius:5px;padding:2px 5px;margin-left:4px;vertical-align:middle}
@@ -237,7 +237,7 @@ const PHS=[{id:'izmjeri',n:'Izmjeri sastanak',m:[]},{id:'ponuda',n:'Izračun pon
 const NAB=[['f0','Blokovi','+ upiši blok'],['f0-ploce','Ploče','+ upiši ploče'],['f0-repro','Potrošno','+ upiši potrošno'],['f0-naruceno','Naručeno','']];
 function pkMerge(a){let out='',buf=null,cg=null;const fl=()=>{if(buf){out+=`<div class="pk"><div class="pkg">${buf.b.join('')}</div></div>`;buf=null}};
   for(const x of a){if(x.g!==cg){fl();cg=x.g;out+=`<div class="pkG">${esc(x.g)}</div>`}if(x.o){const b=x.h.replace(/^<div class="pk"><div class="pkh">.*?<\/div><div class="pkg">/,'').replace(/<\/div><\/div>$/,'');if(!buf)buf={b:[]};buf.b.push(b)}else{fl();out+=x.h}}fl();return out}
-const PGRP=[['Kancelarija',['izmjeri','ponuda','f0','ncng']],['Proizvodnja',['f1','f2','f3','f4']],['Završetak',['naplata','dostava','montaza','f5']]];
+const PGRP=[['Kancelarija',['izmjeri','ponuda','f0','ncng']],['Proizvodnja',['f1','f2','f3','f4']],['Isporuka i naplata',['naplata','dostava','montaza','f5']]];
 const KRAJ=['dostava','f5'];
 const phOf=x=>phsIdx(x);
 const punaRuta=i=>{const r=Array.isArray(i.ruta)?[...i.ruta]:[];if(!r.length&&!KRAJ.some(k=>phOf(k)===phOf(i.lista)))return [];for(const k of KRAJ)if(!r.some(x=>phOf(x)===phOf(k)))r.push(k);return r.sort((a,b)=>phOf(a)-phOf(b))};
@@ -356,7 +356,7 @@ function izmHTML(notes=true){const arr=inList('izmjeri'),g=[];for(const i of arr
 function vProizvodnja(){
   const PV=PHS.filter(x=>!zakl(x.id)),p=PV.find(x=>x.id===phase)||PV[0]||PH[0],inb=inList(p.id);
   const tile=x=>`<button class="phb ${x.id===phase||(phase!=='uk'&&x.id===p.id)?'on':''}" data-ph="${x.id}">${esc(x.n)} <span>${phOpen(x)}</span></button>`;
-  return `<div class="phs"><button class="phb uk ${phase==='uk'?'on':''}" data-ph="uk"><b>Σ</b> UKUPNO <span>${PV.reduce((a,x)=>a+phOpen(x),0)}</span></button></div>${PGRP.map(([n,ids])=>{const g=ids.map(id=>PV.find(x=>x.id===id)).filter(Boolean);return g.length?`<div class="pgl">${n}</div><div class="phs pgr">${g.map(tile).join('')}</div>`:''}).join('')}${PV.filter(x=>!PGRP.some(g=>g[1].includes(x.id))).length?`<div class="phs pgr">${PV.filter(x=>!PGRP.some(g=>g[1].includes(x.id))).map(tile).join('')}</div>`:''}
+  return `<div class="phs"><button class="phb uk ${phase==='uk'?'on':''}" data-ph="uk"><b>Σ</b> UKUPNO <span>${PV.reduce((a,x)=>a+phOpen(x),0)}</span></button></div>${PGRP.map(([n,ids])=>{const g=ids.map(id=>PV.find(x=>x.id===id)).filter(Boolean);return g.length?`<div class="pgl">${n} = <b>${g.reduce((a,x)=>a+phOpen(x),0)}</b></div><div class="phs pgr">${g.map(tile).join('')}</div>`:''}).join('')}${PV.filter(x=>!PGRP.some(g=>g[1].includes(x.id))).length?`<div class="phs pgr">${PV.filter(x=>!PGRP.some(g=>g[1].includes(x.id))).map(tile).join('')}</div>`:''}
   <div class="phT">${phase==='uk'?'Σ UKUPNO – SVE FAZE':esc(p.n.toUpperCase())}</div>
   <div class="tbl">${phase==='uk'?PV.map((x,k)=>`<div class="phT uk">${esc(x.n.toUpperCase())} <span>${phOpen(x)}</span></div>`+phBody(x,false)).join(''):phBody(p,true)}</div>`}
 function vMoje(){
@@ -391,7 +391,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v189';
+const VER='v190';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
