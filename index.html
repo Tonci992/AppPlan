@@ -186,6 +186,7 @@ html.tm .btn.spremi{background:linear-gradient(135deg,#00c853,#00e5ff);border:0;
 html.tm .note{color:#aeb3d6}
 .pgl{font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:8px 2px 4px}.phs.pgr{margin-bottom:4px}.phs:has(.phb.uk){margin-bottom:2px}html.tm .pgl{color:#00e5ff}
 .zt th.zsub{text-align:left;padding:14px 4px 4px;font-size:15px;letter-spacing:.08em;color:var(--mute);border-bottom:2px solid var(--line)}
+#e_nx{display:none!important}
 </style>
 </head>
 <body>
@@ -371,7 +372,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v178';
+const VER='v179';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
