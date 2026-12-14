@@ -238,7 +238,7 @@ const PHS=[{id:'izmjeri',n:'Izmjeri sastanak',m:[]},{id:'ponuda',n:'Izračun pon
 const NAB=[['f0','Blokovi','+ upiši blok'],['f0-ploce','Ploče','+ upiši ploče'],['f0-repro','Potrošno','+ upiši potrošno'],['f0-naruceno','Naručeno','']];
 function pkMerge(a){let out='',buf=null,cg=null;const fl=()=>{if(buf){out+=`<div class="pk"><div class="pkg">${buf.b.join('')}</div></div>`;buf=null}};
   for(const x of a){if(x.g!==cg){fl();cg=x.g;out+=`<div class="pkG">${esc(x.g)}</div>`}if(x.o){const b=x.h.replace(/^<div class="pk"><div class="pkh">.*?<\/div><div class="pkg">/,'').replace(/<\/div><\/div>$/,'');if(!buf)buf={b:[]};buf.b.push(b)}else{fl();out+=x.h}}fl();return out}
-const PGRP=[['Teren - Kancelarija',['izmjeri','ponuda','f0','ncng']],['Priprema - Proizvodnja',['f1','f2','f3','f4']],['Isporuka - Naplata',['naplata','dostava','montaza','f5']]];
+const PGRP=[['Teren - Kancelarija',['izmjeri','ponuda','f0','ncng']],['Priprema - Proizvodnja',['f1','f2','f3','f4']],['Naplata - Isporuka',['naplata','dostava','montaza','f5']]];
 const KRAJ=['dostava','f5'];
 const phOf=x=>phsIdx(x);
 const punaRuta=i=>{const r=Array.isArray(i.ruta)?[...i.ruta]:[];if(!r.length&&!KRAJ.some(k=>phOf(k)===phOf(i.lista)))return [];for(const k of KRAJ)if(!r.some(x=>phOf(x)===phOf(k)))r.push(k);return r.sort((a,b)=>phOf(a)-phOf(b))};
@@ -398,7 +398,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v192';
+const VER='v193';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
