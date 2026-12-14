@@ -292,7 +292,7 @@ function nextStep(cur,ruta){const ci=phsIdx(cur);if(ci<0)return null;
 function phBody(p,notes){const inb=inList(p.id);
   if(p.id==='izmjeri')return izmHTML(notes);
   if(p.id==='f0')return (notes?`<p class="note">Svi upisuju što žele naručiti: blokove, ploče ili potrošno. Naručuje se sljedeći dan nakon sastanka. Kad je naručeno, prstom povuci stavku u NARUČENO.</p>`:'')+NAB.map(([id,n])=>card(id,n,id==='f0-naruceno'?'#6f9a7a':'#6a7075','',inList(id),false,'m',false,id)).join('');
-  const h=(notes?({raspored:'<p class="note">Potvrđene narudžbe. Čekaju daljnji proces.</p>',f5:'<p class="note">Kada je račun poslan i plaćen u cijelosti, projekt je ZATVOREN: povuci ga prstom u ZATVORENI PROJEKTI (na dnu) ili ga otvori i stisni Sljedeća faza.</p>',dostava:'<p class="note">Kad je dostavljeno, prstom povuci narudžbu u DOSTAVLJENO (na dnu) ili je otvori i stisni Sljedeća faza.</p>'}[p.id]||''):'')+(inb.length?card(p.id,p.id==='raspored'?'Potvrđene narudžbe':p.m.length?'Čeka raspored':p.n,'#6a7075','',inb,false,'m',true):'')+(p.id==='montaza'?monFold(p)+monPlac(p):p.m.map(id=>stCard(ST.find(x=>x.id===id))).join(''))+(p.id==='dostava'?card('dost-ok','Dostavljeno','#6f9a7a','',inList('dost-ok'),false,'m',true,'dost-ok'):'')+(p.id==='f5'?avansCard()+zatvCard():'');
+  const h=(notes?({raspored:'<p class="note">Potvrđene narudžbe. Čekaju daljnji proces.</p>',dostava:'<p class="note">Kad je dostavljeno, prstom povuci narudžbu u DOSTAVLJENO (na dnu) ili je otvori i stisni Sljedeća faza.</p>'}[p.id]||''):'')+(inb.length?card(p.id,p.id==='raspored'?'Potvrđene narudžbe':p.m.length?'Čeka raspored':p.n,'#6a7075','',inb,false,'m',true):'')+(p.id==='montaza'?monFold(p)+monPlac(p):p.m.map(id=>stCard(ST.find(x=>x.id===id))).join(''))+(p.id==='dostava'?card('dost-ok','Dostavljeno','#6f9a7a','',inList('dost-ok'),false,'m',true,'dost-ok'):'')+(p.id==='f5'?avansCard()+zatvCard():'');
   return h||(notes?'':'<p class="note" style="margin:0 0 12px 4px">Nema projekata.</p>')}
 function izmHTML(notes=true){const arr=inList('izmjeri'),g=[];for(const i of arr){const k=i.grupa||'Ostalo';if(!g.includes(k))g.push(k)}
   return (g.length?g.map(k=>`<div data-grp="${esc(k)}">`+card(null,k,k==='HITNO'?'#d7261e':'#6a7075','',arr.filter(i=>(i.grupa||'Ostalo')===k),false,'m',true,'izmjeri')+'</div>').join(''):'<p class="note">Nema ništa za izmjeriti.</p>')}
@@ -333,7 +333,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v158';
+const VER='v159';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
