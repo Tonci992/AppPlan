@@ -229,7 +229,7 @@ const ST=[{id:'gater',n:'Gater',c:W,b:'bijela',p:'ploča iz bloka'},{id:'lama',n
  {id:'zuta',n:'Žuta',c:'#e3b500',o:['Rezanje','Glodanje','Bušenje']},{id:'zelena',n:'Zelena',c:'#2a9d4b',o:['Rezanje']},{id:'poprecna',n:'Poprečna',c:'#2a9d4b',o:['Rezanje']},
  {id:'reflerica',n:'Reflerica',c:'#1fb5b0',b:'tirkizna',o:['Rub ravno','Rub zaobljeno','Okapnica','Kalibracija']},
  {id:'linija',n:'Linija',c:'#5b6670'},
- {id:'klesarija',n:'Klesarija',c:W,b:'bijela',o:['Ljepljenje','Štokovanje','Špicovanje','Ručna obrada','Poliranje ruba']},
+ {id:'klesarija',n:'Klesarija',c:W,b:'bijela',o:['Ljepljenje','Štokovanje','Špicovanje','Ručna obrada','Polirano','Brušeno 120','Brušeno 220']},
  {id:'pjeskarenje',n:'Pjeskarenje',c:'#8a5a2b',b:'smeđa'},
  {id:'nap-maja',n:'Račun Maja',c:'#f2a7c3'},{id:'nap-tonci',n:'Račun Tonči',c:'#6b7a2e'},{id:'f5-kiks',n:'Reklamacija - bez naplate',c:'#a35a5a'},{id:'mon-dejan',n:'Dejan Nađ',c:'#7a6a55'},{id:'mon-danko',n:'Danko',c:'#7a6a55'},{id:'mon-adrijano',n:'Adrijano Radovčić',c:'#7a6a55'},{id:'mon-aleksandar',n:'Aleksandar Grujović',c:'#7a6a55'},{id:'mon-ivan',n:'Ivan Levak',c:'#7a6a55'},{id:'mon-mogorovic',n:'Mogorović Škalin',c:'#7a6a55'},{id:'mon-edo',n:'Edo Bašić',c:'#7a6a55'},{id:'mon-dean',n:'Dean Matejčić',c:'#7a6a55'},{id:'mon-nikola',n:'Nikola Pulić',c:'#7a6a55'},{id:'mon-sasa',n:'Saša Hrvatin',c:'#7a6a55'},{id:'mon-kristijan',n:'Kristijan Lukež',c:'#7a6a55'},{id:'mon-mauricio',n:'Mauricio Brenko',c:'#7a6a55'},{id:'mon-david',n:'David Selar',c:'#7a6a55'},{id:'mon-jakus',n:'Ivan Jakus',c:'#7a6a55'},{id:'mon-luka',n:'Luka Franjul',c:'#7a6a55'},{id:'mon-lakoseljac',n:'Lakošeljac',c:'#7a6a55'},{id:'mon-roso',n:'Rošo',c:'#7a6a55'},{id:'mon-erceg',n:'Anđelko Erceg',c:'#7a6a55'},
  {id:'mitsubishi',n:'Mitsubishi',c:'#1f6fd1'},{id:'man',n:'MAN',c:'#1f6fd1'}];
@@ -426,7 +426,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v202';
+const VER='v203';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
