@@ -303,8 +303,9 @@ function postotak(i){
   const ru=punaRuta(i);if(ru.length){const k=ru.indexOf(i.lista);if(k>=0)return Math.round(100*k/ru.length)}
   return null}
 async function syncVeza(i,sh,msg){if(!i||!i.veza)return;for(const x of items.filter(y=>y.veza===i.veza&&y.id!==i.id)){Object.assign(x,sh);await guard(ref(x.id).update({...sh,t:Date.now(),...hist(x,msg)}))}}
+let avIk=false;
 function itemHTML(i,showList){
-  const o=i.oznake||{},G=(c,k)=>c?`<span data-go="${k}">${c}</span>`:'',ic=(i.placeno?'💶':'')+G(!zakl('avans')&&i.avans&&i.avans.st?(i.avans.st==='placen'?'💶✓':'💶⏳'):'','av')+G((i.napomena||'').trim()?'✏️':'','nap')+G(i.nalog?'📄':'','nal')+G((o.hitno?'🔥':'')+(o.bitno?'➡':'')+(o.nalog?'📐':'')+(o.upitno?'❓':'')+(o.pauza?'📌':''),'oz');
+  const o=i.oznake||{},G=(c,k)=>c?`<span data-go="${k}">${c}</span>`:'',ic=(i.placeno?'💶':'')+G(avIk&&!zakl('avans')&&i.avans&&i.avans.st?(i.avans.st==='placen'?'💶✓':'💶⏳'):'','av')+G((i.napomena||'').trim()?'✏️':'','nap')+G(i.nalog?'📄':'','nal')+G((o.hitno?'🔥':'')+(o.bitno?'➡':'')+(o.nalog?'📐':'')+(o.upitno?'❓':'')+(o.pauza?'📌':''),'oz');
   const m=showList?ST.find(x=>x.id===i.lista):null;
   const loc=showList?`<span class="loc" style="--c:${m?m.c:'#6a7075'};--hc:${tint(m?m.c:'#6a7075')}">${esc(listName(i.lista).replace(' – čeka raspored',' ?'))}</span>`:'';
   const rok=i.rok?`<span class="rok ${rokCls(i)}" data-go="rok">${esc(rokLabel(i))}</span>`:'<span class="rok no"></span>';
@@ -329,7 +330,8 @@ function ostTxt(a){a=a||{};if(a.naplaceno)return '✅ ostatak naplaćen';const u
 function naplCard(){const a=inList('naplata').filter(i=>!i.status),sk=zakl('avans'),row=i=>itemHTML(i,false).replace('<span class="ic">',`<span class="pd">${sk?'':esc(ostTxt(i.avans)||'upiši ukupni iznos')}</span><span class="ic">`);
   const ce=a.filter(i=>!(i.avans||{}).naplaceno),gt=a.filter(i=>(i.avans||{}).naplaceno);
   return `<section class="card m" data-drop="naplata" style="--c:#6b7a2e;--hc:#fff"><header><span class="tw"></span><h2>💶 Čeka naplatu ostatka</h2><span class="cnt">${ce.length}</span></header><ul>${ce.length?ce.map(row).join(''):'<li class="empty">Nema.</li>'}</ul>${gt.length?`<div class="plg">✅ Naplaćeno <span>${gt.length}</span></div><ul>${gt.map(row).join('')}</ul>`:''}</section>`}
-function avansCard(){if(zakl('avans'))return '';const a=items.filter(i=>i.avans&&i.avans.st&&!i.status&&i.lista!=='f5-zatvoreno'),tr=a.filter(i=>i.avans.st==='trazi').sort((x,y)=>(x.avans.t||0)-(y.avans.t||0)),pl=a.filter(i=>i.avans.st==='placen').sort((x,y)=>(y.avans.t||0)-(x.avans.t||0)),otv=!closed.has('avans-zatv');
+function avansCard(){if(zakl('avans'))return '';avIk=true;try{return avansCard0()}finally{avIk=false}}
+function avansCard0(){const a=items.filter(i=>i.avans&&i.avans.st&&!i.status&&i.lista!=='f5-zatvoreno'),tr=a.filter(i=>i.avans.st==='trazi').sort((x,y)=>(x.avans.t||0)-(y.avans.t||0)),pl=a.filter(i=>i.avans.st==='placen').sort((x,y)=>(y.avans.t||0)-(x.avans.t||0)),otv=!closed.has('avans-zatv');
   const row=i=>itemHTML(i,true).replace('<span class="ic">',`<span class="pd">${i.avans.iznos?esc(i.avans.iznos)+' €':''}${i.avans.st==='placen'&&i.avans.t?' · '+new Date(i.avans.t).toLocaleDateString('hr-HR',{day:'numeric',month:'numeric'}):''}</span><span class="ic">`);
   return `<section class="card m zatvsec avsec" style="--c:#b8860b;--hc:#fff"><header data-fold="avans-zatv"><span class="tw">${otv?'▾':'▸'}</span><h2>💶 Avansi</h2><span class="cnt">${tr.length}</span></header>${otv?`<div class="plg">⏳ Uplaćeno - nema rč. <span>${tr.length}</span></div><ul>${tr.length?tr.map(row).join(''):'<li class="empty">Nema.</li>'}${canWrite?'<li><button type="button" class="avplus" data-act="avplus">＋ upiši uplaćeni avans</button></li>':''}</ul><div class="plg">✅ Uplaćeno <span>${pl.length}</span></div><ul>${pl.length?pl.map(row).join(''):'<li class="empty">Nema uplaćenih avansa.</li>'}</ul>`:''}</section>`}
 function zatvCard(){const a=items.filter(i=>i.lista==='f5-zatvoreno').sort((x,y)=>(y.zatvorenoT||y.t||0)-(x.zatvorenoT||x.t||0)),otv=closed.has('zatv-open'),d=i=>{const t=i.zatvorenoT||i.t;return t?new Date(t).toLocaleDateString('hr-HR',{day:'numeric',month:'numeric'}):''};return `<section class="card m zatvsec" data-drop="__zatvoreno" style="--c:#2f6b46;--hc:#fff"><header data-fold="zatv-open"><span class="tw">${otv?'▾':'▸'}</span><h2>🔒 Zatvoreni projekti</h2><span class="cnt">${a.length}</span></header>${otv?`<ul>${a.length?a.map(i=>itemHTML({...i,status:''},false).replace('<span class="ic">',`<span class="pd">${d(i)}</span><span class="ic">`)).join(''):'<li class="empty">Još nema zatvorenih projekata.</li>'}</ul>`:''}</section>`}
@@ -399,7 +401,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v197';
+const VER='v198';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
