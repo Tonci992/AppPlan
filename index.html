@@ -427,7 +427,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v207';
+const VER='v208';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -558,7 +558,7 @@ function vSearch(){
   const n=norm(q),a=items.filter(i=>!skriven(i)&&norm(i.tekst+' '+listName(i.lista)).includes(n)).sort((x,y)=>x.lista.localeCompare(y.lista)||byRed(x,y));
   const r=RAD.find(x=>norm(x.n.split(' ')[0])===n||norm(x.n)===n);let pre='';
   if(r){const first=s=>(norm((cfg.radnici||{})[s.id]).split(/[^a-z0-9]+/).filter(Boolean)[0]||'');const sts=ST.filter(s=>first(s)===norm(r.n.split(' ')[0]));
-    pre=(sts.length?sts.map(s=>card(s.id,s.n+' – '+r.n.split(' ')[0],s.c,'',undefined,false,'m')).join(''):`<p class="note">${esc(r.n.split(' ')[0])} nije prvi ni na jednom stroju.</p>`)+card(r.id,r.n.split(' ')[0]+' – zadaci','#ff6a13','',undefined,false,'m')}
+    pre=(sts.length?sts.map(s=>stCard(s)).join(''):`<p class="note">${esc(r.n.split(' ')[0])} nije prvi ni na jednom stroju.</p>`)+card(r.id,r.n.split(' ')[0]+' – zadaci','#ff6a13','',undefined,false,'m')}
   if(r){const own=new Set([r.id,...ST.filter(s=>(norm((cfg.radnici||{})[s.id]).split(/[^a-z0-9]+/).filter(Boolean)[0]||'')===norm(r.n.split(' ')[0])).map(s=>s.id)]);const rest=a.filter(i=>!own.has(i.lista));
     return `<div class="tbl">${pre}${rest.length?card(null,'Ostalo gdje se spominje: '+q,'#6a7075','',rest,true,'m'):''}</div>`}
   const dan=n.length>=3?DANI.find(d=>norm(d[2]).startsWith(n)||n.startsWith(d[0])&&norm(d[2]).startsWith(n.slice(0,3))):null;
