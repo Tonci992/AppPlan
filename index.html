@@ -503,7 +503,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v214';
+const VER='v215';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -675,7 +675,12 @@ function vPrava(){if(!adm())return '<p class="note">Ovo može vidjeti samo admin
   return `<div class="tbl"><p class="note">Administrator sve vidi, sve uređuje i jedini može brisati. Uređuje = može dodavati i mijenjati, ali ne brisati. Samo gleda = ne može ništa mijenjati.</p><section class="card m" style="--c:#3d4247;--hc:#fff"><header><span class="tw"></span><h2>🔑 Prava pristupa</h2></header><ul>${RAD.map(r=>`<li class="prv"><b>${esc(r.n)}</b><div class="seg">${ROLE.map(([k,n])=>`<button data-act="prava" data-o="${r.id}" data-r="${k}" class="${uloga(r.id)===k?'on':''}" ${r.id==='tonci'?'disabled':''}>${n}</button>`).join('')}</div></li>`).join('')}</ul></section>${zakTab()}</div>`}
 function zakTab(){const L=RAD.filter(r=>r.id!=='tonci'),z=cfg.zakljucano||{};
   return `<section class="card m" style="--c:#3d4247;--hc:#fff;margin-top:14px"><header><span class="tw"></span><h2>🔒 Zaključane mape</h2></header><div class="ztw"><table class="zt"><thead><tr><th></th>${L.map(r=>`<th>${esc(r.n.split(' ')[0])}</th>`).join('')}</tr></thead><tbody>${[...ZMAPE(),['kupci','Kupci 👥'],['#','Oznake'],['avans','Avans 💶'],['placeno','Plaćeno i cjenik montera 💰'],['monteri','Ulaz u montere 👷']].map(([m,n])=>m==='#'?`<tr><th colspan="${L.length+1}" class="zsub">${n}</th></tr>`:`<tr><th>${esc(n)}</th>${L.map(r=>{const a=uloga(r.id)==='admin',on=!a&&zakV(r.id,m);return `<td><button type="button" data-act="zak" data-o="${r.id}" data-m="${m}" class="${on?'on':''}" ${a?'disabled title="Administrator vidi sve"':''} aria-pressed="${on}">${on?'🔒':'✓'}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div></section>`}
-function render(){
+const rnBusy=new Set();
+async function rnAuto(){if(!canWrite||!uid||!db||!Array.isArray(items))return;for(const i of items){const x=i.rnX;if(!x||!x.b64||rnBusy.has(i.id))continue;rnBusy.add(i.id);
+  try{const bin=atob(x.b64),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);const r=await citajNalog(u.buffer,x.ime||'nalog.xlsx');
+    await ref(i.id).update({nalog:r.nalog,materijali:r.materijali,rnMapa:{ime:x.ime||'',put:x.put||'',mtime:x.mtime||0,t:Date.now()},rnX:null,t:Date.now(),...hist(i,'uvezao radni nalog iz mape (automatski): '+(x.ime||''))})}
+  catch(e){await ref(i.id).update({rnX:null,rnGreska:{ime:x.ime||'',poruka:String(e&&e.message||e),t:Date.now()}}).catch(()=>{})}}}
+function render(){setTimeout(rnAuto,0);
   canWrite=baseW&&(adm()||!me||uloga(me)!=='gleda');
   if(drag&&drag.on){pendingRender=true;return}
   if(sheetOpen())return;
