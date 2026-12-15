@@ -503,7 +503,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v215';
+const VER='v216';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -762,7 +762,7 @@ function openEditor(id,preset,goAcc){
   $('#pane').innerHTML=`<h3>${id?'Narudžba':'Nova narudžba'}</h3>
   <label for="e_t">KUPAC, OBJEKT - PROIZVOD</label><textarea id="e_t" ${ro} rows="2" enterkeyhint="done">${esc(i.tekst)}</textarea>
   ${A('nap','Napomena',`<div class="napw"><textarea id="e_nap" rows="3" placeholder="Upiši napomenu…" ${ro}>${esc(i.napomena||'')}</textarea>${ro?'':'<button type="button" id="e_napx" class="napx" aria-label="Obriši tekst" '+(i.napomena?'':'hidden')+'>✕</button>'}</div>${ro?'':'<button type="button" class="mic" data-mic="e_nap" '+(dict?'':'hidden')+'>🎤 Govori</button>'}`)}${id?`<button type="button" class="btn nestb" id="e_nest">✂ ${i.nesting?'Nesting ('+i.nesting.ploca+' pl.)':'Izradi nesting'}</button>`:''}
-  ${A('faze','Odaberi fazu',`<p class="note" id="e_rus" hidden></p><div id="e_ru"></div>`)}
+  ${A('faze','Putanja - faza',`<p class="note" id="e_rus" hidden></p><div id="e_ru"></div>`)}
   ${A('rok','Rok 💥',`<div class="seg" id="e_rok">${DANI.map(d=>`<button data-v="${d[0]}">${d[1]}</button>`).join('')}</div>
     <label>Sat 🕘</label><div class="seg" id="e_sat">${[6,7,8,9,10,11,12,13,14,15,16].map(h=>`<button data-v="${h}">${h}h</button>`).join('')}</div>
     <label for="e_rt">Rok datum:</label><input id="e_rt" type="date" value="${esc(i.rokDat||'')}" ${ro} style="max-width:220px">`)}
