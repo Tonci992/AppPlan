@@ -504,7 +504,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v232';
+const VER='v233';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -699,7 +699,7 @@ function render(){setTimeout(rnAuto,0);if(!adm()&&(ls('tema')||'m')!=='m')setTem
 let navSt=[],backing=false;
 function route(){const h=location.hash.slice(1),nv=VIEWS.includes(h)?h:'proizvodnja';if(!backing&&nv!==view&&VIEWS.includes(view))navSt.push(view);backing=false;if(navSt.length>30)navSt.shift();view=nv;render()}
 $('#back').onclick=()=>{if($('#nv')&&$('#nv').classList.contains('open')){$('#nv').classList.remove('open');return}if($('#sheet').classList.contains('open')){closeSheet();return}if(q){q='';$('#q').value='';$('#qx').hidden=true;render();return}const p=navSt.pop();if(p){backing=true;location.hash=p}else if(view!=='proizvodnja'){backing=true;location.hash='proizvodnja'}};
-addEventListener('hashchange',route);
+addEventListener('hashchange',route);for(const a of document.querySelectorAll('#nav a'))a.addEventListener('click',()=>{if(q||$('#q').value){q='';$('#q').value='';$('#qx').hidden=true;$('#q').blur();clearTimeout(qt);if(location.hash==='#'+a.dataset.v)render()}});
 // ---- tipka Natrag (mobitel/preglednik) zatvara otvoreni prozor ----
 {const OVS=['#sheet','#nv','#nest','#skc'];let ovN=0,ovIgn=0,ovT=0;const ovOpen=()=>OVS.map(s=>document.querySelector(s)).filter(e=>e&&e.classList.contains('open'));
  const ovSync=()=>{ovT=0;const n=ovOpen().length;try{while(ovN<n){history.pushState({ov:ovN+1},'');ovN++}if(ovN>n){const d=ovN-n;ovN=n;ovIgn++;history.go(-d)}}catch(e){ovN=n}};
