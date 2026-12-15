@@ -376,7 +376,7 @@ const rokKey=i=>i.rok&&DIDX[i.rok]!==undefined?DIDX[i.rok]*100+(parseFloat(i.rok
 const tint=c=>{const hx=String(c).replace('#','');const l=hx.length===6?(0.299*parseInt(hx.slice(0,2),16)+0.587*parseInt(hx.slice(2,4),16)+0.114*parseInt(hx.slice(4,6),16)):0;return l>170?'#15181a':'#fff'};
 function postotak(i){
   if(i.status==='gotovo')return 100;
-  const n=i.nalog;if(n&&Array.isArray(n.grupe)){let t=0,d=0;const kv=i.kvacice||{};n.grupe.forEach((g,gi)=>(g.redovi||[]).forEach((r,ri)=>{t+=5;d+=(kv[gi+'-'+ri]||'').length}));if(t)return Math.round(100*d/t)}
+  const n=i.nalog;if(n&&Array.isArray(n.grupe)){let t=0,d=0;const kv=i.kvacice||{};n.grupe.forEach((g,gi)=>(g.redovi||[]).forEach((r,ri)=>{t+=5;d+=(kv[gi+'-'+ri]||'').replace(/[a-z]/g,'').length}));if(t)return Math.round(100*d/t)}
   const ru=punaRuta(i);if(ru.length){const k=ru.indexOf(i.lista);if(k>=0)return Math.round(100*k/ru.length)}
   return null}
 async function syncVeza(i,sh,msg){if(!i||!i.veza)return;for(const x of items.filter(y=>y.veza===i.veza&&y.id!==i.id)){Object.assign(x,sh);await guard(ref(x.id).update({...sh,t:Date.now(),...hist(x,msg)}))}}
@@ -504,7 +504,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v230';
+const VER='v231';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -578,7 +578,7 @@ function nalogSheet(n,kv){
   const RH=44.7;let y=519;const row=(cells,cls)=>{cells.forEach(([k0,k1,t,c,st])=>B(C[k0],Math.round(y),C[k1],Math.round(y+RH),t,c,st));y+=RH};
   g.forEach((gr,gi)=>{row([[0,13,x(gr.materijal),'gr'],[13,14,x(gr.obrada),'gr ob'],[14,19,x(gr.naziv),'gr nz']]);
     (gr.redovi||[]).forEach((r,ri)=>{const key=gi+'-'+ri,v=kv[key]||'',m2k=r.m2k??(r.m2!=null&&r.kom?r.m2/r.kom:null),obs=String(r.ob||'').split(' · ');
-      row([[0,1,''],...KX.map((k,j)=>[1+j,2+j,v.includes(k[0])?'X':'','kx" data-k="'+key+'" data-f="'+k[0]]),[6,7,x(r.d),'l'],[7,8,x(r.s)],[8,9,x(r.deb),'',`background:${dc(r.deb)}`],[9,10,x(r.kom),'sm'],[10,11,x(r.izkom)],[11,12,x(r.vs)],[12,13,x(r.opis),'sm2'],[13,14,x(obs[0]),'sm2'],[14,15,n2(m2k)],[15,16,n2(r.m2)],[16,17,n2(r.m1)],[17,18,n2(r.m3)],[18,19,n0(r.kg)]]);
+      row([[0,1,''],...KX.map((k,j)=>[1+j,2+j,v.includes(k[0])?'X':v.includes(k[0].toLowerCase())?'/':'','kx" data-k="'+key+'" data-f="'+k[0]]),[6,7,x(r.d),'l'],[7,8,x(r.s)],[8,9,x(r.deb),'',`background:${dc(r.deb)}`],[9,10,x(r.kom),'sm'],[10,11,x(r.izkom)],[11,12,x(r.vs)],[12,13,x(r.opis),'sm2'],[13,14,x(obs[0]),'sm2'],[14,15,n2(m2k)],[15,16,n2(r.m2)],[16,17,n2(r.m1)],[17,18,n2(r.m3)],[18,19,n0(r.kg)]]);
       for(const o of obs.slice(1))row([...Array(13)].map((_,k)=>[k,k+1,''] ).concat([[13,14,x(o),'sm2'],[14,15,''],[15,16,''],[16,17,''],[17,18,''],[18,19,'']]))})});
   const kraj=Math.max(1860,y+RH*3);while(y+1<kraj)row([...Array(19)].map((_,k)=>[k,k+1,'']));
   // dno
@@ -617,7 +617,7 @@ function nalogHTML(n,kv){
   <div class="nh"><span><b>${esc(n.kupac||'')}</b> · ${esc(n.objekt||'')} · ${esc(n.proizvod||'')}</span><span>Narudžba ${esc(n.narudzba||'–')} · Isporuka ${esc(n.isporuka||'–')}</span></div>
   ${g.map((x,gi)=>`<div class="ng"><b>${esc(x.materijal)}</b> · <span class="nob">${esc(x.obrada)}</span> · ${esc(x.naziv||'')}</div>
   <div class="scroll"><table class="nt"><thead><tr>${KX.map(k=>`<th class="kx" title="${k[2]}">${k[1]}</th>`).join('')}<th class="l">Opis</th><th>Duž.</th><th>Šir.</th><th>Deb.</th><th>Kom</th><th class="l">Obrada</th><th>m²</th><th>m¹</th><th>m³</th><th>kg</th></tr></thead><tbody>
-  ${(x.redovi||[]).map((r,ri)=>{const key=gi+'-'+ri,v=kv[key]||'';return `<tr class="${KX.every(k=>v.includes(k[0]))?'sve':''}">${KX.map(k=>`<td class="kx" data-k="${key}" data-f="${k[0]}" title="${k[2]}">${v.includes(k[0])?'X':''}</td>`).join('')}<td class="l">${esc(r.opis||'')}</td><td>${nf(r.d)}</td><td>${nf(r.s)}</td><td>${nf(r.deb)}</td><td>${nf(r.kom)}</td><td class="l">${esc(r.ob||'')}</td><td>${nf(r.m2)}</td><td>${nf(r.m1)}</td><td>${nf(r.m3)}</td><td>${nf(r.kg)}</td></tr>`}).join('')}</tbody></table></div>`).join('')}
+  ${(x.redovi||[]).map((r,ri)=>{const key=gi+'-'+ri,v=kv[key]||'';return `<tr class="${KX.every(k=>v.includes(k[0]))?'sve':''}">${KX.map(k=>`<td class="kx" data-k="${key}" data-f="${k[0]}" title="${k[2]}">${v.includes(k[0])?'X':v.includes(k[0].toLowerCase())?'/':''}</td>`).join('')}<td class="l">${esc(r.opis||'')}</td><td>${nf(r.d)}</td><td>${nf(r.s)}</td><td>${nf(r.deb)}</td><td>${nf(r.kom)}</td><td class="l">${esc(r.ob||'')}</td><td>${nf(r.m2)}</td><td>${nf(r.m1)}</td><td>${nf(r.m3)}</td><td>${nf(r.kg)}</td></tr>`}).join('')}</tbody></table></div>`).join('')}
   <div class="nu">Ukupno: <b>${nf(u.kom)} kom</b> · ${nf(u.m2)} m² · ${nf(u.m1)} m¹ · ${nf(u.m3)} m³ · <b>${nf(u.kg)} kg</b></div></div>`}
 function vMaterijali(){
   const map={};for(const i of items){if(i.status)continue;for(const m of matsOf(i))(map[m]=map[m]||[]).push(i)}
@@ -805,10 +805,10 @@ function openEditor(id,preset,goAcc){
   paintRu();
   const kvLocal={...(i.kvacice||{})};window._nvSrc=()=>({n:uvoz?uvoz.nalog:i.nalog,kv:kvLocal});
   $('#e_nal').onclick=async e=>{if(e.target.closest('.nvopen')){openNalogView();return}const td=e.target.closest('td.kx');if(!td||!canWrite)return;if(!id){toast('Najprije spremi narudžbu, pa onda označavaj');return}
-    const k=td.dataset.k,f=td.dataset.f,v=kvLocal[k]||'',nv=v.includes(f)?v.replace(f,''):v+f;kvLocal[k]=nv;
+    const k=td.dataset.k,f=td.dataset.f,lf=f.toLowerCase(),v=kvLocal[k]||'',st=v.includes(f)?2:v.includes(lf)?1:0,v0=v.split(f).join('').split(lf).join(''),nv=st===0?v0+lf:st===1?v0+f:v0;kvLocal[k]=nv;
     const cur=items.find(x=>x.id===id)||i,n=cur.nalog||i.nalog,[gi,ri]=k.split('-').map(Number),r=((n.grupe[gi]||{}).redovi||[])[ri]||{},kx=KX.find(x=>x[0]===f);
     $('#e_nal').innerHTML=nalogHTML(n,kvLocal);
-    await guard(ref(id).update({kvacice:{[k]:nv},...hist(cur,(nv.includes(f)?'označio ':'odznačio ')+kx[2]+': '+(r.opis||(n.grupe[gi]||{}).naziv||'stavka')+' '+(r.d||'')+'×'+(r.s||''))}));await syncVeza(cur,{kvacice:{[k]:nv}},'kvačica (kopija)')};
+    await guard(ref(id).update({kvacice:{[k]:nv},...hist(cur,(st===0?'započeo ':st===1?'dovršio ':'poništio ')+kx[2]+': '+(r.opis||(n.grupe[gi]||{}).naziv||'stavka')+' '+(r.d||'')+'×'+(r.s||''))}));await syncVeza(cur,{kvacice:{[k]:nv}},'kvačica (kopija)')};
   const paint=()=>{for(const b of document.querySelectorAll('#e_rok button'))b.setAttribute('aria-pressed',b.dataset.v===rok);for(const b of document.querySelectorAll('#e_oz button'))b.setAttribute('aria-pressed',!!o[b.dataset.v]);for(const b of document.querySelectorAll('#e_st button'))b.setAttribute('aria-pressed',b.dataset.v===status);for(const b of document.querySelectorAll('#e_sat button'))b.setAttribute('aria-pressed',b.dataset.v===sat);for(const b of document.querySelectorAll('#e_avs button'))b.setAttribute('aria-pressed',b.dataset.v===avs);paintSum()};
   paint();
   if(zakl('avans')){const a=$('.acc[data-acc="av"]');if(a)a.hidden=true}
