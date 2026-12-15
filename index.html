@@ -347,8 +347,8 @@ $('#main').addEventListener('submit',async e=>{const f=e.target;if(!f.classList.
 
 function monCard(id){const s=ST.find(x=>x.id===id),r=(cfg.radnici||{})[id]||'',k='pl-'+id,otv=closed.has(k),pc=platitCard(id,1),zp=inList(id).filter(i=>i.status==='gotovo'&&!i.placeno).length;
   let h=card(id,s.n,s.c,`${zp&&!zakl('placeno')?`<span class="plb">💰 ${zp}</span>`:''}<button class="rad" data-act="rad" data-st="${s.id}">${esc(r||'+ radnici')}</button>`,undefined,false,'m',false);
-  h=h.replace('<header ><span class="tw"></span>',`<header data-mon="${id}" style="cursor:pointer"><span class="tw">›</span>`);return h}
-function openMonter(id){const s=ST.find(x=>x.id===id);if(!s)return;const k=((cfg.monteri||{})[id])||{},v=f=>esc(k[f]||''),ro=canWrite?'':'disabled';
+  h=h.replace('<header ><span class="tw"></span>',zakl('monteri')?'<header ><span class="tw"></span>':`<header data-mon="${id}" style="cursor:pointer"><span class="tw">›</span>`);return h}
+function openMonter(id){const s=ST.find(x=>x.id===id);if(!s)return;if(zakl('monteri')){toast('Nemaš pristup podacima montera');return}const k=((cfg.monteri||{})[id])||{},v=f=>esc(k[f]||''),ro=canWrite?'':'disabled';
   const F=(f,n,ph,t)=>`<label for="mo_${f}">${n}</label><input id="mo_${f}" ${t||''} value="${v(f)}" placeholder="${ph||''}" ${ro}>`;
   const a=inList(id),zp=a.filter(i=>i.status==='gotovo'&&!i.placeno),ot=a.filter(i=>!i.status);
   const av=zakl('avans')||zakl('placeno')?[]:items.filter(i=>i.lista==='mav'&&i.monter===id&&!i.status),avs=av.reduce((x,i)=>x+(eur(i.iznos)||0),0);
@@ -427,7 +427,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v206';
+const VER='v207';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -570,7 +570,7 @@ const ROLE=[['admin','Administrator'],['uredi','Uređuje'],['gleda','Samo gleda'
 const uloga=o=>o==='tonci'?'admin':((cfg.prava||{})[o]||'uredi');
 const adm=()=>isAdm===true||(isAdm===null&&me==='tonci')||(!!me&&uloga(me)==='admin');
 const ZMAPE=()=>[...PHS.map(p=>[p.id,p.n]),['odrzavanje','Održavanje']];
-const ZAK0=['ponuda','naplata','f5','kupci'],zakV=(o,m)=>{const v=((cfg.zakljucano||{})[o]||{})[m];return v===undefined?(m==='avans'||m==='placeno'?!['tonci','maja','zvonko'].includes(o):ZAK0.includes(m)&&['jura','adam','leo','mladen'].includes(o)):!!v};
+const ZAK0=['ponuda','naplata','f5','kupci'],zakV=(o,m)=>{const v=((cfg.zakljucano||{})[o]||{})[m];return v===undefined?(m==='monteri'?!['tonci','maja'].includes(o):m==='avans'||m==='placeno'?!['tonci','maja','zvonko'].includes(o):ZAK0.includes(m)&&['jura','adam','leo','mladen'].includes(o)):!!v};
 const zakl=m=>!!me&&!adm()&&zakV(me,m);
 const mapaOd=l=>{l=String(l||'');if(l==='mav')return 'avans';if(POP.some(p=>p.id===l))return 'odrzavanje';if(l==='dost-ok')return 'dostava';if(l==='raspored')return 'ncng';const p=PHS.find(p=>p.id===l||p.m.includes(l)||l.startsWith(p.id+'-'));return p?p.id:''};
 const skriven=i=>zakl(mapaOd(i.lista));
@@ -598,7 +598,7 @@ async function mapaProjekti(nova){
 function vPrava(){if(!adm())return '<p class="note">Ovo može vidjeti samo administrator.</p>';
   return `<div class="tbl"><p class="note">Administrator sve vidi, sve uređuje i jedini može brisati. Uređuje = može dodavati i mijenjati, ali ne brisati. Samo gleda = ne može ništa mijenjati.</p><section class="card m" style="--c:#3d4247;--hc:#fff"><header><span class="tw"></span><h2>🔑 Prava pristupa</h2></header><ul>${RAD.map(r=>`<li class="prv"><b>${esc(r.n)}</b><div class="seg">${ROLE.map(([k,n])=>`<button data-act="prava" data-o="${r.id}" data-r="${k}" class="${uloga(r.id)===k?'on':''}" ${r.id==='tonci'?'disabled':''}>${n}</button>`).join('')}</div></li>`).join('')}</ul></section>${zakTab()}</div>`}
 function zakTab(){const L=RAD.filter(r=>r.id!=='tonci'),z=cfg.zakljucano||{};
-  return `<section class="card m" style="--c:#3d4247;--hc:#fff;margin-top:14px"><header><span class="tw"></span><h2>🔒 Zaključane mape</h2></header><div class="ztw"><table class="zt"><thead><tr><th></th>${L.map(r=>`<th>${esc(r.n.split(' ')[0])}</th>`).join('')}</tr></thead><tbody>${[...ZMAPE(),['kupci','Kupci 👥'],['#','Oznake'],['avans','Avans 💶'],['placeno','Plaćeno i cjenik montera 💰']].map(([m,n])=>m==='#'?`<tr><th colspan="${L.length+1}" class="zsub">${n}</th></tr>`:`<tr><th>${esc(n)}</th>${L.map(r=>{const a=uloga(r.id)==='admin',on=!a&&zakV(r.id,m);return `<td><button type="button" data-act="zak" data-o="${r.id}" data-m="${m}" class="${on?'on':''}" ${a?'disabled title="Administrator vidi sve"':''} aria-pressed="${on}">${on?'🔒':'✓'}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div></section>`}
+  return `<section class="card m" style="--c:#3d4247;--hc:#fff;margin-top:14px"><header><span class="tw"></span><h2>🔒 Zaključane mape</h2></header><div class="ztw"><table class="zt"><thead><tr><th></th>${L.map(r=>`<th>${esc(r.n.split(' ')[0])}</th>`).join('')}</tr></thead><tbody>${[...ZMAPE(),['kupci','Kupci 👥'],['#','Oznake'],['avans','Avans 💶'],['placeno','Plaćeno i cjenik montera 💰'],['monteri','Ulaz u montere 👷']].map(([m,n])=>m==='#'?`<tr><th colspan="${L.length+1}" class="zsub">${n}</th></tr>`:`<tr><th>${esc(n)}</th>${L.map(r=>{const a=uloga(r.id)==='admin',on=!a&&zakV(r.id,m);return `<td><button type="button" data-act="zak" data-o="${r.id}" data-m="${m}" class="${on?'on':''}" ${a?'disabled title="Administrator vidi sve"':''} aria-pressed="${on}">${on?'🔒':'✓'}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div></section>`}
 function render(){
   canWrite=baseW&&(adm()||!me||uloga(me)!=='gleda');
   if(drag&&drag.on){pendingRender=true;return}
