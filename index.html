@@ -474,7 +474,8 @@ function vMoje(){
   const u=users[uid];if(!u)return `<p class="note">Prvo odaberi tko si.</p><button class="btn" data-act="ja">Tko si?</button>`;
   const nn=norm(u.ime.split(' ')[0]),sts=ST.filter(s=>norm((cfg.radnici||{})[s.id]).split(/[^a-z0-9]+/).includes(nn)).map(s=>s.id);
   const jobs=items.filter(i=>!skriven(i)&&sts.includes(i.lista)).sort((a,b)=>rokKey(a)-rokKey(b)||byRed(a,b));
-  return `<div class="tbl">${card(null,'Na mojim strojevima'+(sts.length?'':' (nisi upisan ni na jedan stroj)'),'#33383d','',jobs,true,'m')}${card(u.osoba,'Moji zadaci','#ff6a13','',undefined,false,'m')}</div>`}
+  const mph=PHS.filter(p=>!p.m.length&&norm(radOf(p.id)).split(/[^a-z0-9]+/).includes(nn));
+  return `<div class="tbl">${card(null,'Na mojim strojevima'+(sts.length?'':' (nisi upisan ni na jedan stroj)'),'#33383d','',jobs,true,'m')}</div>${mph.map(p=>`<div class="phT uk">${esc(p.n.toUpperCase())} <span>${phOpen(p)}</span></div><div class="tbl">${phBody(p,false)}</div>`).join('')}<div class="tbl">${card(u.osoba,'Moji zadaci','#ff6a13','',undefined,false,'m')}</div>`}
 const zaPlatiti=()=>items.filter(i=>i.status==='gotovo'&&!i.placeno&&POP.some(p=>p.id===i.lista)).sort((a,b)=>(a.t||0)-(b.t||0));
 function vPopravci(){
   const zp=zaPlatiti();
@@ -501,7 +502,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v210';
+const VER='v211';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
