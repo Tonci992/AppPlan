@@ -184,6 +184,79 @@ html.tm .pane{background:rgba(16,16,32,.92);backdrop-filter:blur(20px);-webkit-b
 html.tm .acc{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);border-radius:16px}
 html.tm .btn.spremi{background:linear-gradient(135deg,#00c853,#00e5ff);border:0;border-radius:16px;box-shadow:0 8px 24px #00e5ff55}
 html.tm .note{color:#aeb3d6}
+/* TEME: Zlato (tz), Grafit (tgr) na tamnoj bazi tm; Carrara (tc) svijetla */
+html.tz{--bg:#0b0a08;--ink:#f4ecd8;--mute:#b3a684;--line:rgba(212,175,55,.16);--acc:#d4af37}
+html.tz body{background:radial-gradient(900px 520px at 12% -12%,#d4af3729,transparent 60%),radial-gradient(800px 500px at 112% 4%,#8a6a2226,transparent 60%),radial-gradient(900px 600px at 50% 125%,#d4af3718,transparent 60%),#0b0a08;background-attachment:fixed}
+html.tz .top{background:rgba(14,12,8,.72);border-bottom:1px solid #d4af3740}
+html.tz .top h1{background:linear-gradient(180deg,#fff6d0,#e8c766 45%,#a8842c);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.22em}
+html.tz .srch{background:rgba(212,175,55,.07);border:1px solid #d4af3740}
+html.tz .srch:focus{box-shadow:0 0 0 1.5px #d4af37,0 0 22px #d4af3744}
+html.tz .phb{background:linear-gradient(180deg,rgba(255,240,200,.06),rgba(255,240,200,.02));border:1px solid #d4af3733;border-radius:14px;color:#f1e6c8;box-shadow:inset 0 1px 0 #ffe9a81a}
+html.tz .phb span{color:#e8c766}
+html.tz .phb.on{background:linear-gradient(135deg,#fff1b0,#d4af37 42%,#8a6a22)!important;color:#1a1406!important;box-shadow:0 8px 28px #d4af3755,inset 0 1px 0 #fff8!important}
+html.tz .phb.on span,html.tz .phb.on b{color:#1a1406!important}
+html.tz .phT{background-image:linear-gradient(90deg,#a8842c,#fff1b0 50%,#a8842c);letter-spacing:.14em}
+html.tz .card{background:linear-gradient(180deg,rgba(255,240,200,.05),rgba(255,240,200,.02))!important;border:1px solid #d4af3729!important;border-radius:16px!important;box-shadow:0 14px 34px rgba(0,0,0,.5),inset 0 1px 0 #ffe9a814}
+html.tz .card h2{letter-spacing:.12em}
+html.tz .card .cnt{background:#d4af37;color:#1a1406}
+html.tz .menu a{background:rgba(255,240,200,.04);border:1px solid #d4af3729;color:#f4ecd8}
+html.tz .menu a span,html.tm.tz .pgl{color:#e8c766}
+html.tz nav{background:rgba(16,13,8,.82);border:1px solid #d4af3740}
+html.tz nav a{color:#b3a684}
+html.tz nav a.on{background:linear-gradient(135deg,#fff1b0,#d4af37 45%,#8a6a22)!important;color:#1a1406!important;box-shadow:0 6px 22px #d4af3766}
+html.tz .pane{background:rgba(18,15,10,.95);border-color:#d4af3740}
+html.tz .acc{border-color:#d4af3729}
+html.tz .btn.spremi{background:linear-gradient(135deg,#0d6b42,#19a463);box-shadow:0 8px 24px #19a46344,inset 0 1px 0 #fff3}
+html.tm.tz .phT .phr{color:#d9c99a}
+html.tgr{--bg:#101214;--ink:#eef1f4;--mute:#8d969f;--line:#2b3137;--acc:#ff6a13}
+html.tgr body{background:repeating-linear-gradient(90deg,#ffffff03 0 1px,transparent 1px 3px),radial-gradient(1000px 520px at 50% -18%,#ff6a1322,transparent 60%),linear-gradient(180deg,#16191c,#0c0d0f);background-attachment:fixed}
+html.tgr .top{background:linear-gradient(180deg,#22272c,#16191c);border-bottom:1px solid #ff6a1355;box-shadow:0 1px 0 #ffffff10 inset}
+html.tgr .top h1{background:linear-gradient(180deg,#fff,#c3cad1 50%,#7d8790);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.tgr .srch{background:#0c0e10;border:1px solid #333a41;border-radius:10px;box-shadow:inset 0 2px 4px #0008}
+html.tgr .srch:focus{box-shadow:0 0 0 1.5px #ff6a13,0 0 20px #ff6a1344}
+html.tgr .phb{background:linear-gradient(180deg,#2a3036,#1b1f23);border:1px solid #3a424a;border-radius:10px;color:#e6eaee;box-shadow:inset 0 1px 0 #ffffff1a,0 3px 0 #08090a;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.tgr .phb span{color:#ff8a3d}
+html.tgr .phb.on{background:linear-gradient(180deg,#ff8a3d,#e85300)!important;color:#fff!important;box-shadow:0 0 0 1px #ffb27a inset,0 6px 26px #ff6a1366!important}
+html.tgr .phb.on span,html.tgr .phb.on b{color:#fff!important}
+html.tgr .phT{background-image:linear-gradient(180deg,#fff,#aab3bb);letter-spacing:.06em}
+html.tgr .card{background:linear-gradient(180deg,#1d2125,#16191c)!important;border:1px solid #2e353c!important;border-radius:12px!important;box-shadow:0 10px 26px #0009,inset 0 1px 0 #ffffff12;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.tgr .card .cnt{background:#ff6a13;color:#fff}
+html.tgr .menu a{background:linear-gradient(180deg,#1f2327,#181b1e);border:1px solid #2e353c;border-radius:10px;color:#eef1f4}
+html.tgr .menu a span,html.tm.tgr .pgl{color:#ff8a3d}
+html.tgr nav{background:linear-gradient(180deg,#23282d,#15181b);border:1px solid #363e46;border-radius:16px}
+html.tgr nav a{color:#9aa3ab;border-radius:11px!important}
+html.tgr nav a.on{background:linear-gradient(180deg,#ff8a3d,#e85300)!important;color:#fff!important;box-shadow:0 6px 20px #ff6a1366}
+html.tgr .pane{background:#15181b;border-color:#30373e;border-radius:16px 16px 0 0}
+html.tgr .acc{background:#1a1e21;border-color:#2e353c;border-radius:10px}
+html.tgr .btn.spremi{background:linear-gradient(180deg,#2fbf68,#17924a);border-radius:10px;box-shadow:0 6px 18px #17924a55,inset 0 1px 0 #fff4}
+html.tm.tgr .phT .phr{color:#b7c0c8}
+html.tc{color-scheme:light;--bg:#f3f1ec;--card:#fffdf9;--ink:#1d1a16;--mute:#7c7366;--line:#e6dfd3;--top:#1d1a16;--acc:#a67c52}
+html.tc body{background:linear-gradient(118deg,transparent 30%,#cfc6b822 31%,transparent 33%,transparent 62%,#bdb3a31c 63.5%,transparent 65%),linear-gradient(32deg,transparent 45%,#d8d0c32a 46%,transparent 48%),radial-gradient(900px 500px at 0% 0%,#fff,transparent 70%),#f1eee8;background-attachment:fixed}
+html.tc .top{background:linear-gradient(180deg,#24201b,#16130f);border-bottom:2px solid #a67c52}
+html.tc .top h1{background:linear-gradient(180deg,#f7e7cf,#c9a27a 50%,#8a6440);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.2em}
+html.tc .srch{background:#ffffff14;border:1px solid #a67c5266;border-radius:12px}
+html.tc .srch:focus{box-shadow:0 0 0 1.5px #c9a27a}
+html.tc .phb{background:#fffdf9;border:1px solid #e3dbcd;border-radius:14px;color:#2a251f;box-shadow:0 1px 0 #fff inset,0 4px 14px #5a46301a}
+html.tc .phb span{color:#a67c52}
+html.tc .phb.on{background:linear-gradient(180deg,#2b2621,#15120e)!important;border-color:#a67c52!important;border-width:1px!important;color:#f3e3c9!important;box-shadow:0 8px 22px #15120e44,inset 0 0 0 1px #c9a27a55!important}
+html.tc .phb.on span,html.tc .phb.on b{color:#e6c79f!important}
+html.tc .phT{background:none;border:0;background-image:linear-gradient(90deg,#6e4f30,#c9a27a 50%,#6e4f30);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;letter-spacing:.14em}
+html.tc .card{background:#fffdf9!important;border:1px solid #e6dfd3!important;border-radius:16px!important;box-shadow:0 10px 28px #5a46301f!important;margin-bottom:12px;overflow:hidden}
+html.tc .card.m header{background:linear-gradient(100deg,var(--c) 0%,color-mix(in srgb,var(--c) 75%,#fff) 100%)}
+html.tc .card h2{letter-spacing:.08em}
+html.tc .card .cnt{background:#1d1a16;color:#e6c79f;border-radius:999px;padding:1px 9px;opacity:1}
+html.tc .menu a{background:#fffdf9;border:1px solid #e6dfd3;border-radius:14px;margin:8px 0;box-shadow:0 4px 14px #5a463014}
+html.tc .menu a span,html.tc .pgl{color:#a67c52}
+html.tc nav{background:linear-gradient(180deg,#24201b,#16130f)}
+html.tc nav a{color:#c9bba6}
+html.tc nav a.on{background:none;color:#f3e3c9;border-color:#c9a27a}
+@media(max-width:700px){html.tc nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border-radius:20px;border:1px solid #a67c5266;box-shadow:0 12px 34px #15120e55}html.tc nav a{border:0!important;border-radius:14px;padding:12px 2px}html.tc nav a.on{background:linear-gradient(180deg,#d8b58c,#a67c52)!important;color:#15120e!important}html.tc body{padding-bottom:100px}}
+html.tc .pane{border-radius:22px 22px 0 0}
+html.tc .acc{background:#fffdf9;border-color:#e6dfd3;border-radius:14px}
+html.tc .btn.spremi{background:linear-gradient(180deg,#2f9c5e,#1d7a45);border:0;border-radius:14px;box-shadow:0 8px 22px #1d7a4544}
+html.tc .pgl b{color:#1d1a16}
+.tmsel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}.tmsel button{border:2px solid transparent;border-radius:14px;padding:10px;min-height:64px;cursor:pointer;font:800 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:left}.tmsel button.on{outline:3px solid var(--acc);outline-offset:2px}
+.tmsel [data-tm=k]{background:linear-gradient(180deg,#1b1f23 0 38%,#f3f3f1 38%);color:#ff6a13}.tmsel [data-tm=m]{background:linear-gradient(135deg,#5b2bff,#ff3cac);color:#fff}.tmsel [data-tm=z]{background:linear-gradient(135deg,#0b0a08 55%,#d4af37);color:#e8c766;border-color:#d4af3766}.tmsel [data-tm=g]{background:linear-gradient(180deg,#2a3036,#121416);color:#ff8a3d;border-color:#3a424a}.tmsel [data-tm=c]{background:linear-gradient(118deg,#fffdf9 40%,#e6dfd3 41%,#fffdf9 44%);color:#8a6440;border-color:#c9a27a}
 .pgl b{color:var(--ink);font-size:14px}html.tm .pgl b{color:#fff}.pgl{font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:8px 2px 4px}.phs.pgr{margin-bottom:4px}.phs:has(.phb.uk){margin-bottom:2px}html.tm .pgl{color:#00e5ff}
 .zt th.zsub{text-align:left;padding:14px 4px 4px;font-size:15px;letter-spacing:.08em;color:var(--mute);border-bottom:2px solid var(--line)}
 #e_nx{display:none!important}
@@ -378,7 +451,7 @@ function stCard(s){const r=(cfg.radnici||{})[s.id]||'';return card(s.id,s.n,s.c,
 const sitno=i=>{const t=String(i.tekst||'');return /\p{L}/u.test(t)&&t===t.toLocaleLowerCase('hr')};
 const phOpen=p=>items.filter(i=>!i.status&&!sitno(i)&&(p.m.includes(i.lista)||i.lista===p.id||(p.id==='ncng'&&i.lista==='raspored'))).length;
 let phase=ls('phase')||'f1';
-if(ls('tema')==='m')document.documentElement.classList.add('tm');
+const TEME=[['k','Klasični'],['m','Moderni'],['z','Zlato'],['g','Grafit'],['c','Carrara']];let tmOpen=false;function setTema(t){const c=document.documentElement.classList;c.remove('tm','tz','tgr','tc');if(t==='m'||t==='z'||t==='g')c.add('tm');if(t==='z')c.add('tz');if(t==='g')c.add('tgr');if(t==='c')c.add('tc');ls('tema',t)}setTema(ls('tema')||'k');
 const phsIdx=x=>(x=x==='raspored'?'ncng':x,PHS.findIndex(p=>p.id===x||p.m.includes(x)));
 function nextStep(cur,ruta){const ci=phsIdx(cur);if(ci<0)return null;
   if(ruta.length&&ci>=phsIdx('ncng')){const pr=punaRuta({ruta,lista:cur}),nx=pr.find(x=>phsIdx(x)>ci);return nx||'GOTOVO'}
@@ -428,7 +501,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v209';
+const VER='v210';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -552,7 +625,7 @@ function qrBlok(){const u=location.origin+location.pathname;let svg='';try{const
 function pitajBrisanje(txt){return new Promise(res=>{const d=document.createElement('div');d.id='delq';
   d.innerHTML=`<div class="dq"><p>${esc(txt)}</p><button type="button" class="btn dqy">🗑 Trajno obriši</button></div><button type="button" class="btn ghost dqn">Odustani</button>`;
   const end=v=>{d.remove();res(v)};d.onclick=e=>{if(e.target.closest('.dqy'))end(true);else if(e.target.closest('.dq'))return;else end(false)};document.body.appendChild(d)})}
-function vVise(){return `<div class="menu">${canWrite?`<a href="#vise" data-act="nova">➕ Nova narudžba<span>›</span></a><a href="#vise" data-act="upit">➕ Novi upit<span>›</span></a>${canWrite?'<a href="#vise" data-act="mapa">📁 Novi projekti iz mape (Synology)<span>›</span></a>':''}`:''}${uid?`<a href="#vise" data-act="ja">👤 ${esc((users[uid]||{}).ime||'Tko si?')}<span>›</span></a>`:''}<a href="#vise" data-act="tema">🎨 Izgled: ${document.documentElement.classList.contains('tm')?'Moderni':'Klasični'}<span>›</span></a>${SUB.map(([h,n])=>`<a href="#${h}">${esc(n)}<span>›</span></a>`).join('')}${adm()?'<a href="#prava">🔑 Prava pristupa (administrator)<span>›</span></a>':''}</div>${qrBlok()}<p class="note" style="margin-top:12px;text-align:center">Verzija aplikacije: <b>${VER}</b> · ${esc((users[uid]||{}).ime||'')}</p><p style="text-align:center"><button class="btn ghost" data-act="odjava">Odjava</button></p>`}
+function vVise(){return `<div class="menu">${canWrite?`<a href="#vise" data-act="nova">➕ Nova narudžba<span>›</span></a><a href="#vise" data-act="upit">➕ Novi upit<span>›</span></a>${canWrite?'<a href="#vise" data-act="mapa">📁 Novi projekti iz mape (Synology)<span>›</span></a>':''}`:''}${uid?`<a href="#vise" data-act="ja">👤 ${esc((users[uid]||{}).ime||'Tko si?')}<span>›</span></a>`:''}<a href="#vise" data-act="tema">🎨 Izgled: ${esc((TEME.find(x=>x[0]===(ls('tema')||'k'))||TEME[0])[1])}<span>${tmOpen?'⌄':'›'}</span></a>${tmOpen?`<div class="tmsel">${TEME.map(([k,n])=>`<button data-tm="${k}" class="${(ls('tema')||'k')===k?'on':''}">${n}</button>`).join('')}</div>`:''}${SUB.map(([h,n])=>`<a href="#${h}">${esc(n)}<span>›</span></a>`).join('')}${adm()?'<a href="#prava">🔑 Prava pristupa (administrator)<span>›</span></a>':''}</div>${qrBlok()}<p class="note" style="margin-top:12px;text-align:center">Verzija aplikacije: <b>${VER}</b> · ${esc((users[uid]||{}).ime||'')}</p><p style="text-align:center"><button class="btn ghost" data-act="odjava">Odjava</button></p>`}
 const NAVOF={kupci:'kupci',materijali:'vise',korisnici:'vise',proizvodnja:'proizvodnja',moje:'moje',odrzavanje:'odrzavanje',vise:'vise',nalozi:'vise',dostave:'vise',ljudi:'vise',dnevnik:'vise',pravila:'vise',prava:'vise'};
 const VIEWS=Object.keys(NAVOF);
 function vSearch(){
@@ -915,10 +988,11 @@ $('#main').addEventListener('click',async e=>{if(Date.now()-dragBlock<500){e.pre
   const shb=e.target.closest('[data-share]');if(shb){sharePop(shb.dataset.share);return}
   const mh=e.target.closest('[data-mon]');if(mh&&!e.target.closest('.rad')){openMonter(mh.dataset.mon);return}
   const fh=e.target.closest('[data-fold]');if(fh&&!e.target.closest('.rad')){const k=fh.dataset.fold;closed.has(k)?closed.delete(k):closed.add(k);ls('closed',[...closed].join(','));render();return}
+  {const t=e.target.closest('[data-tm]');if(t){e.preventDefault();setTema(t.dataset.tm);render();return}}
   const b=e.target.closest('[data-act],[data-p]');if(!b)return;
   if(b.dataset.act==='ja'){openJa();return}
   if(b.dataset.act==='prav'){openPravila();return}
-  if(b.dataset.act==='nova'){e.preventDefault();openEditor(null,{lista:'ncng'});return}if(b.dataset.act==='mapa'){e.preventDefault();mapaProjekti();return}if(b.dataset.act==='tema'){e.preventDefault();const on=document.documentElement.classList.toggle('tm');ls('tema',on?'m':'k');render();return}
+  if(b.dataset.act==='nova'){e.preventDefault();openEditor(null,{lista:'ncng'});return}if(b.dataset.act==='mapa'){e.preventDefault();mapaProjekti();return}if(b.dataset.act==='tema'){e.preventDefault();tmOpen=!tmOpen;render();return}
   if(b.dataset.act==='upit'){e.preventDefault();openEditor(null,{lista:'ponuda'});return}
   if(b.dataset.act==='odjava'){await guard(db.doc('korisnici/'+uid).delete());fbAuth.signOut();return}
   if(b.dataset.act==='ukloni'){if(!await pitajBrisanje('Odjaviti ovaj uređaj?'))return;await guard(db.doc('korisnici/'+b.dataset.u).delete());return}
