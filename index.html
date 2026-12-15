@@ -399,7 +399,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v196';
+const VER='v197';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -662,7 +662,7 @@ function openEditor(id,preset,goAcc){
   ${A('av','Avans 💶',`<div class="seg" id="e_avs"><button data-v="trazi">⏳ Uplaćeno - nema rč.</button><button data-v="placen">✅ Uplaćeno</button></div><label for="e_avi">Iznos avansa (€)</label><input id="e_avi" inputmode="decimal" value="${esc((i.avans||{}).iznos||'')}" ${ro} style="max-width:180px" placeholder="npr. 1500"><label for="e_avn">Napomena uz avans</label><input id="e_avn" value="${esc((i.avans||{}).nap||'')}" ${ro} placeholder="npr. 30%, uplatnica poslana 12.12."><label for="e_avu">Ukupni iznos narudžbe (€)</label><input id="e_avu" inputmode="decimal" value="${esc((i.avans||{}).ukupno||'')}" ${ro} style="max-width:180px" placeholder="npr. 5000"><p class="note" id="e_avr" style="margin:8px 0"></p><button type="button" class="btn ghost" id="e_avok" aria-pressed="${!!(i.avans||{}).naplaceno}" ${ro}>✅ Ostatak naplaćen</button>`)}
   ${A('nal','Radni nalog',`${canWrite?`<label class="btn ghost" style="display:inline-flex;margin:0;cursor:pointer">📎 Uvezi radni nalog (Excel)<input type="file" id="e_xl" accept=".xlsx" hidden></label>${i.nalog&&adm()?` <button type="button" class="btn ghost" id="e_xdel" style="background:light-dark(#fde8e6,#3a1d1b);color:light-dark(#b3261e,#ffb4ab)">🗑 Obriši RN</button>`:''}<p class="note" id="e_xls" style="margin:4px 0 0"></p>`:''}<div id="e_nal">${i.nalog?nalogHTML(i.nalog,i.kvacice):''}</div>`)}
   ${A('mj','Premjesti',`<p class="note" style="margin:4px 0 6px">Samo kad narudžbu treba prebaciti drugdje (osoba, dostava, održavanje…)</p><select id="e_l" ${ro}>${listOptions(i.lista)}</select>`)}
-  ${id&&Array.isArray(i.povijest)&&i.povijest.length?A('pov','Tko je što radio',`<ul class="hist">${i.povijest.slice().reverse().map(h=>`<li><b>${esc(who(h.u))}</b> · ${hm(h.t)} · ${esc(h.a||'')}</li>`).join('')}</ul>`):''}
+  ${id&&Array.isArray(i.povijest)&&i.povijest.length?A('pov','Povijest',`<ul class="hist">${i.povijest.slice().reverse().map(h=>`<li><b>${esc(who(h.u))}</b> · ${hm(h.t)} · ${esc(h.a||'')}</li>`).join('')}</ul>`):''}
   ${id&&canWrite&&!i.status&&phsIdx(i.lista)>=0?`<button class="btn nxf" id="e_nx" type="button">Sljedeća faza ➜</button>`:''}<div class="acts"><button class="btn ghost" id="e_x">Zatvori</button><span class="sp"></span>${id&&canWrite?`<button class="btn ghost" id="e_dup">⧉ Dupliciraj</button>${adm()?'<button class="btn ghost" id="e_del">Obriši</button>':''}`:''}</div>${canWrite?`<button class="btn spremi" id="e_save">Spremi</button>`:''}`;
   $('#pane').querySelectorAll('.acch').forEach(h=>h.onclick=()=>{const c=h.parentElement,b=c.querySelector('.accb');b.hidden=!b.hidden;c.classList.toggle('open',!b.hidden)});
   if(goAcc){const h=$('#pane').querySelector(`.acc[data-acc="${goAcc}"] .acch`);if(h){h.click();setTimeout(()=>h.scrollIntoView({block:'start',behavior:'smooth'}),80)}}
