@@ -452,7 +452,7 @@ function stCard(s){const r=(cfg.radnici||{})[s.id]||'';return card(s.id,s.n,s.c,
 const sitno=i=>{const t=String(i.tekst||'');return /\p{L}/u.test(t)&&t===t.toLocaleLowerCase('hr')};
 const phOpen=p=>items.filter(i=>!i.status&&!sitno(i)&&(p.m.includes(i.lista)||i.lista===p.id||(p.id==='ncng'&&(i.lista==='raspored'||i.lista==='nal-maja')))).length;
 let phase=ls('phase')||'f1';
-const TEME=[['k','Klasični'],['m','Moderni'],['z','Zlato'],['g','Grafit'],['c','Carrara']];let tmOpen=false;function setTema(t){const c=document.documentElement.classList;c.remove('tm','tz','tgr','tc');if(t==='m'||t==='z'||t==='g')c.add('tm');if(t==='z')c.add('tz');if(t==='g')c.add('tgr');if(t==='c')c.add('tc');ls('tema',t)}setTema(ls('tema')||'k');
+const TEME=[['k','Klasični'],['m','Moderni'],['z','Zlato'],['g','Grafit'],['c','Carrara']];let tmOpen=false;function setTema(t){const c=document.documentElement.classList;c.remove('tm','tz','tgr','tc');if(t==='m'||t==='z'||t==='g')c.add('tm');if(t==='z')c.add('tz');if(t==='g')c.add('tgr');if(t==='c')c.add('tc');ls('tema',t)}setTema(ls('tema')||'m');
 const phsIdx=x=>(x=x==='raspored'||x==='nal-maja'?'ncng':x,PHS.findIndex(p=>p.id===x||p.m.includes(x)));
 function nextStep(cur,ruta){const ci=phsIdx(cur);if(ci<0)return null;
   if(ruta.length&&ci>=phsIdx('ncng')){const pr=punaRuta({ruta,lista:cur}),nx=pr.find(x=>phsIdx(x)>ci);return nx||'GOTOVO'}
@@ -477,7 +477,7 @@ function vMoje(){
   const nn=norm(u.ime.split(' ')[0]),sts=ST.filter(s=>norm((cfg.radnici||{})[s.id]).split(/[^a-z0-9]+/).includes(nn)).map(s=>s.id);
   const jobs=items.filter(i=>!skriven(i)&&sts.includes(i.lista)).sort((a,b)=>rokKey(a)-rokKey(b)||byRed(a,b));
   const mph=PHS.filter(p=>!p.m.length&&norm(radOf(p.id)).split(/[^a-z0-9]+/).includes(nn));
-  return `<div class="tbl">${card(null,'Na mojim strojevima'+(sts.length?'':' (nisi upisan ni na jedan stroj)'),'#33383d','',jobs,true,'m')}</div>${mph.map(p=>`<div class="phT uk">${esc(p.n.toUpperCase())} <span>${phOpen(p)}</span></div><div class="tbl">${phBody(p,false)}</div>`).join('')}<div class="tbl">${card(u.osoba,'Sitnarije ali bitne','#ff6a13','',undefined,false,'m')}</div>`}
+  return `<div class="tbl">${card(null,'Na mojim strojevima'+(sts.length?'':' (nisi upisan ni na jedan stroj)'),'#33383d','',jobs,true,'m')}</div>${mph.map(p=>`<div class="phT uk">${esc(p.n.toUpperCase())} <span>${phOpen(p)}</span></div><div class="tbl">${p.id==='ncng'?(nn==='maja'?card('nal-maja','Nalog Maja','#d98bab','',inList('nal-maja'),false,'m',true,'nal-maja'):nn==='tonci'?card('ncng','Nalog Tonči','#6b7a2e','',[...inList('ncng'),...inList('raspored')],false,'m',true,'ncng'):phBody(p,false)):phBody(p,false)}</div>`).join('')}<div class="tbl">${card(u.osoba,'Sitnarije ali bitne','#ff6a13','',undefined,false,'m')}</div>`}
 const zaPlatiti=()=>items.filter(i=>i.status==='gotovo'&&!i.placeno&&POP.some(p=>p.id===i.lista)).sort((a,b)=>(a.t||0)-(b.t||0));
 function vPopravci(){
   const zp=zaPlatiti();
@@ -504,7 +504,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v218';
+const VER='v221';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -628,7 +628,7 @@ function qrBlok(){const u=location.origin+location.pathname;let svg='';try{const
 function pitajBrisanje(txt){return new Promise(res=>{const d=document.createElement('div');d.id='delq';
   d.innerHTML=`<div class="dq"><p>${esc(txt)}</p><button type="button" class="btn dqy">🗑 Trajno obriši</button></div><button type="button" class="btn ghost dqn">Odustani</button>`;
   const end=v=>{d.remove();res(v)};d.onclick=e=>{if(e.target.closest('.dqy'))end(true);else if(e.target.closest('.dq'))return;else end(false)};document.body.appendChild(d)})}
-function vVise(){return `<div class="menu">${canWrite?`<a href="#vise" data-act="nova">➕ Nova narudžba<span>›</span></a><a href="#vise" data-act="upit">➕ Novi upit<span>›</span></a>${canWrite?'<a href="#vise" data-act="mapa">📁 Novi projekti iz mape (Synology)<span>›</span></a>':''}`:''}${uid?`<a href="#vise" data-act="ja">👤 ${esc((users[uid]||{}).ime||'Tko si?')}<span>›</span></a>`:''}<a href="#vise" data-act="tema">🎨 Izgled: ${esc((TEME.find(x=>x[0]===(ls('tema')||'k'))||TEME[0])[1])}<span>${tmOpen?'⌄':'›'}</span></a>${tmOpen?`<div class="tmsel">${TEME.map(([k,n])=>`<button data-tm="${k}" class="${(ls('tema')||'k')===k?'on':''}">${n}</button>`).join('')}</div>`:''}${SUB.map(([h,n])=>`<a href="#${h}">${esc(n)}<span>›</span></a>`).join('')}${adm()?'<a href="#prava">🔑 Prava pristupa (administrator)<span>›</span></a>':''}</div>${qrBlok()}<p class="note" style="margin-top:12px;text-align:center">Verzija aplikacije: <b>${VER}</b> · ${esc((users[uid]||{}).ime||'')}</p><p style="text-align:center"><button class="btn ghost" data-act="odjava">Odjava</button></p>`}
+function vVise(){return `<div class="menu">${canWrite?`<a href="#vise" data-act="nova">➕ Nova narudžba<span>›</span></a><a href="#vise" data-act="upit">➕ Novi upit<span>›</span></a>${canWrite?'<a href="#vise" data-act="mapa">📁 Novi projekti iz mape (Synology)<span>›</span></a>':''}`:''}${uid?`<a href="#vise" data-act="ja">👤 ${esc((users[uid]||{}).ime||'Tko si?')}<span>›</span></a>`:''}${adm()?`<a href="#vise" data-act="tema">🎨 Izgled: ${esc((TEME.find(x=>x[0]===(ls('tema')||'m'))||TEME[1])[1])}<span>${tmOpen?'⌄':'›'}</span></a>`:''}${adm()&&tmOpen?`<div class="tmsel">${TEME.map(([k,n])=>`<button data-tm="${k}" class="${(ls('tema')||'m')===k?'on':''}">${n}</button>`).join('')}</div>`:''}${SUB.map(([h,n])=>`<a href="#${h}">${esc(n)}<span>›</span></a>`).join('')}${adm()?'<a href="#prava">🔑 Prava pristupa (administrator)<span>›</span></a>':''}</div>${qrBlok()}<p class="note" style="margin-top:12px;text-align:center">Verzija aplikacije: <b>${VER}</b> · ${esc((users[uid]||{}).ime||'')}</p><p style="text-align:center"><button class="btn ghost" data-act="odjava">Odjava</button></p>`}
 const NAVOF={kupci:'kupci',materijali:'vise',korisnici:'vise',proizvodnja:'proizvodnja',moje:'moje',odrzavanje:'odrzavanje',vise:'vise',nalozi:'vise',dostave:'vise',ljudi:'vise',dnevnik:'vise',pravila:'vise',prava:'vise'};
 const VIEWS=Object.keys(NAVOF);
 function vSearch(){
@@ -676,12 +676,16 @@ function vPrava(){if(!adm())return '<p class="note">Ovo može vidjeti samo admin
   return `<div class="tbl"><p class="note">Administrator sve vidi, sve uređuje i jedini može brisati. Uređuje = može dodavati i mijenjati, ali ne brisati. Samo gleda = ne može ništa mijenjati.</p><section class="card m" style="--c:#3d4247;--hc:#fff"><header><span class="tw"></span><h2>🔑 Prava pristupa</h2></header><ul>${RAD.map(r=>`<li class="prv"><b>${esc(r.n)}</b><div class="seg">${ROLE.map(([k,n])=>`<button data-act="prava" data-o="${r.id}" data-r="${k}" class="${uloga(r.id)===k?'on':''}" ${r.id==='tonci'?'disabled':''}>${n}</button>`).join('')}</div></li>`).join('')}</ul></section>${zakTab()}</div>`}
 function zakTab(){const L=RAD.filter(r=>r.id!=='tonci'),z=cfg.zakljucano||{};
   return `<section class="card m" style="--c:#3d4247;--hc:#fff;margin-top:14px"><header><span class="tw"></span><h2>🔒 Zaključane mape</h2></header><div class="ztw"><table class="zt"><thead><tr><th></th>${L.map(r=>`<th>${esc(r.n.split(' ')[0])}</th>`).join('')}</tr></thead><tbody>${[...ZMAPE(),['kupci','Kupci 👥'],['#','Oznake'],['avans','Avans 💶'],['placeno','Plaćeno i cjenik montera 💰'],['monteri','Ulaz u montere 👷']].map(([m,n])=>m==='#'?`<tr><th colspan="${L.length+1}" class="zsub">${n}</th></tr>`:`<tr><th>${esc(n)}</th>${L.map(r=>{const a=uloga(r.id)==='admin',on=!a&&zakV(r.id,m);return `<td><button type="button" data-act="zak" data-o="${r.id}" data-m="${m}" class="${on?'on':''}" ${a?'disabled title="Administrator vidi sve"':''} aria-pressed="${on}">${on?'🔒':'✓'}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div></section>`}
+let rnFixed=false;
+function rnFix(){if(rnFixed||!adm()||!uid||!db||!items.length||!Object.keys(users).length)return;rnFixed=true;const tu=Object.keys(users).find(k=>users[k].osoba==='tonci'&&/uvoz iz mape/i.test(users[k].uredjaj||''))||Object.keys(users).find(k=>users[k].osoba==='tonci');if(!tu)return;
+  for(const i of items){const pv=Array.isArray(i.povijest)?i.povijest:[];let ch=false;const np=pv.map(e=>{if(e&&/^uvezao radni nalog iz mape \(automatski\)/.test(e.a||'')&&e.u!==tu&&!(users[e.u]&&users[e.u].osoba==='tonci')){ch=true;return {...e,u:tu}}return e});
+    if(ch){const z=i.zadnji&&/^uvezao radni nalog iz mape \(automatski\)/.test(i.zadnji.a||'')?{...i.zadnji,u:tu}:i.zadnji;ref(i.id).update({povijest:np,...(z?{zadnji:z}:{})}).catch(()=>{})}}}
 const rnBusy=new Set();
-async function rnAuto(){if(!canWrite||!uid||!db||!Array.isArray(items))return;for(const i of items){const x=i.rnX;if(!x||!x.b64||rnBusy.has(i.id))continue;rnBusy.add(i.id);
+async function rnAuto(){if(!canWrite||!uid||!db||!Array.isArray(items))return;rnFix();for(const i of items){const x=i.rnX;if(!x||!x.b64||rnBusy.has(i.id))continue;rnBusy.add(i.id);
   try{const bin=atob(x.b64),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);const r=await citajNalog(u.buffer,x.ime||'nalog.xlsx');
-    await ref(i.id).update({nalog:r.nalog,materijali:r.materijali,rnMapa:{ime:x.ime||'',put:x.put||'',mtime:x.mtime||0,t:Date.now()},rnX:null,t:Date.now(),...hist(i,'uvezao radni nalog iz mape (automatski): '+(x.ime||''))})}
+    await ref(i.id).update({nalog:r.nalog,materijali:r.materijali,rnMapa:{ime:x.ime||'',put:x.put||'',mtime:x.mtime||0,t:Date.now()},rnX:null,t:Date.now(),...(h=>{if(x.u){h.zadnji.u=x.u}return h})(hist(i,'uvezao radni nalog iz mape (automatski): '+(x.ime||'')))})}
   catch(e){await ref(i.id).update({rnX:null,rnGreska:{ime:x.ime||'',poruka:String(e&&e.message||e),t:Date.now()}}).catch(()=>{})}}}
-function render(){setTimeout(rnAuto,0);
+function render(){setTimeout(rnAuto,0);if(!adm()&&(ls('tema')||'m')!=='m')setTema('m');
   canWrite=baseW&&(adm()||!me||uloga(me)!=='gleda');
   if(drag&&drag.on){pendingRender=true;return}
   if(sheetOpen())return;
@@ -1061,7 +1065,7 @@ $('#main').addEventListener('click',async e=>{if(Date.now()-dragBlock<500){e.pre
   const shb=e.target.closest('[data-share]');if(shb){sharePop(shb.dataset.share);return}
   const mh=e.target.closest('[data-mon]');if(mh&&!e.target.closest('.rad')){openMonter(mh.dataset.mon);return}
   const fh=e.target.closest('[data-fold]');if(fh&&!e.target.closest('.rad')){const k=fh.dataset.fold;closed.has(k)?closed.delete(k):closed.add(k);ls('closed',[...closed].join(','));render();return}
-  {const t=e.target.closest('[data-tm]');if(t){e.preventDefault();setTema(t.dataset.tm);render();return}}
+  {const t=e.target.closest('[data-tm]');if(t&&adm()){e.preventDefault();setTema(t.dataset.tm);render();return}}
   const b=e.target.closest('[data-act],[data-p]');if(!b)return;
   if(b.dataset.act==='ja'){openJa();return}
   if(b.dataset.act==='prav'){openPravila();return}
