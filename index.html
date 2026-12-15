@@ -398,7 +398,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v194';
+const VER='v195';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -676,7 +676,7 @@ function openEditor(id,preset,goAcc){
     const nn=uvoz?uvoz.nalog:i.nalog;S('nal',nn?'📄 '+esc([nn.kupac,nn.objekt].filter(Boolean).join(', ')||nn.datoteka||'priložen'):'nema');
     S('mj',esc(listName($('#e_l').value).replace(' – čeka raspored',' (čeka raspored)')));
     const lp=Array.isArray(i.povijest)&&i.povijest[i.povijest.length-1];S('pov',lp?esc(who(lp.u)+' · '+hm(lp.t)):'')};
-  const gs={};for(const x of ST)gs[x.id]=!!(i.gotoviStrojevi||{})[x.id];for(const x of (Array.isArray(i.faze)?i.faze:[]))if(x&&x.st in gs)gs[x.st]=true;
+  const gs={};for(const x of ST)gs[x.id]=!!(i.gotoviStrojevi||{})[x.id];for(const x of (Array.isArray(i.faze)?i.faze:[]))if(x&&x.st in gs)gs[x.st]=true;const gs0={...gs};
   const rtx=x=>listName(x).replace(' – čeka raspored','')+(gs[x]?' ✓':'');
   const paintRu=()=>{$('#e_ru').innerHTML=pkMerge(PHS.map((p0,k)=>{const p=p0.id==='f0'?{...p0,m:[]}:p0;const on=x=>ruta.includes(x),ms=ST.filter(x=>p.m.includes(x.id)&&on(x.id)&&x.o);
     return {o:!p.m.length,g:(PGRP.find(g=>g[1].includes(p.id))||[p.n])[0],h:`<div class="pk"><div class="pkh">${esc(p.n)}</div><div class="pkg">${(p.m.length?(p.id==='montaza'?p.m.filter((x,n)=>n<p.m.indexOf('mon-ivan')||on(x)):p.m):[p.id]).map(id=>{const c=(ST.find(x=>x.id===id)||{}).c||'#6a7075';return `<span class="mw"><button type="button" class="pkb" style="--c:${c};--hc:${tint(c)}" data-ph="${p.id}" data-v="${id}" aria-pressed="${on(id)}"${on(id)&&gs[id]?' data-dn="1"':''}>${on(id)?(gs[id]?'✅ ':'✓ '):''}${esc(id===p.id?p.n:listName(id))}${on(id)&&gs[id]?' <small>GOTOVO</small>':''}</button></span>`}).join('')}${on(p.id)&&p.m.length?`<button type="button" class="pkb w" data-ph="${p.id}" data-v="${p.id}" aria-pressed="true">čeka raspored</button>`:''}</div>${canWrite?ms.map(m=>`<div class="ops">${ms.length>1?`<b class="opn">${esc(m.n)}:</b>`:''}${m.o.map(o=>`<button type="button" data-m="${m.id}" data-o="${esc(o)}" aria-pressed="${(obr[m.id]||[]).includes(o)}">${esc(o)}</button>`).join('')}</div>`).join(''):''}</div>`}}));
@@ -721,7 +721,7 @@ function openEditor(id,preset,goAcc){
       const oz={};for(const x of OZ)oz[x[0]]=!!o[x[0]];
       let lista=$('#e_l').value;const isSt=x=>ST.some(y=>y.id===x)||PH.some(y=>y.id===x);if(ruta.length&&isSt(lista)&&!ruta.includes(lista))lista=ruta[0];if(lista==='raspored'&&ruta.length)lista=punaRuta({ruta,lista:ruta[0]})[0]||ruta[0];
       if(nextForce){if(ST.some(x=>x.id===i.lista))gs[i.lista]=true;if(nextForce==='GOTOVO'){status='gotovo';lista=phsIdx(i.lista)===PHS.length-1?'f5-zatvoreno':i.lista}else lista=nextForce}
-      else if(gs[lista]&&!status){const ci=phsIdx(lista),pr=punaRuta({ruta,lista}).filter(x=>phsIdx(x)>=ci&&x!==lista&&!gs[x]),ex=pr.find(x=>ruta.includes(x)),np=PHS[ci+1];if(ex)lista=ex;else if(np)lista=np.id;else status='gotovo'}
+      else if(!status&&(gs[lista]||Object.keys(gs).some(k=>gs[k]&&!gs0[k]&&ruta.includes(k)))){const nw=ruta.filter(k=>gs[k]&&!gs0[k]),la=Math.max(phsIdx(lista),...nw.map(phsIdx)),pr=punaRuta({ruta,lista}).filter(x=>phsIdx(x)>=la&&!gs[x]),ex=pr.find(x=>ruta.includes(x)),np=PHS[la+1];if(ex)lista=ex;else if(np)lista=np.id;else status='gotovo'}
       const obrade=ruta.filter(k=>(obr[k]||[]).length).map(k=>({m:k,o:obr[k]}));
       const d={gotoviStrojevi:{...gs},napomena:$('#e_nap').value.trim(),tekst,lista,ruta,obrade,rok,rokSat:rok?sat:'',rokDat:rok?$('#e_rt').value:'',rokTxt:rok&&$('#e_rt').value?(([y,m,dd])=>+dd+'.'+(+m)+'.')($('#e_rt').value.split('-')):'',oznake:oz,status,grupa:i.grupa||'',t:Date.now()};{const iz=$('#e_avi').value.trim(),an=$('#e_avn').value.trim(),pa=i.avans||{};const uk=$('#e_avu').value.trim(),nok=$('#e_avok').getAttribute('aria-pressed')==='true';d.avans=avs||iz||an||uk||nok?{st:avs,iznos:iz,nap:an,ukupno:uk,naplaceno:nok,naplacenoT:nok?(pa.naplacenoT||Date.now()):null,t:avs!==(pa.st||'')?Date.now():(pa.t||Date.now())}:null;if(nok&&!pa.naplaceno&&d.lista==='naplata')d.lista='dostava'}
       if(uvoz&&uvoz.brisi){d.nalog=null;d.materijali=[];d.kvacice=null}else if(uvoz){d.nalog=uvoz.nalog;d.materijali=uvoz.materijali}
