@@ -398,7 +398,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v193';
+const VER='v194';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -775,10 +775,14 @@ function kupDetalj(g){const k=g.k||{},L=(t,v,h)=>v?`<div class="kr"><span>${t}</
   ${[...ob.entries()].map(([o,a])=>`<section class="card m" style="--c:#6a7075;--hc:#fff"><header><span class="tw"></span><h2>🏠 ${esc(o)}</h2><span class="cnt">${a.length}</span></header><ul>${so(a).map(i=>i._id?`<li class="it done kdel"><span class="tx"><span class="t">${esc(i.tekst)}</span><span class="kc">🗑 obrisano</span></span></li>`:itemHTML(i,true)).join('')}</ul></section>`).join('')||'<p class="note">Nema narudžbi.</p>'}</div>`}
 function kupForma(id){const G=kupMapa(),g=id&&G.get(id),k=(g&&g.k)||{},v=f=>esc(k[f]||'');
   const F=(f,n,ph,t)=>`<label for="ku_${f}">${n}</label><input id="ku_${f}" ${t||''} value="${f==='ime'&&!g?.k&&g?esc(g.ime):v(f)}" placeholder="${ph||''}">`;
-  $('#pane').innerHTML=`<h3>${g&&g.k?'Uredi kupca':'Novi kupac'}</h3>${F('ime','Ime kupca')}${F('skr','Nadimak / skraćenica','više odvoji kosom crtom /')}${F('adresa','Adresa')}${F('grad','Grad')}${F('oib','OIB','','inputmode="numeric"')}${F('pdv','PDV ID broj')}${F('mob','Mob','','inputmode="tel"')}${F('mail','Mail','','inputmode="email"')}<label for="ku_gr">Adrese gradilišta (svaka u svoj red)</label><textarea id="ku_gr" rows="3">${esc((k.gradilista||[]).filter(Boolean).join('\n'))}</textarea>
+  const imk='contacts' in navigator&&navigator.contacts&&navigator.contacts.select&&window.top===window;
+  $('#pane').innerHTML=`<h3>${g&&g.k?'Uredi kupca':'Novi kupac'}</h3>${imk?'<button type="button" class="btn ghost" id="ku_im" style="width:100%;margin:4px 0 6px">📇 Uzmi iz imenika</button>':''}${F('ime','Ime kupca')}${F('skr','Nadimak / skraćenica','više odvoji kosom crtom /')}${F('adresa','Adresa')}${F('grad','Grad')}${F('oib','OIB','','inputmode="numeric"')}${F('pdv','PDV ID broj')}${F('mob','Mob','','inputmode="tel"')}${F('mail','Mail','','inputmode="email"')}<label for="ku_gr">Adrese gradilišta (svaka u svoj red)</label><textarea id="ku_gr" rows="3">${esc((k.gradilista||[]).filter(Boolean).join('\n'))}</textarea>
   <div class="acts">${g&&g.k&&adm()?'<button class="btn ghost" id="ku_d" style="background:#f8d7d7">Obriši</button>':''}<button class="btn ghost" id="ku_x">Zatvori</button><button class="btn" id="ku_s">Spremi</button></div>`;
   $('#sheet').classList.add('open');
   $('#ku_x').onclick=closeSheet;
+  if($('#ku_im'))$('#ku_im').onclick=async()=>{try{const pr=await navigator.contacts.getProperties().catch(()=>['name','tel','email']);const r=(await navigator.contacts.select(['name','tel','email','address'].filter(x=>pr.includes(x)),{multiple:false}))[0];if(!r)return;
+    const set=(id,v)=>{v=String(v||'').trim();if(v&&(!$(id).value.trim()||id!=='#ku_ime'))$(id).value=v};set('#ku_ime',(r.name||[])[0]);set('#ku_mob',(r.tel||[])[0]);set('#ku_mail',(r.email||[])[0]);
+    const a=(r.address||[])[0];if(a){set('#ku_adresa',(a.addressLine||[]).join(', '));set('#ku_grad',[a.postalCode,a.city].filter(Boolean).join(' '))}}catch(e){toast('Imenik nije dostupan')}};
   if($('#ku_d'))$('#ku_d').onclick=async()=>{if(!await pitajBrisanje('Obrisati kupca „'+(k.ime||'')+'“? Narudžbe ostaju.'))return;closeSheet();if(await guard(db.collection('kupci').doc(id).delete())){kupSel='';ls('kupSel','');toast('Kupac obrisan');render()}};
   $('#ku_s').onclick=async()=>{const d={};for(const f of ['ime','skr','adresa','grad','oib','pdv','mob','mail'])d[f]=$('#ku_'+f).value.trim();d.gradilista=$('#ku_gr').value.split('\n').map(x=>x.trim()).filter(Boolean);
     if(!d.ime){$('#ku_ime').focus();return}d.t=Date.now();
