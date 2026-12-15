@@ -198,6 +198,7 @@ html.tm .note{color:#aeb3d6}
 .nobar{display:block;width:100%;margin:0 0 10px;padding:10px 14px;border:0;border-radius:12px;background:#1f6fd1;color:#fff;font:700 16px/1.2 inherit;text-align:left;cursor:pointer}.it.nov .t::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#1f6fd1;margin-right:6px;vertical-align:middle}
 .phT .phr{display:block;margin:4px auto 0;max-width:none;text-align:center;font:600 15px/1.2 system-ui,sans-serif;letter-spacing:0;color:var(--ink);opacity:.8}html.tm .phT .phr{color:#c9ccff}
 .cjt{width:100%;border-collapse:collapse;margin-top:4px}.cjt th{font-size:12px;color:var(--mute);text-align:left;padding:2px 4px}.cjt td{padding:2px}.cjt input,.cjt select{width:100%;min-height:38px;font-size:15px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--card);color:var(--ink);box-sizing:border-box}.cjt td:nth-child(2){width:74px}.cjt td:nth-child(3){width:84px}.cjt td:nth-child(4){width:30px}.cjx{border:0;background:none;font-size:18px;color:#c33;cursor:pointer}#mo_oc button{font-size:22px;filter:grayscale(1);opacity:.4}#mo_oc button.on{filter:none;opacity:1}
+#nest{position:fixed;inset:0;z-index:60;background:var(--bg,#f2f1ee);color:var(--ink);display:none;flex-direction:column}#nest.open{display:flex}#nest .bar{display:flex;gap:6px;align-items:center;padding:8px;background:var(--top);color:#fff}#nest .nbody{flex:1;overflow:auto;padding:10px 12px 40px}.nrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.nrow label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);flex:1 1 120px}.nrow input,.nrow select{min-height:40px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--card);color:var(--ink)}.nst td:nth-child(1){width:26px}.nst td:nth-child(3),.nst td:nth-child(4){width:64px}.nst td:nth-child(5){width:48px}.nst td:nth-child(6){width:26px}.nst td:nth-child(7){width:28px}.nst input[type=checkbox]{min-height:0;width:20px;height:20px}.nkb{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;color:#111}.nsum{margin:10px 0;font-size:17px}.nsl{margin:10px 0}.nsvg{width:100%;height:auto;background:#fff;border-radius:8px;border:1px solid var(--line)}.nsvg text{font-family:system-ui,sans-serif;font-weight:600}.btn.nestb{display:block;width:100%;margin:8px 0 0;background:#6d597a;color:#fff}
 </style>
 </head>
 <body>
@@ -427,7 +428,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v208';
+const VER='v209';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -680,7 +681,7 @@ function openEditor(id,preset,goAcc){
   const A=(k,t,body)=>`<div class="acc" data-acc="${k}"><button type="button" class="acch"><span class="at">${t}</span><span class="as" id="as_${k}"></span><span class="ar">▸</span></button><div class="accb" hidden>${body}</div></div>`;
   $('#pane').innerHTML=`<h3>${id?'Narudžba':'Nova narudžba'}</h3>
   <label for="e_t">KUPAC, OBJEKT - PROIZVOD</label><textarea id="e_t" ${ro} rows="2" enterkeyhint="done">${esc(i.tekst)}</textarea>
-  ${A('nap','Napomena',`<div class="napw"><textarea id="e_nap" rows="3" placeholder="Upiši napomenu…" ${ro}>${esc(i.napomena||'')}</textarea>${ro?'':'<button type="button" id="e_napx" class="napx" aria-label="Obriši tekst" '+(i.napomena?'':'hidden')+'>✕</button>'}</div>${ro?'':'<button type="button" class="mic" data-mic="e_nap" '+(dict?'':'hidden')+'>🎤 Govori</button>'}`)}
+  ${A('nap','Napomena',`<div class="napw"><textarea id="e_nap" rows="3" placeholder="Upiši napomenu…" ${ro}>${esc(i.napomena||'')}</textarea>${ro?'':'<button type="button" id="e_napx" class="napx" aria-label="Obriši tekst" '+(i.napomena?'':'hidden')+'>✕</button>'}</div>${ro?'':'<button type="button" class="mic" data-mic="e_nap" '+(dict?'':'hidden')+'>🎤 Govori</button>'}`)}${id?`<button type="button" class="btn nestb" id="e_nest">✂ ${i.nesting?'Nesting ('+i.nesting.ploca+' pl.)':'Izradi nesting'}</button>`:''}
   ${A('faze','Odaberi fazu',`<p class="note" id="e_rus" hidden></p><div id="e_ru"></div>`)}
   ${A('rok','Rok 💥',`<div class="seg" id="e_rok">${DANI.map(d=>`<button data-v="${d[0]}">${d[1]}</button>`).join('')}</div>
     <label>Sat 🕘</label><div class="seg" id="e_sat">${[6,7,8,9,10,11,12,13,14,15,16].map(h=>`<button data-v="${h}">${h}h</button>`).join('')}</div>
@@ -736,7 +737,7 @@ function openEditor(id,preset,goAcc){
       catch(err){uvoz=null;$('#e_xls').textContent='Ne mogu pročitati: '+err.message}};
     if($('#e_xdel'))$('#e_xdel').onclick=async e=>{const b=e.currentTarget;if(!await pitajBrisanje('Obrisati radni nalog s ove narudžbe?'))return;uvoz={brisi:true};$('#e_nal').innerHTML='';b.remove();$('#e_xls').textContent='Radni nalog će biti obrisan kad pritisneš Spremi.';paintSum()};
     $('#e_l').onchange=paintSum;
-    $('#e_nap').oninput=()=>{const x=$('#e_napx');if(x)x.hidden=!$('#e_nap').value;paintSum()};if($('#e_napx'))$('#e_napx').onclick=()=>{const t=$('#e_nap');t.value='';$('#e_napx').hidden=true;t.focus();paintSum()};if($('#e_avu')){$('#e_avu').oninput=paintSum;$('#e_avi').addEventListener('input',paintSum);$('#e_avok').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');paintSum()}}
+    if($('#e_nest'))$('#e_nest').onclick=()=>openNesting(id);$('#e_nap').oninput=()=>{const x=$('#e_napx');if(x)x.hidden=!$('#e_nap').value;paintSum()};if($('#e_napx'))$('#e_napx').onclick=()=>{const t=$('#e_nap');t.value='';$('#e_napx').hidden=true;t.focus();paintSum()};if($('#e_avu')){$('#e_avu').oninput=paintSum;$('#e_avi').addEventListener('input',paintSum);$('#e_avok').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');paintSum()}}
     for(const b of document.querySelectorAll('#sheet [data-mic]'))b.onclick=()=>micClick(b);
     $('#e_rt').onchange=e=>{const v=e.target.value;paintSum();if(!v)return;const wd=new Date(v+'T12:00').getDay();if(wd>=1&&wd<=5){rok=DANI[wd-1][0];paint()}else if(!rok){rok=DANI[0][0];paint()}};
     $('#e_sat').onclick=e=>{const b=e.target.closest('button');if(b){sat=sat===b.dataset.v?'':b.dataset.v;if(sat&&!rok){const t=todayIdx();rok=(DANI[t]||DANI[0])[0]}paint()}};
@@ -860,6 +861,54 @@ function novoLive(){const old=prevZ;prevZ={};for(const i of items)prevZ[i.id]=(i
   const ch=items.filter(i=>i.zadnji&&i.zadnji.t>(old[i.id]||0)&&i.zadnji.t>Date.now()-60000&&tudje(i.zadnji.u)&&!skriven(i));
   for(const i of ch.slice(0,2))toastMsg('🔔 '+who(i.zadnji.u).split(' ')[0]+': '+(i.zadnji.a||'promjena')+' – '+(i.tekst||''))}
 $('#main').addEventListener('click',e=>{if(e.target.closest('[data-act="nov"]'))openNovo()});
+// ---- nesting ----
+function nestPack(P,W,H,rub,kerf){const S=[(a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h)||b.w*b.h-a.w*a.h,(a,b)=>b.w*b.h-a.w*a.h,(a,b)=>b.h-a.h||b.w-a.w,(a,b)=>b.w-a.w||b.h-a.h,(a,b)=>Math.min(b.w,b.h)-Math.min(a.w,a.h)||b.w*b.h-a.w*a.h];let best=null;
+  for(const so of S)for(const sp of [0,1]){const r=nestPack1(P,W,H,rub,kerf,so,sp),fill=r.slabs.length?r.slabs.slice(0,-1).reduce((x,s)=>x+s.pl.reduce((y,p)=>y+p.w*p.h,0),0):0;if(!best||r.left.length<best.r.left.length||(r.left.length===best.r.left.length&&(r.slabs.length<best.r.slabs.length||(r.slabs.length===best.r.slabs.length&&fill>best.fill))))best={r,fill}}return best.r}
+function nestPack1(P,W,H,rub,kerf,so,sp){// guillotine, kerf: pieces & usable area inflated by kerf
+  const UW=W-2*rub+kerf,UH=H-2*rub+kerf,slabs=[],left=[];
+  const list=[];P.forEach((p,k)=>{for(let n=0;n<p.kom;n++)list.push({k,w:p.d,h:p.s,rot:p.rot})});
+  list.sort(so);
+  for(const it of list){let best=null;
+    const tryS=(si,fr,fi)=>{for(const [w,h,r] of [[it.w,it.h,0],...(it.rot?[[it.h,it.w,1]]:[])]){const ww=w+kerf,hh=h+kerf;if(ww<=fr.w+1e-9&&hh<=fr.h+1e-9){const sc=Math.min(fr.w-ww,fr.h-hh);if(!best||sc<best.sc)best={si,fi,w,h,ww,hh,r,sc}}}};
+    slabs.forEach((s,si)=>s.free.forEach((fr,fi)=>tryS(si,fr,fi)));
+    if(!best){if(Math.max(it.w,it.h)+kerf>Math.max(UW,UH)||Math.min(it.w,it.h)+kerf>Math.min(UW,UH)||(!it.rot&&(it.w+kerf>UW||it.h+kerf>UH))){left.push(it);continue}
+      slabs.push({free:[{x:0,y:0,w:UW,h:UH}],pl:[]});slabs[slabs.length-1].free.forEach((fr,fi)=>tryS(slabs.length-1,fr,fi));if(!best){left.push(it);continue}}
+    const s=slabs[best.si],fr=s.free[best.fi];s.free.splice(best.fi,1);
+    s.pl.push({k:it.k,x:fr.x+rub,y:fr.y+rub,w:best.w,h:best.h,r:best.r});
+    const rw=fr.w-best.ww,rh=fr.h-best.hh;// split along shorter leftover
+    if((rw<rh)!==!!sp){if(rw>0)s.free.push({x:fr.x+best.ww,y:fr.y,w:rw,h:best.hh});if(rh>0)s.free.push({x:fr.x,y:fr.y+best.hh,w:fr.w,h:rh})}
+    else{if(rw>0)s.free.push({x:fr.x+best.ww,y:fr.y,w:rw,h:fr.h});if(rh>0)s.free.push({x:fr.x,y:fr.y+best.hh,w:best.ww,h:rh})}}
+  return {slabs,left}}
+const NBOJE=['#f4a261','#2a9d8f','#e9c46a','#8ab17d','#e76f51','#6c8ead','#c77dff','#90be6d','#f28482','#84a59d','#bc6c25','#4d908e'];
+function nestSVG(s,W,H,P,n){const f=v=>Math.round(v*10)/10,fs=Math.max(W,H)/40;
+  return `<svg viewBox="-2 -2 ${W+4} ${H+4}" class="nsvg" role="img" aria-label="Ploča ${n}"><rect x="0" y="0" width="${W}" height="${H}" fill="#d9d4cc" stroke="#555" stroke-width="${fs/8}"/>${s.pl.map(p=>`<g><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${NBOJE[p.k%NBOJE.length]}" stroke="#222" stroke-width="${fs/10}"/><text x="${p.x+p.w/2}" y="${p.y+p.h/2}" font-size="${Math.min(fs,p.h*0.4,p.w/4)}" text-anchor="middle" dominant-baseline="middle" fill="#111">${p.k+1}: ${f(p.r?p.h:p.w)}×${f(p.r?p.w:p.h)}</text></g>`).join('')}</svg>`}
+function openNesting(id){const i=items.find(x=>x.id===id);if(!i)return;const nl=i.nalog,sv=i.nesting||{};
+  const gr=nl&&Array.isArray(nl.grupe)?nl.grupe:[],mats=[...new Set(gr.map(g=>[g.materijal,g.redovi&&g.redovi[0]&&g.redovi[0].deb?g.redovi[0].deb+' cm':''].filter(Boolean).join(' ')))];
+  const fromNal=m=>{const P=[];for(const g of gr){const gm=[g.materijal,g.redovi&&g.redovi[0]&&g.redovi[0].deb?g.redovi[0].deb+' cm':''].filter(Boolean).join(' ');if(m&&gm!==m)continue;for(const r of g.redovi||[]){const d=+r.d,s=+r.s,k=+r.kom;if(d>0&&s>0&&k>0)P.push({o:[g.naziv,r.opis].filter(Boolean).join(' '),d,s,kom:k,rot:true})}}return P};
+  let P=Array.isArray(sv.komadi)&&sv.komadi.length?sv.komadi.map(x=>({...x})):fromNal(mats[0]||'');
+  if(!$('#nest'))document.body.insertAdjacentHTML('beforeend','<div id="nest" role="dialog" aria-label="Nesting"></div>');
+  const box=$('#nest'),num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n};
+  const sync=()=>{P=[...box.querySelectorAll('#ns_t tr[data-k]')].map(tr=>({o:tr.querySelector('.no').value,d:num(tr.querySelector('.nd').value),s:num(tr.querySelector('.ns').value),kom:Math.max(0,Math.round(num(tr.querySelector('.nk').value))),rot:tr.querySelector('.nr').checked}))};
+  const tbl=()=>P.map((p,k)=>`<tr data-k="${k}"><td><span class="nkb" style="background:${NBOJE[k%NBOJE.length]}">${k+1}</span></td><td><input class="no" value="${esc(p.o||'')}" placeholder="opis"></td><td><input class="nd" inputmode="decimal" value="${p.d||''}"></td><td><input class="ns" inputmode="decimal" value="${p.s||''}"></td><td><input class="nk" inputmode="numeric" value="${p.kom||''}"></td><td><input type="checkbox" class="nr" ${p.rot?'checked':''} aria-label="Smije se okrenuti"></td><td><button type="button" class="cjx" data-x="${k}" aria-label="Obriši">✕</button></td></tr>`).join('');
+  box.innerHTML=`<div class="bar"><b style="flex:1;font:700 20px 'Barlow Condensed',sans-serif">✂ NESTING – ${esc(i.tekst||'')}</b><button class="btn ghost" id="ns_x">Zatvori</button></div><div class="nbody">
+  <div class="nrow"><label>Ploča dužina (cm)<input id="ns_W" inputmode="decimal" value="${sv.W||ls('nsW')||300}"></label><label>Ploča širina (cm)<input id="ns_H" inputmode="decimal" value="${sv.H||ls('nsH')||180}"></label><label>Rez pile (mm)<input id="ns_k" inputmode="decimal" value="${sv.kerf??(ls('nsK')||4)}"></label><label>Rub ploče (cm)<input id="ns_r" inputmode="decimal" value="${sv.rub??(ls('nsR')||1)}"></label></div>
+  ${mats.length?`<div class="nrow"><label style="flex:1">Uzmi komade iz radnog naloga<select id="ns_m">${mats.map(m=>`<option>${esc(m)}</option>`).join('')}<option value="">Sve</option></select></label><button type="button" class="btn ghost" id="ns_l" style="align-self:flex-end">↓ Učitaj</button></div>`:''}
+  <table class="cjt nst"><thead><tr><th></th><th>Opis</th><th>Duž.</th><th>Šir.</th><th>Kom</th><th title="Smije se okrenuti">↻</th><th></th></tr></thead><tbody id="ns_t">${tbl()}</tbody></table>
+  <div class="nrow"><button type="button" class="btn ghost" id="ns_a">+ Komad</button><button type="button" class="btn" id="ns_go" style="flex:1">✂ Izračunaj raspored</button></div>
+  <div id="ns_out"></div></div>`;
+  box.classList.add('open');
+  const paintT=()=>{box.querySelector('#ns_t').innerHTML=tbl()};
+  box.querySelector('#ns_x').onclick=()=>box.classList.remove('open');
+  box.querySelector('#ns_t').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;sync();P.splice(+b.dataset.x,1);paintT()};
+  box.querySelector('#ns_a').onclick=()=>{sync();P.push({o:'',d:0,s:0,kom:1,rot:true});paintT()};
+  if(box.querySelector('#ns_l'))box.querySelector('#ns_l').onclick=()=>{P=fromNal(box.querySelector('#ns_m').value);paintT()};
+  const run=()=>{sync();const W=num($('#ns_W').value),H=num($('#ns_H').value),kerf=num($('#ns_k').value)/10,rub=num($('#ns_r').value),out=box.querySelector('#ns_out');
+    ls('nsW',String(W));ls('nsH',String(H));ls('nsK',String(kerf*10));ls('nsR',String(rub));
+    const Q=P.filter(p=>p.d>0&&p.s>0&&p.kom>0);if(!(W>0&&H>0)||!Q.length){out.innerHTML='<p class="note">Upiši dimenzije ploče i barem jedan komad.</p>';return}
+    const R=nestPack(P.map(p=>p.d>0&&p.s>0?p:{...p,kom:0}),W,H,rub,kerf),A=R.slabs.reduce((a,s)=>a+s.pl.reduce((b,p)=>b+p.w*p.h,0),0),uk=R.slabs.length*W*H;
+    out.innerHTML=`<div class="nsum"><b>${R.slabs.length}</b> ${R.slabs.length===1?'ploča':R.slabs.length<5?'ploče':'ploča'} · iskorištenost <b>${uk?Math.round(A/uk*100):0}%</b> · komada ${R.slabs.reduce((a,s)=>a+s.pl.length,0)}${R.left.length?` · <span style="color:#d7261e">${R.left.length} ne stane na ploču</span>`:''}</div>${R.slabs.map((s,n)=>`<div class="nsl"><div class="plg">PLOČA ${n+1} <span>${s.pl.length} kom · ${Math.round(s.pl.reduce((b,p)=>b+p.w*p.h,0)/(W*H)*100)}%</span></div>${nestSVG(s,W,H,P,n+1)}</div>`).join('')}${canWrite?'<button type="button" class="btn spremi" id="ns_s">Spremi nesting u narudžbu</button>':''}`;
+    if(box.querySelector('#ns_s'))box.querySelector('#ns_s').onclick=async()=>{if(await guard(ref(id).update({nesting:{W,H,kerf:kerf*10,rub,komadi:P,ploca:R.slabs.length,t:Date.now()},t:Date.now(),...hist(i,'izradio nesting ('+R.slabs.length+' pl.)')})))toast('Nesting spremljen')}};
+  box.querySelector('#ns_go').onclick=run;if(sv.komadi)run()}
 // ---- događaji ----
 $('#main').addEventListener('click',async e=>{if(Date.now()-dragBlock<500){e.preventDefault();e.stopPropagation();return}
   const ph=e.target.closest('.phb');if(ph){phase=ph.dataset.ph;ls('phase',phase);render();return}
