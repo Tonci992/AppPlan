@@ -402,7 +402,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v199';
+const VER='v200';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -545,7 +545,7 @@ const ROLE=[['admin','Administrator'],['uredi','Uređuje'],['gleda','Samo gleda'
 const uloga=o=>o==='tonci'?'admin':((cfg.prava||{})[o]||'uredi');
 const adm=()=>isAdm===true||(isAdm===null&&me==='tonci')||(!!me&&uloga(me)==='admin');
 const ZMAPE=()=>[...PHS.map(p=>[p.id,p.n]),['odrzavanje','Održavanje']];
-const zakV=(o,m)=>{const v=((cfg.zakljucano||{})[o]||{})[m];return v===undefined&&m==='avans'?!['tonci','maja','zvonko'].includes(o):!!v};
+const ZAK0=['ponuda','naplata','f5','kupci'],zakV=(o,m)=>{const v=((cfg.zakljucano||{})[o]||{})[m];return v===undefined?(m==='avans'?!['tonci','maja','zvonko'].includes(o):ZAK0.includes(m)&&['jura','adam','leo','mladen'].includes(o)):!!v};
 const zakl=m=>!!me&&!adm()&&zakV(me,m);
 const mapaOd=l=>{l=String(l||'');if(l==='mav')return 'avans';if(POP.some(p=>p.id===l))return 'odrzavanje';if(l==='dost-ok')return 'dostava';if(l==='raspored')return 'ncng';const p=PHS.find(p=>p.id===l||p.m.includes(l)||l.startsWith(p.id+'-'));return p?p.id:''};
 const skriven=i=>zakl(mapaOd(i.lista));
