@@ -426,7 +426,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v204';
+const VER='v205';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -749,7 +749,7 @@ function openEditor(id,preset,goAcc){
       const oz={};for(const x of OZ)oz[x[0]]=!!o[x[0]];
       let lista=$('#e_l').value;const isSt=x=>ST.some(y=>y.id===x)||PH.some(y=>y.id===x);if(ruta.length&&isSt(lista)&&!ruta.includes(lista))lista=ruta[0];if(lista==='raspored'&&ruta.length)lista=punaRuta({ruta,lista:ruta[0]})[0]||ruta[0];
       if(nextForce){if(ST.some(x=>x.id===i.lista))gs[i.lista]=true;if(nextForce==='GOTOVO'){status='gotovo';lista=phsIdx(i.lista)===PHS.length-1?'f5-zatvoreno':i.lista}else lista=nextForce}
-      else if(!status&&(gs[lista]||Object.keys(gs).some(k=>gs[k]&&!gs0[k]&&ruta.includes(k)))){const nw=ruta.filter(k=>gs[k]&&!gs0[k]),la=Math.max(phsIdx(lista),...nw.map(phsIdx)),pr=punaRuta({ruta,lista}).filter(x=>phsIdx(x)>=la&&!gs[x]),ex=pr.find(x=>ruta.includes(x)),np=PHS[la+1];if(ex)lista=ex;else if(np)lista=np.id;else status='gotovo'}
+      else if(!status&&(gs[lista]||Object.keys(gs).some(k=>gs[k]&&!gs0[k]&&ruta.includes(k)))){const nw=ruta.filter(k=>gs[k]&&!gs0[k]),la=Math.max(phsIdx(lista),...nw.map(phsIdx)),pr=punaRuta({ruta,lista}).filter(x=>phsIdx(x)>la&&!gs[x]),ex=pr.find(x=>ruta.includes(x)),np=PHS[la+1];if(ex)lista=ex;else if(np)lista=np.id;else status='gotovo'}
       const obrade=ruta.filter(k=>(obr[k]||[]).length).map(k=>({m:k,o:obr[k]}));
       const d={gotoviStrojevi:{...gs},napomena:$('#e_nap').value.trim(),tekst,lista,ruta,obrade,rok,rokSat:rok?sat:'',rokDat:rok?$('#e_rt').value:'',rokTxt:rok&&$('#e_rt').value?(([y,m,dd])=>+dd+'.'+(+m)+'.')($('#e_rt').value.split('-')):'',oznake:oz,status,grupa:i.grupa||'',t:Date.now()};{const iz=$('#e_avi').value.trim(),an=$('#e_avn').value.trim(),pa=i.avans||{};const uk=$('#e_avu').value.trim(),nok=$('#e_avok').getAttribute('aria-pressed')==='true';d.avans=avs||iz||an||uk||nok?{st:avs,iznos:iz,nap:an,ukupno:uk,naplaceno:nok,naplacenoT:nok?(pa.naplacenoT||Date.now()):null,t:avs!==(pa.st||'')?Date.now():(pa.t||Date.now())}:null;if(nok&&!pa.naplaceno&&d.lista==='naplata')d.lista='dostava'}
       if(uvoz&&uvoz.brisi){d.nalog=null;d.materijali=[];d.kvacice=null}else if(uvoz){d.nalog=uvoz.nalog;d.materijali=uvoz.materijali}
