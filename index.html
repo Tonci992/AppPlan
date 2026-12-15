@@ -476,7 +476,7 @@ function vMoje(){
   const nn=norm(u.ime.split(' ')[0]),sts=ST.filter(s=>norm((cfg.radnici||{})[s.id]).split(/[^a-z0-9]+/).includes(nn)).map(s=>s.id);
   const jobs=items.filter(i=>!skriven(i)&&sts.includes(i.lista)).sort((a,b)=>rokKey(a)-rokKey(b)||byRed(a,b));
   const mph=PHS.filter(p=>!p.m.length&&norm(radOf(p.id)).split(/[^a-z0-9]+/).includes(nn));
-  return `<div class="tbl">${card(null,'Na mojim strojevima'+(sts.length?'':' (nisi upisan ni na jedan stroj)'),'#33383d','',jobs,true,'m')}</div>${mph.map(p=>`<div class="phT uk">${esc(p.n.toUpperCase())} <span>${phOpen(p)}</span></div><div class="tbl">${phBody(p,false)}</div>`).join('')}<div class="tbl">${card(u.osoba,'Moji zadaci','#ff6a13','',undefined,false,'m')}</div>`}
+  return `<div class="tbl">${card(null,'Na mojim strojevima'+(sts.length?'':' (nisi upisan ni na jedan stroj)'),'#33383d','',jobs,true,'m')}</div>${mph.map(p=>`<div class="phT uk">${esc(p.n.toUpperCase())} <span>${phOpen(p)}</span></div><div class="tbl">${phBody(p,false)}</div>`).join('')}<div class="tbl">${card(u.osoba,'Sitnarije ali bitne','#ff6a13','',undefined,false,'m')}</div>`}
 const zaPlatiti=()=>items.filter(i=>i.status==='gotovo'&&!i.placeno&&POP.some(p=>p.id===i.lista)).sort((a,b)=>(a.t||0)-(b.t||0));
 function vPopravci(){
   const zp=zaPlatiti();
@@ -503,7 +503,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v212';
+const VER='v213';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -968,7 +968,7 @@ function openNesting(id){const i=items.find(x=>x.id===id);if(!i)return;const nl=
   box.innerHTML=`<div class="bar"><b style="flex:1;font:700 20px 'Barlow Condensed',sans-serif">✂ NESTING – ${esc(i.tekst||'')}</b><button class="btn ghost" id="ns_x">Zatvori</button></div><div class="nbody">
   <div class="nrow"><label>Ploča dužina (cm)<input id="ns_W" inputmode="decimal" value="${sv.W||ls('nsW')||300}"></label><label>Ploča širina (cm)<input id="ns_H" inputmode="decimal" value="${sv.H||ls('nsH')||180}"></label><label>Rez pile (mm)<input id="ns_k" inputmode="decimal" value="${sv.kerf??(ls('nsK')||4)}"></label><label>Rub ploče (cm)<input id="ns_r" inputmode="decimal" value="${sv.rub??(ls('nsR')||1)}"></label></div>
   ${mats.length?`<div class="nrow"><label style="flex:1">Uzmi komade iz radnog naloga<select id="ns_m">${mats.map(m=>`<option>${esc(m)}</option>`).join('')}<option value="">Sve</option></select></label><button type="button" class="btn ghost" id="ns_l" style="align-self:flex-end">↓ Učitaj</button></div>`:''}
-  <table class="cjt nst"><thead><tr><th></th><th>Opis</th><th>Duž.</th><th>Šir.</th><th>Kom</th><th title="Smije se okrenuti">↻</th><th></th></tr></thead><tbody id="ns_t">${tbl()}</tbody></table>
+  ${canWrite?'<div class="nrow"><label class="btn ghost" style="display:inline-flex;margin:0;cursor:pointer">📎 Uvezi iz RN (Excel)<input type="file" id="ns_xl" accept=".xlsx" hidden></label></div>':''}<table class="cjt nst"><thead><tr><th></th><th>Opis</th><th>Duž.</th><th>Šir.</th><th>Kom</th><th title="Smije se okrenuti">↻</th><th></th></tr></thead><tbody id="ns_t">${tbl()}</tbody></table>
   <div class="nrow"><button type="button" class="btn ghost" id="ns_a">+ Komad</button><button type="button" class="btn" id="ns_go" style="flex:1">✂ Izračunaj raspored</button></div>
   <div id="ns_out"></div></div>`;
   box.classList.add('open');
@@ -983,13 +983,15 @@ function openNesting(id){const i=items.find(x=>x.id===id);if(!i)return;const nl=
     const R=nestPack(P.map(p=>p.d>0&&p.s>0?p:{...p,kom:0}),W,H,rub,kerf),A=R.slabs.reduce((a,s)=>a+s.pl.reduce((b,p)=>b+p.w*p.h,0),0),uk=R.slabs.length*W*H;
     out.innerHTML=`<div class="nsum"><b>${R.slabs.length}</b> ${R.slabs.length===1?'ploča':R.slabs.length<5?'ploče':'ploča'} · iskorištenost <b>${uk?Math.round(A/uk*100):0}%</b> · komada ${R.slabs.reduce((a,s)=>a+s.pl.length,0)}${R.left.length?` · <span style="color:#d7261e">${R.left.length} ne stane na ploču</span>`:''}</div>${R.slabs.map((s,n)=>`<div class="nsl"><div class="plg">PLOČA ${n+1} <span>${s.pl.length} kom · ${Math.round(s.pl.reduce((b,p)=>b+p.w*p.h,0)/(W*H)*100)}%</span></div>${nestSVG(s,W,H,P,n+1)}</div>`).join('')}${canWrite?'<button type="button" class="btn spremi" id="ns_s">Spremi nesting u narudžbu</button>':''}`;
     if(box.querySelector('#ns_s'))box.querySelector('#ns_s').onclick=async()=>{if(await guard(ref(id).update({nesting:{W,H,kerf:kerf*10,rub,komadi:P,ploca:R.slabs.length,t:Date.now()},t:Date.now(),...hist(i,'izradio nesting ('+R.slabs.length+' pl.)')})))toast('Nesting spremljen')}};
+  if(box.querySelector('#ns_xl'))box.querySelector('#ns_xl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const n=(await citajNalog(await f.arrayBuffer(),f.name)).nalog;P=rnKomadi(n);paintT();toast('Učitano '+P.length+' komada iz RN')}catch(err){toast('Ne mogu pročitati: '+err.message)}e.target.value=''};
   box.querySelector('#ns_go').onclick=run;if(sv.komadi)run()}
 const SKD=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]].map(([x,y])=>{const m=Math.hypot(x,y);return[x/m,y/m]}),SKA='→↘↓↙←↖↑↗';
 function skPts(s){const P=[[0,0]];let x=0,y=0;for(const g of s){x+=SKD[g.a][0]*g.l;y+=SKD[g.a][1]*g.l;P.push([x,y])}return P}
+function rnKomadi(n){const P=[];for(const g of (n&&n.grupe)||[])for(const r of g.redovi||[]){const d=+r.d,s=+r.s,k=+r.kom;if(d>0&&s>0)P.push({o:[g.naziv,r.opis].filter(Boolean).join(' '),d,s,kom:k>0?k:1,rot:true})}return P}
 function openSkica(id){const i=items.find(x=>x.id===id);if(!i)return;let L=Array.isArray(i.skice)?i.skice.map(k=>({...k,s:(k.s||[]).map(g=>({...g}))})):[];let cur=L.length?0:-1,S=cur<0?[]:L[0].s.map(g=>({...g})),Z=cur<0?false:!!L[0].z,sel=-1,vb=null,drag=null;
   if(!$('#skc'))document.body.insertAdjacentHTML('beforeend','<div id="skc" class="skc" role="dialog" aria-label="Skica"></div>');
   const box=$('#skc'),r1=v=>Math.round(v*10)/10,num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n};
-  box.innerHTML=`<div class="bar"><b style="flex:1;font:700 20px 'Barlow Condensed',sans-serif">📐 SKICA – ${esc(i.tekst||'')}</b><button class="btn ghost" id="sk_x">Zatvori</button></div><div class="nbody"><div class="sktabs" id="sk_tabs"></div><svg id="sk_svg" class="sksvg" xmlns="http://www.w3.org/2000/svg"></svg><div class="skinf" id="sk_inf"></div><div id="sk_ed" class="sked" hidden></div>
+  box.innerHTML=`<div class="bar"><b style="flex:1;font:700 20px 'Barlow Condensed',sans-serif">📐 SKICA – ${esc(i.tekst||'')}</b><button class="btn ghost" id="sk_x">Zatvori</button></div><div class="nbody"><div class="nrow">${canWrite?'<label class="btn ghost" style="display:inline-flex;margin:0;cursor:pointer">📎 Uvezi iz RN (Excel)<input type="file" id="sk_xl" accept=".xlsx" hidden></label>':''}${i.nalog&&i.nalog.grupe?'<button type="button" class="btn ghost" id="sk_rn">↓ Iz radnog naloga narudžbe</button>':''}</div><div class="sktabs" id="sk_tabs"></div><svg id="sk_svg" class="sksvg" xmlns="http://www.w3.org/2000/svg"></svg><div class="skinf" id="sk_inf"></div><div id="sk_ed" class="sked" hidden></div>
   <div class="skpad"><div class="skdir">${[5,6,7,4,-1,0,3,2,1].map(a=>a<0?'<span></span>':`<button type="button" data-a="${a}">${SKA[a]}</button>`).join('')}</div><label class="skl">Dužina (cm)<input id="sk_l" inputmode="decimal" value="${ls('skL')||50}"></label></div>
   <div class="nrow"><button type="button" class="btn ghost" id="sk_u">↶ Poništi</button><button type="button" class="btn ghost" id="sk_z"></button><button type="button" class="btn ghost" id="sk_c">Obriši sve</button></div>
   ${canWrite?'<button type="button" class="btn spremi" id="sk_s">Spremi skicu u narudžbu</button>':''}</div>`;
@@ -1017,6 +1019,9 @@ function openSkica(id){const i=items.find(x=>x.id===id);if(!i)return;let L=Array
   box.querySelector('#sk_c').onclick=()=>{S=[];Z=false;sel=-1;draw()};
   box.querySelector('#sk_tabs').onclick=ev=>{const b=ev.target.closest('[data-t]');if(!b)return;cur=+b.dataset.t;S=cur<0?[]:L[cur].s.map(g=>({...g}));Z=cur<0?false:!!L[cur].z;sel=-1;tabs();draw()};
   box.querySelector('#sk_x').onclick=()=>box.classList.remove('open');
+  const izRN=n=>{const P=rnKomadi(n);if(!P.length){toast('U nalogu nema komada s dužinom i širinom');return}for(const p of P)L.push({n:(p.o||'Komad')+' '+p.d+'×'+p.s+(p.kom>1?' ('+p.kom+' kom)':''),s:[{a:0,l:p.d},{a:2,l:p.s},{a:4,l:p.d}],z:true,t:Date.now()});cur=L.length-P.length;S=L[cur].s.map(g=>({...g}));Z=true;sel=-1;tabs();draw();toast('Učitano '+P.length+' ploča iz RN. Pritisni Spremi.')};
+  if(box.querySelector('#sk_rn'))box.querySelector('#sk_rn').onclick=()=>izRN(i.nalog);
+  if(box.querySelector('#sk_xl'))box.querySelector('#sk_xl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{izRN((await citajNalog(await f.arrayBuffer(),f.name)).nalog)}catch(err){toast('Ne mogu pročitati: '+err.message)}e.target.value=''};
   if(box.querySelector('#sk_s'))box.querySelector('#sk_s').onclick=async()=>{if(!S.length){toast('Skica je prazna');return}const k={n:cur>=0?(L[cur].n||'Ploča '+(cur+1)):'Ploča '+(L.length+1),s:S.map(g=>({...g})),z:Z,t:Date.now()};if(cur>=0)L[cur]=k;else{L.push(k);cur=L.length-1}
     if(await guard(ref(id).update({skice:L,t:Date.now(),...hist(i,'nacrtao skicu ('+k.n+')')}))){toast('Skica spremljena');tabs();const b=$('#e_sk');if(b)b.textContent='📐 Skice ('+L.length+')'}};
   tabs();draw()}
