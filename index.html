@@ -195,6 +195,7 @@ html.tm .note{color:#aeb3d6}
 .kbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.kbar input{flex:1 1 220px;min-height:44px;font-size:17px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}.ku .tx{display:flex;justify-content:space-between;align-items:center;gap:8px}.ku small{color:var(--mute);font-weight:400}.ku small.kn{font-size:12px}.kc{white-space:nowrap;color:var(--mute);font-size:14px}.kc b{color:var(--ink)}.ku[hidden]{display:none}.kinfo{padding:6px 14px 12px}.kr{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.kr:first-child{border-top:0}.kr span{min-width:96px;color:var(--mute)}.kr b{font-weight:600;word-break:break-word}.kr a{color:inherit}.kbtn{margin-left:auto;min-height:34px;padding:4px 10px;font-size:15px}.kdel{opacity:.55}.kdel .tx{display:flex;justify-content:space-between;gap:8px;padding:10px 14px;width:100%}button.back{background:none;border:0;font:inherit;cursor:pointer}
 .plin{padding:8px 8px 2px}.plin .card{margin:0}.plb{font-size:14px;font-weight:700;white-space:nowrap}
 .mavf{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px}.mavf select,.mavf input{min-height:40px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--card);color:var(--ink)}.mavf input[name=i]{width:90px}.mavf input[name=n]{flex:1 1 120px}.mavf .btn{min-height:40px;padding:4px 12px}.mvsum{display:flex;flex-wrap:wrap;gap:4px 14px;padding:2px 12px 4px;font-size:14px;color:var(--mute)}.mvsum b{color:var(--ink)}li[data-mav] .ck{display:none!important}
+.nobar{display:block;width:100%;margin:0 0 10px;padding:10px 14px;border:0;border-radius:12px;background:#1f6fd1;color:#fff;font:700 16px/1.2 inherit;text-align:left;cursor:pointer}.it.nov .t::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#1f6fd1;margin-right:6px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -307,7 +308,7 @@ function itemHTML(i,showList){
   const m=showList?ST.find(x=>x.id===i.lista):null;
   const loc=showList?`<span class="loc" style="--c:${m?m.c:'#6a7075'};--hc:${tint(m?m.c:'#6a7075')}">${esc(listName(i.lista).replace(' – čeka raspored',' ?'))}</span>`:'';
   const rok=i.rok?`<span class="rok ${rokCls(i)}" data-go="rok">${esc(rokLabel(i))}</span>`:'<span class="rok no"></span>';
-  return `<li class="it ${i.status?'done':''} ${o.bitno?'bit':''} ${o.pauza?'pz':''}" data-id="${esc(i.id)}"><button class="ck ${esc(i.status||'')}" data-act="ck" aria-label="Gotovo"><span>${i.status==='gotovo'?'✓':i.status==='gotovo_kao'?'≈':''}</span></button><button class="tx" data-act="ed">${loc}${i.veza&&items.some(x=>x.veza===i.veza&&x.id!==i.id)?'<span class="dupb" title="Kopija">⧉</span>':''}<span class="t">${fmt(i.tekst||'')}</span><span class="ic">${ic}</span>${rok}</button></li>`}
+  return `<li class="it ${novo(i)?'nov':''} ${i.status?'done':''} ${o.bitno?'bit':''} ${o.pauza?'pz':''}" data-id="${esc(i.id)}"><button class="ck ${esc(i.status||'')}" data-act="ck" aria-label="Gotovo"><span>${i.status==='gotovo'?'✓':i.status==='gotovo_kao'?'≈':''}</span></button><button class="tx" data-act="ed">${loc}${i.veza&&items.some(x=>x.veza===i.veza&&x.id!==i.id)?'<span class="dupb" title="Kopija">⧉</span>':''}<span class="t">${fmt(i.tekst||'')}</span><span class="ic">${ic}</span>${rok}</button></li>`}
 function listHTML(arr,showList,lista){
   let g=null,h='';const a=vis(arr);
   for(const i of a)h+=itemHTML(i,showList);
@@ -398,7 +399,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v195';
+const VER='v196';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -578,7 +579,7 @@ function render(){
   $('#hide').setAttribute('aria-pressed',hideDone);
   if(!ready){return}
   const y=scrollY,sub=SUB.find(x=>x[0]===view),fk=document.activeElement&&document.activeElement.id==='kq';
-  $('#main').innerHTML=(canWrite?'':'<p class="note">Samo pregled: nemaš pravo uređivanja.</p>')+(sub&&!q?`<a class="back" href="#vise">‹ Više</a>`:'')+(q?vSearch():{proizvodnja:vProizvodnja,moje:vMoje,kupci:vKupci,odrzavanje:vPopravci,vise:vVise,nalozi:vNalozi,dostave:vDostave,ljudi:vLjudi,dnevnik:vDnevnik,materijali:vMaterijali,korisnici:vKorisnici,pravila:vPravila,prava:vPrava}[(view==='odrzavanje'&&zakl('odrzavanje'))||(view==='kupci'&&zakl('kupci'))?'proizvodnja':view]());
+  $('#main').innerHTML=(canWrite?'':'<p class="note">Samo pregled: nemaš pravo uređivanja.</p>')+novoBar()+(sub&&!q?`<a class="back" href="#vise">‹ Više</a>`:'')+(q?vSearch():{proizvodnja:vProizvodnja,moje:vMoje,kupci:vKupci,odrzavanje:vPopravci,vise:vVise,nalozi:vNalozi,dostave:vDostave,ljudi:vLjudi,dnevnik:vDnevnik,materijali:vMaterijali,korisnici:vKorisnici,pravila:vPravila,prava:vPrava}[(view==='odrzavanje'&&zakl('odrzavanje'))||(view==='kupci'&&zakl('kupci'))?'proizvodnja':view]());
   if(fk&&$('#kq')){const k=$('#kq');k.focus();k.setSelectionRange(k.value.length,k.value.length)}
   scrollTo(0,y)}
 let navSt=[],backing=false;
@@ -645,7 +646,7 @@ function listOptions(sel){
   const opt=(id)=>`<option value="${esc(id)}" ${id===sel?'selected':''}>${esc(listName(id))}</option>`;
   return `<optgroup label="0. Izmjeri sastanak">${opt('izmjeri')}</optgroup><optgroup label="1. Izračun ponuda">${opt('ponuda')}</optgroup><optgroup label="2. Potvrđeno">${opt('raspored')}</optgroup><optgroup label="3. Nabava">${NAB.map(x=>opt(x[0])).join('')}</optgroup><optgroup label="4. Nalog">${opt('ncng')}</optgroup>`+PH.map((p,k)=>`<optgroup label="${k+5}. ${esc(p.n)}">${p.m.map(opt).join('')}${opt(p.id)}</optgroup>`).join('')+`<optgroup label="Ljudi">${LJ.map(s=>opt(s.id)).join('')}</optgroup><optgroup label="Održavanje">${POP.map(n=>opt(n.id)).join('')}</optgroup><optgroup label="Ostalo">${opt('pravila')}</optgroup>`}
 function openEditor(id,preset,goAcc){
-  const i=id?items.find(x=>x.id===id):{lista:'gater',tekst:'',oznake:{},rok:'',rokTxt:'',status:'',grupa:'',...preset};if(!i)return;
+  const i=id?items.find(x=>x.id===id):{lista:'gater',tekst:'',oznake:{},rok:'',rokTxt:'',status:'',grupa:'',...preset};if(!i)return;if(id)vidi(id);
   const ro=!canWrite?'disabled':'';const o={...(i.oznake||{})};let rok=i.rok||'',sat=String(i.rokSat||(/^\d{1,2}$/.test(i.rokTxt||'')?i.rokTxt:'')),status=i.status||'',confirmDel=false,ruta=Array.isArray(i.ruta)?[...i.ruta]:[];const obr={};for(const x of (Array.isArray(i.obrade)?i.obrade:[]))obr[x.m]=[...(x.o||[])];
   let uvoz=null,avs=(i.avans||{}).st||'';
   const A=(k,t,body)=>`<div class="acc" data-acc="${k}"><button type="button" class="acch"><span class="at">${t}</span><span class="as" id="as_${k}"></span><span class="ar">▸</span></button><div class="accb" hidden>${body}</div></div>`;
@@ -814,6 +815,22 @@ $('#main').addEventListener('click',e=>{const b=e.target.closest('[data-ka]');if
   if(a==='otvori'){kupSel=b.dataset.k;ls('kupSel',kupSel);render();scrollTo(0,0)}else if(a==='svi'){kupSel='';ls('kupSel','');render()}else if(a==='novi')kupForma(null);else if(a==='uredi')kupForma(b.dataset.k);else if(a==='uvoz')kupUvoz()});
 $('#main').addEventListener('input',e=>{if(e.target.id!=='kq')return;kqv=e.target.value;const v=nrmK(kqv);for(const li of document.querySelectorAll('#kl .ku'))li.hidden=!!v&&!li.dataset.kn.includes(v)});
 document.querySelector('#nav a[data-v="kupci"]').addEventListener('click',()=>{if(view==='kupci'&&kupSel){kupSel='';ls('kupSel','');render()}});
+// ---- obavijesti ----
+let vidT=+ls('vidT')||0,vidM=(()=>{try{return JSON.parse(ls('vidM')||'{}')}catch(e){return {}}})(),prevZ=null;
+if(!vidT){vidT=Date.now();ls('vidT',String(vidT))}
+const tudje=u=>!!u&&u!==uid&&!(me&&users[u]&&users[u].osoba===me);
+const novo=i=>{const z=i.zadnji;return !!z&&z.t>vidT&&z.t>(vidM[i.id]||0)&&tudje(z.u)&&!skriven(i)};
+const novoDel=()=>deleted.filter(d=>d.t>vidT&&tudje(d.u)&&!skriven(d));
+function vidi(id){const i=items.find(x=>x.id===id);if(!i||!novo(i))return;vidM[id]=Date.now();ls('vidM',JSON.stringify(vidM))}
+function novoBar(){const n=items.filter(novo).length+novoDel().length;return n?`<button class="nobar" data-act="nov">🔔 ${n} ${n%10===1&&n%100!==11?'nova promjena':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'nove promjene':'novih promjena'}</button>`:''}
+function openNovo(){const L=[...items.filter(novo).map(i=>({id:i.id,t:i.zadnji.t,u:i.zadnji.u,a:i.zadnji.a,tekst:i.tekst})),...novoDel().map(d=>({t:d.t,u:d.u,a:'obrisao',tekst:d.tekst}))].sort((a,b)=>b.t-a.t);
+  $('#pane').innerHTML=`<h3>🔔 Nove promjene</h3><ul class="log">${L.map(h=>`<li ${h.id?`data-nid="${esc(h.id)}" style="cursor:pointer"`:''}><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')||'<li>Nema novih promjena.</li>'}</ul><div class="acts"><button class="btn ghost" id="no_x">Zatvori</button><button class="btn" id="no_ok">✓ Sve pročitano</button></div>`;
+  $('#sheet').classList.add('open');$('#no_x').onclick=closeSheet;$('#no_ok').onclick=()=>{vidT=Date.now();vidM={};ls('vidT',String(vidT));ls('vidM','{}');closeSheet()};
+  for(const li of document.querySelectorAll('#pane [data-nid]'))li.onclick=()=>{const id=li.dataset.nid;closeSheet();openEditor(id)}}
+function novoLive(){const old=prevZ;prevZ={};for(const i of items)prevZ[i.id]=(i.zadnji||{}).t||0;if(!old)return;
+  const ch=items.filter(i=>i.zadnji&&i.zadnji.t>(old[i.id]||0)&&i.zadnji.t>Date.now()-60000&&tudje(i.zadnji.u)&&!skriven(i));
+  for(const i of ch.slice(0,2))toastMsg('🔔 '+who(i.zadnji.u).split(' ')[0]+': '+(i.zadnji.a||'promjena')+' – '+(i.tekst||''))}
+$('#main').addEventListener('click',e=>{if(e.target.closest('[data-act="nov"]'))openNovo()});
 // ---- događaji ----
 $('#main').addEventListener('click',async e=>{if(Date.now()-dragBlock<500){e.preventDefault();e.stopPropagation();return}
   const ph=e.target.closest('.phb');if(ph){phase=ph.dataset.ph;ls('phase',phase);render();return}
@@ -908,7 +925,7 @@ $('#main').addEventListener('click',async e=>{if(!e.target.closest('#imp_go')||!
   db.collection('obrisano').onSnapshot(s=>{deleted=s.docs.map(d=>d.data())},()=>{});
   db.doc('postavke/glavno').onSnapshot(s=>{cfg=s.exists?s.data():{radnici:{}};render()},()=>{});
   db.collection('stavke').onSnapshot(s=>{
-    items=s.docs.map(d=>({...d.data(),id:d.id})).filter(i=>typeof i.lista==='string');
+    items=s.docs.map(d=>({...d.data(),id:d.id})).filter(i=>typeof i.lista==='string');novoLive();
     ready=true;
     if(!s.metadata.fromCache){clearTimeout(fail);setLive('on','Uživo')}
     render()},
