@@ -345,8 +345,23 @@ $('#main').addEventListener('submit',async e=>{const f=e.target;if(!f.classList.
 
 function monCard(id){const s=ST.find(x=>x.id===id),r=(cfg.radnici||{})[id]||'',k='pl-'+id,otv=closed.has(k),pc=platitCard(id,1),zp=inList(id).filter(i=>i.status==='gotovo'&&!i.placeno).length;
   let h=card(id,s.n,s.c,`${zp?`<span class="plb">💰 ${zp}</span>`:''}<button class="rad" data-act="rad" data-st="${s.id}">${esc(r||'+ radnici')}</button>`,undefined,false,'m',false);
-  h=h.replace('<header ><span class="tw"></span>',`<header data-fold="${k}"><span class="tw">${otv?'▾':'▸'}</span>`);
-  if(otv&&pc)h=h.replace(/<\/section>$/,`<div class="plin">${pc}</div></section>`);return h}
+  h=h.replace('<header ><span class="tw"></span>',`<header data-mon="${id}" style="cursor:pointer"><span class="tw">›</span>`);return h}
+function openMonter(id){const s=ST.find(x=>x.id===id);if(!s)return;const k=((cfg.monteri||{})[id])||{},v=f=>esc(k[f]||''),ro=canWrite?'':'disabled';
+  const F=(f,n,ph,t)=>`<label for="mo_${f}">${n}</label><input id="mo_${f}" ${t||''} value="${v(f)}" placeholder="${ph||''}" ${ro}>`;
+  const a=inList(id),zp=a.filter(i=>i.status==='gotovo'&&!i.placeno),ot=a.filter(i=>!i.status);
+  const av=zakl('avans')?[]:items.filter(i=>i.lista==='mav'&&i.monter===id&&!i.status),avs=av.reduce((x,i)=>x+(eur(i.iznos)||0),0);
+  const tel=String(k.mob||'').replace(/[^\d+]/g,'');
+  $('#pane').innerHTML=`<h3>👷 ${esc(s.n)}</h3>${tel?`<p style="margin:0 0 6px"><a class="btn ghost" href="tel:${esc(tel)}">📞 Nazovi</a> <a class="btn ghost" href="https://wa.me/${esc(tel.replace(/^\+/,'').replace(/^0/,'385'))}" target="_blank" rel="noopener">💬 WhatsApp</a></p>`:''}
+  ${F('mob','Mob','','inputmode="tel"')}${F('mail','Mail','','inputmode="email"')}${F('firma','Firma / obrt','')}${F('oib','OIB','','inputmode="numeric"')}${F('iban','IBAN','HR..')}${F('cijena','Cijena rada','npr. 25 €/m², 200 €/dan')}${F('radi','Što radi','npr. podovi, stepenice, fasade')}
+  <label for="mo_nap">Karakteristike / napomena</label><textarea id="mo_nap" rows="4" ${ro}>${v('nap')}</textarea>
+  <div class="plg" style="margin-top:12px">🔧 Otvoreni poslovi <span>${ot.length}</span></div><ul class="mol">${ot.map(i=>itemHTML(i,false)).join('')||'<li class="empty">Nema.</li>'}</ul>
+  <div class="plg">💰 Za platiti <span>${zp.length}</span></div><ul class="mol">${zp.map(i=>itemHTML({...i,status:''},false)).join('')||'<li class="empty">Ništa za platiti.</li>'}</ul>
+  ${avs?`<p class="note">💵 Dani avansi: <b>${fEur(avs)}</b></p>`:''}
+  <div class="acts"><button class="btn ghost" id="mo_x">Zatvori</button>${canWrite?'<button class="btn" id="mo_s">Spremi</button>':''}</div>`;
+  $('#sheet').classList.add('open');$('#mo_x').onclick=closeSheet;
+  for(const b of document.querySelectorAll('#pane .mol [data-id] .tx'))b.onclick=()=>{const iid=b.closest('[data-id]').dataset.id;closeSheet();openEditor(iid)};
+  if($('#mo_s'))$('#mo_s').onclick=async()=>{const d={};for(const f of ['mob','mail','firma','oib','iban','cijena','radi','nap'])d[f]=$('#mo_'+f).value.trim();const monteri={...(cfg.monteri||{}),[id]:d};closeSheet();if(await guard(db.doc('postavke/glavno').set({...cfg,monteri})))toast('Spremljeno: '+s.n)}}
+
 function monFold(p){const MGL=['mon-dejan','mon-danko','mon-adrijano','mon-aleksandar'],gl=p.m.filter(x=>MGL.includes(x)),os=p.m.filter(x=>!MGL.includes(x)),sc=monCard,otv=closed.has('monteri-open'),n=items.filter(i=>!i.status&&os.includes(i.lista)).length;return gl.map(sc).join('')+`<section class="card m monf" style="--c:#3d4247;--hc:#fff"><header data-fold="monteri-open"><span class="tw">${otv?'▾':'▸'}</span><h2>📁 Ostali monteri</h2><span class="cnt">${n}</span></header></section>`+(otv?`<div class="mfold">${os.map(sc).join('')}</div>`:'')}
 function stCard(s){const r=(cfg.radnici||{})[s.id]||'';return card(s.id,s.n,s.c,`<button class="rad" data-act="rad" data-st="${s.id}">${esc(r||'+ radnici')}</button>`,undefined,false,'m',true)}
 const sitno=i=>{const t=String(i.tekst||'');return /\p{L}/u.test(t)&&t===t.toLocaleLowerCase('hr')};
@@ -402,7 +417,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v200';
+const VER='v201';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -839,6 +854,7 @@ $('#main').addEventListener('click',e=>{if(e.target.closest('[data-act="nov"]'))
 $('#main').addEventListener('click',async e=>{if(Date.now()-dragBlock<500){e.preventDefault();e.stopPropagation();return}
   const ph=e.target.closest('.phb');if(ph){phase=ph.dataset.ph;ls('phase',phase);render();return}
   const shb=e.target.closest('[data-share]');if(shb){sharePop(shb.dataset.share);return}
+  const mh=e.target.closest('[data-mon]');if(mh&&!e.target.closest('.rad')){openMonter(mh.dataset.mon);return}
   const fh=e.target.closest('[data-fold]');if(fh&&!e.target.closest('.rad')){const k=fh.dataset.fold;closed.has(k)?closed.delete(k):closed.add(k);ls('closed',[...closed].join(','));render();return}
   const b=e.target.closest('[data-act],[data-p]');if(!b)return;
   if(b.dataset.act==='ja'){openJa();return}
