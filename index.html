@@ -504,7 +504,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v224';
+const VER='v225';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1088,7 +1088,7 @@ $('#main').addEventListener('click',async e=>{if(Date.now()-dragBlock<500){e.pre
       if(await guard(ref(id).update({lista:nx,red:Date.now(),t:Date.now(),faze:[...(i.faze||[]),{st:i.lista,...stamp('gotovo')}],...h})))toast('Prebačeno na '+listName(nx),()=>ref(id).update(prev));return}
     const st=i.status?'':'gotovo',fz=st&&k>=0?{faze:[...(i.faze||[]),{st:i.lista,...stamp('gotovo')}]}:{};
     await guard(ref(id).update({status:st,t:Date.now(),...fz,...hist(i,st?'gotovo':'vratio u otvoreno')}))}
-  else if(b.dataset.act==='ed'&&id){const go=e.target.closest('[data-go]');openEditor(id,null,go&&go.dataset.go)}
+  else if(b.dataset.act==='ed'&&id){const go=e.target.closest('[data-go]');openEditor(id,null,go&&go.dataset.go);if(go&&go.dataset.go==='nal')setTimeout(()=>{const src=window._nvSrc&&window._nvSrc();if(!src||!src.n)return;openNalogView();const nv=$('#nv');if(!nv)return;const mo=new MutationObserver(()=>{if(!nv.classList.contains('open')){mo.disconnect();if($('#sheet').classList.contains('open'))closeSheet()}});mo.observe(nv,{attributes:true,attributeFilter:['class']})},60)}
   else if(b.dataset.act==='avplus'&&canWrite)openEditor(null,{lista:'ncng',avans:{st:'trazi'}},'av');
   else if(b.dataset.act==='rad')openRadnici(b.dataset.st);
   else if(b.dataset.act==='zak'&&adm()&&baseW){const o=b.dataset.o,m=b.dataset.m,z=JSON.parse(JSON.stringify(cfg.zakljucano||{}));z[o]=z[o]||{};z[o][m]=!zakV(o,m);cfg.zakljucano=z;render();await guard(db.doc('postavke/glavno').set({...cfg,zakljucano:z}))}
