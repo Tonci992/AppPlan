@@ -149,6 +149,7 @@ ul{list-style:none;margin:0;padding:0}
 li.it.msel{outline:3px solid #00e5ff;outline-offset:-3px;background:#00e5ff22!important}#msb{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:60;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:#10141c;color:#fff;border:2px solid #00e5ff;border-radius:14px;padding:8px 12px;box-shadow:0 6px 24px #0009;max-width:94vw}#msb[hidden]{display:none}#msb select{font-size:15px;padding:6px;border-radius:8px;max-width:220px}#msb button{border:0;border-radius:8px;padding:7px 10px;background:#ffffff22;color:#fff;font-weight:700;cursor:pointer}
 .kx{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .rad.izp{font-size:22px;font-weight:900;min-width:40px;padding:0 10px;line-height:1}
+.mvo{flex:none;font-size:12px;font-weight:700;padding:4px 8px;border-radius:8px;background:#2a6f97;color:#fff;cursor:pointer;margin-left:6px}.mvo.on{background:#3d4247;color:#b9c4cc}
 .phb.dropT{outline:4px dashed #2a9d4b;outline-offset:2px;background:#e6f6ea!important}
 .phT{margin:2px 0 10px;padding:8px 12px;border-left:6px solid #5b6670;background:light-dark(#d3d8dd,#3a4047);border-radius:8px;font:800 28px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.5px;text-align:center}
 .phT.uk{margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--top);color:#fff}.phT.uk span{font:700 20px 'Barlow',sans-serif;color:#cfd5db}
@@ -423,7 +424,7 @@ function monPlac(p){const pl=items.filter(i=>i.placeno&&p.m.includes(i.lista)),o
 function monAvans(p){if(zakl('avans'))return '';const otv=closed.has('mavansi-open'),n=items.filter(i=>i.lista==='mav'&&!i.status).length;return `<section class="card m mavsec" style="--c:#2a6f97;--hc:#fff"><header data-fold="mavansi-open"><span class="tw">${otv?'▾':'▸'}</span><h2>📁 💵 Avansi monterima</h2><span class="cnt">${n}</span></header>${otv?mavHTML(p).replace(/^<div class="plg">[^]*?<\/div>/,''):''}</section>`}
 function mavHTML(p){if(zakl('avans'))return '';const a=items.filter(i=>i.lista==='mav').sort((x,y)=>(y.mavT||0)-(x.mavT||0)),M=p.m.filter((x,n)=>n<p.m.indexOf('mon-ivan')||a.some(i=>i.monter===x));
   const sum=M.map(id=>{const z=a.filter(i=>i.monter===id&&!i.status).reduce((s,i)=>s+(eur(i.iznos)||0),0);return z?`<span class="mvs">${esc(ST.find(x=>x.id===id).n)}: <b>${fEur(z)}</b></span>`:''}).join('');
-  return `<div class="plg">💵 AVANSI <span>${a.filter(i=>!i.status).length}</span></div>${sum?`<div class="mvsum">${sum}</div>`:''}${canWrite?`<form class="mavf"><select name="m">${M.map(id=>`<option value="${id}">${esc(ST.find(x=>x.id===id).n)}</option>`).join('')}</select><input name="i" inputmode="decimal" placeholder="€" aria-label="Iznos"><input name="n" placeholder="napomena" aria-label="Napomena"><button class="btn">+ Avans</button></form>`:''}<ul>${a.length?a.map(i=>itemHTML(i,false).replace('<li class="it','<li data-mav="1" class="it').replace('<span class="ic">',`<span class="pd">${i.mavT?new Date(i.mavT).toLocaleDateString('hr-HR',{day:'numeric',month:'numeric'}):''}</span><span class="ic">`)).join(''):'<li class="empty">Nema avansa.</li>'}</ul>`}
+  return `<div class="plg">💵 AVANSI <span>${a.filter(i=>!i.status).length}</span></div>${sum?`<div class="mvsum">${sum}</div>`:''}${canWrite?`<form class="mavf"><select name="m">${M.map(id=>`<option value="${id}">${esc(ST.find(x=>x.id===id).n)}</option>`).join('')}</select><input name="i" inputmode="decimal" placeholder="€" aria-label="Iznos"><input name="n" placeholder="napomena" aria-label="Napomena"><button class="btn">+ Avans</button></form>`:''}<ul>${a.length?a.map(i=>itemHTML(i,false).replace('<li class="it','<li data-mav="1" class="it').replace('<span class="ic">',`<span class="pd">${i.mavT?new Date(i.mavT).toLocaleDateString('hr-HR',{day:'numeric',month:'numeric'}):''}</span>${canWrite?`<span role="button" tabindex="0" class="mvo${i.status?' on':''}" data-mvo="${i.id}">${i.status?'✅ obračunato':'obračunaj'}</span>`:''}<span class="ic">`)).join(''):'<li class="empty">Nema avansa.</li>'}</ul>`}
 $('#main').addEventListener('submit',async e=>{const f=e.target;if(!f.classList.contains('mavf'))return;e.preventDefault();const m=f.m.value,iz=f.i.value.trim(),n=f.n.value.trim();if(!m||eur(iz)===null){f.i.focus();return}
   const s=ST.find(x=>x.id===m);if(await guard(db.collection('mav').add({tekst:'AVANS '+s.n+' – '+fEur(eur(iz))+(n?' – '+n:''),lista:'mav',monter:m,iznos:iz,mavT:Date.now(),napomena:'',oznake:{},rok:'',rokTxt:'',status:'',grupa:'',ruta:[],t:Date.now(),red:Date.now(),...hist(null,'dao avans')})))toast('Avans upisan: '+s.n)});
 
@@ -476,7 +477,7 @@ function vProizvodnja(){
   const PV=PHS.filter(x=>!zakl(x.id)),p=PV.find(x=>x.id===phase)||PV[0]||PH[0],inb=inList(p.id);
   const tile=x=>`<button class="phb ${x.id===phase||(phase!=='uk'&&x.id===p.id)?'on':''}" data-ph="${x.id}">${esc(x.n)} <span>${phOpen(x)}</span></button>`;
   return `<div class="phs"><button class="phb uk ${phase==='uk'?'on':''}" data-ph="uk"><b>Σ</b> UKUPNO <span>${PV.reduce((a,x)=>a+phOpen(x),0)}</span></button></div>${PGRP.map(([n,ids])=>{const g=ids.map(id=>PV.find(x=>x.id===id)).filter(Boolean);return g.length?`<div class="pgl">${n} = <b>${g.reduce((a,x)=>a+phOpen(x),0)}</b></div><div class="phs pgr">${g.map(tile).join('')}</div>`:''}).join('')}${PV.filter(x=>!PGRP.some(g=>g[1].includes(x.id))).length?`<div class="phs pgr">${PV.filter(x=>!PGRP.some(g=>g[1].includes(x.id))).map(tile).join('')}</div>`:''}
-  <div class="phT">${phase==='uk'?'Σ UKUPNO – SVE FAZE':esc(p.n.toUpperCase())}${phase!=='uk'&&!p.m.length&&p.id!=='ncng'?`<button class="rad phr" data-act="rad" data-st="${p.id}">👷 ${esc(radOf(p.id)||'+ radnik')}</button>`:''}</div>
+  <div class="phT">${phase==='uk'?'Σ UKUPNO – SVE FAZE':esc(p.n.toUpperCase())}${phase!=='uk'&&!p.m.length&&p.id!=='ncng'?`<button class="rad phr" data-act="rad" data-st="${p.id}">${esc(radOf(p.id)||'+ radnik')}</button>`:''}</div>
   <div class="tbl">${phase==='uk'?PV.map((x,k)=>`<div class="phT uk">${esc(x.n.toUpperCase())} <span>${phOpen(x)}</span></div>`+phBody(x,false)).join(''):phBody(p,true)}</div>`}
 function vMoje(){
   if(!uid)return '<p class="note">Prijavi se da vidiš svoje narudžbe.</p>';
@@ -511,7 +512,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v239';
+const VER='v240';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1102,6 +1103,7 @@ function openSkica(id,cb){const i=items.find(x=>x.id===id);if(!i)return;let L=Ar
   tabs();draw()}
 // ---- događaji ----
 $('#main').addEventListener('click',async e=>{if(Date.now()-dragBlock<500){e.preventDefault();e.stopPropagation();return}
+  {const mv=e.target.closest('[data-mvo]');if(mv){e.preventDefault();e.stopPropagation();const i=items.find(x=>x.id===mv.dataset.mvo);if(!i||!canWrite)return;const on=!i.status;i.status=on?'gotovo':'';render();await guard(ref(i.id).update({status:i.status,obracunatoT:on?Date.now():null,...hist(i,on?'obračunao avans':'vratio avans u zbroj')}));return}}
   if((e.ctrlKey||e.metaKey)&&canWrite){const li=e.target.closest('li.it[data-id]');if(li){e.preventDefault();e.stopPropagation();const id=li.dataset.id;mSel.has(id)?mSel.delete(id):mSel.add(id);paintSel();return}}
   const ph=e.target.closest('.phb');if(ph){phase=ph.dataset.ph;ls('phase',phase);render();return}
   const shb=e.target.closest('[data-share]');if(shb){sharePop(shb.dataset.share);return}
