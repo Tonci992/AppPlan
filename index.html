@@ -151,6 +151,7 @@ li.it.msel{outline:3px solid #00e5ff;outline-offset:-3px;background:#00e5ff22!im
 .rad.izp{font-size:22px;font-weight:900;min-width:40px;padding:0 10px;line-height:1}
 .mvo{flex:none;font-size:12px;font-weight:700;padding:4px 8px;border-radius:8px;background:#2a6f97;color:#fff;cursor:pointer;margin-left:6px}.mvo.on{background:#3d4247;color:#b9c4cc}
 .mavf.mo2{display:flex;gap:6px;margin:6px 0}.mavf.mo2 input{flex:1;min-width:0}.mvr{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}.mvr .mvd{opacity:.7;font-size:13px;min-width:62px}.mvr .mvn{flex:1;opacity:.85;font-size:13px}.mvr.dn b,.mvr.dn .mvn{text-decoration:line-through;opacity:.5}
+.acts.e3{gap:10px}.acts.e3>button{flex:1 1 0;justify-content:center;text-align:center;margin:0}
 .phb.dropT{outline:4px dashed #2a9d4b;outline-offset:2px;background:#e6f6ea!important}
 .phT{margin:2px 0 10px;padding:8px 12px;border-left:6px solid #5b6670;background:light-dark(#d3d8dd,#3a4047);border-radius:8px;font:800 28px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.5px;text-align:center}
 .phT.uk{margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--top);color:#fff}.phT.uk span{font:700 20px 'Barlow',sans-serif;color:#cfd5db}
@@ -519,7 +520,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v246';
+const VER='v247';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -722,7 +723,7 @@ addEventListener('hashchange',route);for(const a of document.querySelectorAll('#
  new MutationObserver(()=>{if(!ovT)ovT=setTimeout(ovSync,0)}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],childList:true});
  addEventListener('popstate',()=>{if(ovIgn>0){ovIgn--;return}const o=ovOpen();if(!o.length){ovN=0;return}ovN=Math.max(0,ovN-1);const top=o[o.length-1];if(top.id==='sheet')closeSheet();else top.classList.remove('open')})}
 
-{const pn=$('#pane'),isT=t=>t&&t.matches&&t.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=file])');pn.addEventListener('focusin',e=>{if(isT(e.target))pn.classList.add('kb')});pn.addEventListener('focusout',e=>{if(isT(e.target))setTimeout(()=>{if(!isT(document.activeElement))pn.classList.remove('kb')},150)});pn.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='e_t'){e.preventDefault();e.target.blur()}})}
+{const pn=$('#pane'),isT=t=>t&&t.matches&&t.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=file])');const kbU=()=>{const vv=window.visualViewport,open=!!vv&&(innerHeight-vv.height)>120;pn.classList.toggle('kb',open&&isT(document.activeElement))};if(window.visualViewport)visualViewport.addEventListener('resize',kbU);pn.addEventListener('focusin',()=>{kbU();setTimeout(kbU,400)});pn.addEventListener('focusout',()=>setTimeout(kbU,150));pn.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='e_t'){e.preventDefault();e.target.blur()}})}
 // ---- pisanje ----
 // ---- premještanje držanjem (long-press drag) ----
 (function(){const M=$('#main');
@@ -818,7 +819,7 @@ function openEditor(id,preset,goAcc){
   ${A('nal','Radni nalog',`${canWrite?`<label class="btn ghost" style="display:inline-flex;margin:0;cursor:pointer">📎 Uvezi radni nalog (Excel)<input type="file" id="e_xl" accept=".xlsx" hidden></label>${i.nalog&&adm()?` <button type="button" class="btn ghost" id="e_xdel" style="background:light-dark(#fde8e6,#3a1d1b);color:light-dark(#b3261e,#ffb4ab)">🗑 Obriši RN</button>`:''}<p class="note" id="e_xls" style="margin:4px 0 0"></p>`:''}<div id="e_nal">${i.nalog?nalogHTML(i.nalog,i.kvacice,i.plavo):''}</div>`)}
   ${A('mj','Premjesti',`<p class="note" style="margin:4px 0 6px">Samo kad narudžbu treba prebaciti drugdje (osoba, dostava, održavanje…)</p><select id="e_l" ${ro}>${listOptions(i.lista)}</select>`)}
   ${id&&Array.isArray(i.povijest)&&i.povijest.length?A('pov','Povijest',`<ul class="hist">${i.povijest.slice().reverse().map(h=>`<li><b>${esc(who(h.u))}</b> · ${hm(h.t)} · ${esc(h.a||'')}</li>`).join('')}</ul>`):''}
-  ${id&&canWrite&&!i.status&&phsIdx(i.lista)>=0?`<button class="btn nxf" id="e_nx" type="button">Sljedeća faza ➜</button>`:''}<div class="acts"><button class="btn ghost" id="e_x">Zatvori</button><span class="sp"></span>${id&&canWrite?`<button class="btn ghost" id="e_dup">⧉ Dupliciraj</button>${adm()?'<button class="btn ghost" id="e_del">Obriši</button>':''}`:''}</div>${canWrite?`<button class="btn spremi" id="e_save">Spremi</button>`:''}`;
+  ${id&&canWrite&&!i.status&&phsIdx(i.lista)>=0?`<button class="btn nxf" id="e_nx" type="button">Sljedeća faza ➜</button>`:''}<div class="acts e3"><button class="btn ghost" id="e_x">Zatvori</button>${id&&canWrite?`<button class="btn ghost" id="e_dup">⧉ Dupliciraj</button>${adm()?'<button class="btn ghost" id="e_del">Obriši</button>':''}`:''}</div>${canWrite?`<button class="btn spremi" id="e_save">Spremi</button>`:''}`;
   $('#pane').querySelectorAll('.acch').forEach(h=>h.onclick=()=>{const c=h.parentElement,b=c.querySelector('.accb');b.hidden=!b.hidden;c.classList.toggle('open',!b.hidden)});
   if(goAcc){const h=$('#pane').querySelector(`.acc[data-acc="${goAcc}"] .acch`);if(h){h.click();setTimeout(()=>h.scrollIntoView({block:'start',behavior:'smooth'}),80)}}
   const paintSum=()=>{const S=(k,v)=>{const e=document.getElementById('as_'+k);if(e)e.innerHTML=v};
