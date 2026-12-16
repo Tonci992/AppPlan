@@ -522,7 +522,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v260';
+const VER='v261';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1012,7 +1012,21 @@ function novoLive(){const old=prevZ;prevZ={};for(const i of items)prevZ[i.id]=(i
 $('#main').addEventListener('click',e=>{if(e.target.closest('[data-act="nov"]'))openNovo()});
 // ---- nesting ----
 function nestPack(P,W,H,rub,kerf){const S=[(a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h)||b.w*b.h-a.w*a.h,(a,b)=>b.w*b.h-a.w*a.h,(a,b)=>b.h-a.h||b.w-a.w,(a,b)=>b.w-a.w||b.h-a.h,(a,b)=>Math.min(b.w,b.h)-Math.min(a.w,a.h)||b.w*b.h-a.w*a.h];let best=null;
-  for(const so of S)for(const sp of [0,1]){const r=nestPack1(P,W,H,rub,kerf,so,sp),fill=r.slabs.length?r.slabs.slice(0,-1).reduce((x,s)=>x+s.pl.reduce((y,p)=>y+p.w*p.h,0),0):0;if(!best||r.left.length<best.r.left.length||(r.left.length===best.r.left.length&&(r.slabs.length<best.r.slabs.length||(r.slabs.length===best.r.slabs.length&&fill>best.fill))))best={r,fill}}return best.r}
+  const C=[];for(const so of S)for(const sp of [0,1])C.push(nestPack1(P,W,H,rub,kerf,so,sp));for(const o of [0,1])for(const m of [0,1])C.push(nestStrip(P,W,H,rub,kerf,o,m));
+  for(const r of C){const fill=r.slabs.length?r.slabs.slice(0,-1).reduce((x,s)=>x+s.pl.reduce((y,p)=>y+p.w*p.h,0),0):0,cuts=nestRezovi(r,W,H,rub);if(!best||r.left.length<best.r.left.length||(r.left.length===best.r.left.length&&(r.slabs.length<best.r.slabs.length||(r.slabs.length===best.r.slabs.length&&(cuts<best.cuts||(cuts===best.cuts&&fill>best.fill))))))best={r,fill,cuts}}return best.r}
+// broj različitih linija reza: komadi poravnani u istu liniju dijele jedan rez
+function nestRezovi(r,W,H,rub){let n=0;for(const s of r.slabs){const X=new Set(),Y=new Set();for(const p of s.pl){const a=Math.round((p.x+p.w)*10),b=Math.round((p.y+p.h)*10);if(p.x+p.w<W-rub-1e-6)X.add(a);if(p.y+p.h<H-rub-1e-6)Y.add(b)}n+=X.size+Y.size}return n}
+// trake: komadi iste visine slažu se u red, pa jedan dugi rez odvaja cijelu traku (o=1: trake okomito)
+function nestStrip(P,W,H,rub,kerf,o,m){const UW=(o?H:W)-2*rub+kerf,UH=(o?W:H)-2*rub+kerf,slabs=[],left=[],list=[];
+  P.forEach((p,k)=>{for(let n=0;n<p.kom;n++){let a=p.d,b=p.s,r=0;if(o){[a,b]=[b,a]}if(p.rot&&(m?b<a:b>a)){[a,b]=[b,a];r=1}list.push({k,a,b,r,rot:p.rot})}});
+  list.sort((x,y)=>y.b-x.b||y.a-x.a);
+  for(const it of list){let pick=null;
+    for(const [w,h,r] of [[it.a,it.b,it.r],...(it.rot?[[it.b,it.a,1-it.r]]:[])]){for(const s of slabs)for(const st of s.st){if(w+kerf<=UW-st.u+1e-9&&h<=st.h+1e-9){const sc=(Math.abs(st.h-h)<1e-9?0:1e6)+(st.h-h)*1e3+(UW-st.u-w);if(!pick||sc<pick.sc)pick={s,st,w,h,r,sc}}}}
+    if(!pick){for(const [w,h,r] of [[it.a,it.b,it.r],...(it.rot?[[it.b,it.a,1-it.r]]:[])]){if(w+kerf>UW+1e-9||h+kerf>UH+1e-9)continue;let s=slabs.find(x=>x.v+h+kerf<=UH+1e-9);if(!s){s={st:[],v:0,pl:[]};slabs.push(s)}const st={y:s.v,h,u:0};s.v+=h+kerf;s.st.push(st);pick={s,st,w,h,r};break}}
+    if(!pick){left.push(it);continue}
+    const {s,st,w,h,r}=pick,x=st.u,y=st.y;st.u+=w+kerf;const rr=r;
+    s.pl.push(o?{k:it.k,x:y+rub,y:x+rub,w:h,h:w,r:rr}:{k:it.k,x:x+rub,y:y+rub,w,h,r:rr})}
+  return {slabs:slabs.map(s=>({pl:s.pl,free:[]})),left}}
 function nestPack1(P,W,H,rub,kerf,so,sp){// guillotine, kerf: pieces & usable area inflated by kerf
   const UW=W-2*rub+kerf,UH=H-2*rub+kerf,slabs=[],left=[];
   const list=[];P.forEach((p,k)=>{for(let n=0;n<p.kom;n++)list.push({k,w:p.d,h:p.s,rot:p.rot})});
