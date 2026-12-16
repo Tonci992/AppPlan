@@ -147,6 +147,7 @@ ul{list-style:none;margin:0;padding:0}
 .btn.nxf{display:block;width:100%;margin:10px 0 4px;background:#1f6fd1;color:#fff;border-color:#1f6fd1;font-weight:800;font-size:17px;min-height:48px}
 .phb.on{background:#e3e6ea!important;border-color:#1c232b!important;border-width:3px!important;color:#1c232b!important;box-shadow:inset 0 0 0 1px #1c232b,0 2px 6px #0003;transform:translateY(-1px)}.phb.on b,.phb.on span{color:#1c232b!important}
 li.it.msel{outline:3px solid #00e5ff;outline-offset:-3px;background:#00e5ff22!important}#msb{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:60;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:#10141c;color:#fff;border:2px solid #00e5ff;border-radius:14px;padding:8px 12px;box-shadow:0 6px 24px #0009;max-width:94vw}#msb[hidden]{display:none}#msb select{font-size:15px;padding:6px;border-radius:8px;max-width:220px}#msb button{border:0;border-radius:8px;padding:7px 10px;background:#ffffff22;color:#fff;font-weight:700;cursor:pointer}
+.kx{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .phb.dropT{outline:4px dashed #2a9d4b;outline-offset:2px;background:#e6f6ea!important}
 .phT{margin:2px 0 10px;padding:8px 12px;border-left:6px solid #5b6670;background:light-dark(#d3d8dd,#3a4047);border-radius:8px;font:800 28px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.5px;text-align:center}
 .phT.uk{margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--top);color:#fff}.phT.uk span{font:700 20px 'Barlow',sans-serif;color:#cfd5db}
@@ -328,7 +329,8 @@ const OZ=[['hitno','🔥','Hitno'],['bitno','➡','Bitno'],['nalog','📐','Nalo
 const POP=[{id:'bazon',n:'Bažon'},{id:'pop-zovic',n:'Zović'},{id:'pop-tuhtan',n:'Tuhtan'},{id:'pop-menger',n:'Menger'},{id:'pop-srdoc',n:'Srdoč'},{id:'pop-brljafa',n:'Brljafa'},{id:'pop-vodopija',n:'Vodopija'}];
 const NAL=[{id:'nalozi-maja',n:'Gotovi nalozi – Maja'},{id:'nalozi-tonci',n:'Gotovi nalozi – Tonči'}];
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem('pr_'+k);localStorage.setItem('pr_'+k,v)}catch(e){return null}};
-let drag=null,dragBlock=0,pendingRender=false,mSel=new Set();
+let drag=null,dragBlock=0,pendingRender=false,mSel=new Set(),lpT=0;
+function lpKx(root,fn){let t=null,x0=0,y0=0;const c=()=>{clearTimeout(t);t=null};root.addEventListener('pointerdown',e=>{const td=e.target.closest&&e.target.closest('.kx');if(!td)return;x0=e.clientX;y0=e.clientY;c();t=setTimeout(()=>{t=null;lpT=Date.now();fn(td.dataset.k,td.dataset.f)},2000)});root.addEventListener('pointerup',c);root.addEventListener('pointercancel',c);root.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)c()});root.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.kx'))e.preventDefault()})}
 function paintSel(){for(const li of document.querySelectorAll('#main li.it[data-id]'))li.classList.toggle('msel',mSel.has(li.dataset.id));let b=$('#msb');if(!mSel.size){if(b)b.hidden=true;return}if(!b){b=document.createElement('div');b.id='msb';document.body.appendChild(b);b.addEventListener('change',e=>{if(e.target.id==='msb_l'&&e.target.value)premjestiSel(e.target.value)});b.addEventListener('click',e=>{if(e.target.id==='msb_x'){mSel.clear();paintSel()}})}b.hidden=false;if(b.dataset.n!==String(mSel.size)){b.dataset.n=mSel.size;b.innerHTML=`<b>${mSel.size} odabrano</b><select id="msb_l"><option value="">Premjesti u…</option>${listOptions('')}</select><button id="msb_x" type="button">✕ Odznači</button>`}}
 async function premjestiSel(nl){const ids=[...mSel];mSel.clear();let r=Date.now();for(const id of ids){const i=items.find(x=>x.id===id);if(!i||i.lista===nl)continue;i.lista=nl;i.red=r++;await guard(ref(id).update({lista:nl,red:i.red,t:Date.now(),...hist(i,'prebacio na '+listName(nl))}))}const b=$('#msb');if(b)b.dataset.n='';paintSel();render()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&mSel.size){mSel.clear();paintSel()}});
@@ -508,7 +510,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v236';
+const VER='v237';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -562,8 +564,8 @@ async function citajNalog(buf,ime){
   for(const k in u)u[k]=Math.round(u[k]*1000)/1000;n.ukupno=u;
   const mat=[...new Set(n.grupe.flatMap(x=>x.redovi.map(r=>(x.materijal+(r.deb?' '+r.deb+' cm':'')).trim())).filter(Boolean))].sort();
   return {nalog:n,materijali:mat}}
-function nalogSheet(n,kv){
-  kv=kv||{};const g=Array.isArray(n.grupe)?n.grupe:[],u=n.ukupno||{},x=v=>esc(v==null||v===''?'':String(v));
+function nalogSheet(n,kv,pl){
+  kv=kv||{};pl=pl||{};const g=Array.isArray(n.grupe)?n.grupe:[],u=n.ukupno||{},x=v=>esc(v==null||v===''?'':String(v));
   const debs=[...new Set(g.flatMap(y=>(y.redovi||[]).map(r=>r.deb)).filter(v=>v!=null))].sort((a,b)=>a-b),DC=['#ffff00','#ddebf7','#e2efda','#fce4d6','#ead1f5'],dc=d=>debs.includes(d)?DC[debs.indexOf(d)%DC.length]:'';
   const n2=v=>typeof v==='number'?v.toLocaleString('hr-HR',{minimumFractionDigits:2,maximumFractionDigits:2}):'',n0=v=>typeof v==='number'?Math.round(v).toLocaleString('hr-HR'):'';
   const C=[34,104,141,174,207,239,272,416,496,565,620,683,734,893,1227,1302,1377,1458,1539,1618];
@@ -582,7 +584,7 @@ function nalogSheet(n,kv){
   const RH=44.7;let y=519;const row=(cells,cls)=>{cells.forEach(([k0,k1,t,c,st])=>B(C[k0],Math.round(y),C[k1],Math.round(y+RH),t,c,st));y+=RH};
   g.forEach((gr,gi)=>{row([[0,13,x(gr.materijal),'gr'],[13,14,x(gr.obrada),'gr ob'],[14,19,x(gr.naziv),'gr nz']]);
     (gr.redovi||[]).forEach((r,ri)=>{const key=gi+'-'+ri,v=kv[key]||'',m2k=r.m2k??(r.m2!=null&&r.kom?r.m2/r.kom:null),obs=String(r.ob||'').split(' · ');
-      row([[0,1,''],...KX.map((k,j)=>[1+j,2+j,v.includes(k[0])?'X':v.includes(k[0].toLowerCase())?'/':'','kx" data-k="'+key+'" data-f="'+k[0]]),[6,7,x(r.d),'l'],[7,8,x(r.s)],[8,9,x(r.deb),'',`background:${dc(r.deb)}`],[9,10,x(r.kom),'sm'],[10,11,x(r.izkom)],[11,12,x(r.vs)],[12,13,x(r.opis),'sm2'],[13,14,x(obs[0]),'sm2'],[14,15,n2(m2k)],[15,16,n2(r.m2)],[16,17,n2(r.m1)],[17,18,n2(r.m3)],[18,19,n0(r.kg)]]);
+      row([[0,1,''],...KX.map((k,j)=>[1+j,2+j,v.includes(k[0])?'X':v.includes(k[0].toLowerCase())?'/':'','kx" data-k="'+key+'" data-f="'+k[0],pl[key+k[0]]?'background:#bfe6ff':'']),[6,7,x(r.d),'l'],[7,8,x(r.s)],[8,9,x(r.deb),'',`background:${dc(r.deb)}`],[9,10,x(r.kom),'sm'],[10,11,x(r.izkom)],[11,12,x(r.vs)],[12,13,x(r.opis),'sm2'],[13,14,x(obs[0]),'sm2'],[14,15,n2(m2k)],[15,16,n2(r.m2)],[16,17,n2(r.m1)],[17,18,n2(r.m3)],[18,19,n0(r.kg)]]);
       for(const o of obs.slice(1))row([...Array(13)].map((_,k)=>[k,k+1,''] ).concat([[13,14,x(o),'sm2'],[14,15,''],[15,16,''],[16,17,''],[17,18,''],[18,19,'']]))})});
   const kraj=Math.max(1860,y+RH*3);while(y+1<kraj)row([...Array(19)].map((_,k)=>[k,k+1,'']));
   // dno
@@ -601,27 +603,28 @@ function nalogSheet(n,kv){
 function openNalogView(){
   if(!$('#nv'))document.body.insertAdjacentHTML('beforeend',`<div id="nv" role="dialog" aria-label="Radni nalog"><div class="bar"><b style="flex:1;font:700 20px 'Barlow Condensed',sans-serif">Radni nalog</b><button class="btn ghost" id="nv_m" aria-label="Smanji">−</button><button class="btn ghost" id="nv_p" aria-label="Povećaj">+</button><button class="btn ghost" id="nv_f">Cijeli</button><button class="btn" id="nv_x">✕</button></div><div id="nvc"><div id="nvs"><div id="nvz"></div></div></div></div>`);
   const nv=$('#nv'),c=$('#nvc'),z=$('#nvz'),sz=$('#nvs');let zoom=1,W=1,H=1;
-  const paint=()=>{const d=window._nvSrc&&window._nvSrc();z.innerHTML=d&&d.n?nalogSheet(d.n,d.kv):'';W=z.offsetWidth||1;H=z.offsetHeight||1;apply()};
+  const paint=()=>{const d=window._nvSrc&&window._nvSrc();z.innerHTML=d&&d.n?nalogSheet(d.n,d.kv,d.pl):'';W=z.offsetWidth||1;H=z.offsetHeight||1;apply()};
   const apply=()=>{z.style.transform=`scale(${zoom})`;sz.style.width=W*zoom+'px';sz.style.height=H*zoom+'px'};
   const set=(v,cx,cy)=>{if(cx==null){cx=c.clientWidth/2;cy=c.clientHeight/2}const px=(c.scrollLeft+cx)/zoom,py=(c.scrollTop+cy)/zoom;zoom=Math.max(.2,Math.min(4,v));apply();c.scrollLeft=px*zoom-cx;c.scrollTop=py*zoom-cy};
   const fit=()=>{zoom=Math.max(.2,(c.clientWidth-4)/W);apply();c.scrollLeft=0;c.scrollTop=0};
   nv.classList.add('open');paint();fit();
   $('#nv_m').onclick=()=>set(zoom/1.25);$('#nv_p').onclick=()=>set(zoom*1.25);$('#nv_f').onclick=fit;
   $('#nv_x').onclick=()=>nv.classList.remove('open');
-  z.onclick=e=>{const td=e.target.closest('.kx');if(!td)return;const o=document.querySelector(`#e_nal td.kx[data-k="${td.dataset.k}"][data-f="${td.dataset.f}"]`);if(o){o.click();paint()}};
+  window._nvPaint=paint;if(!z._lp){z._lp=1;lpKx(z,(k,f)=>{if(window._nvBlue){window._nvBlue(k,f);window._nvPaint&&window._nvPaint()}})}
+  z.onclick=e=>{if(Date.now()-lpT<800)return;const td=e.target.closest('.kx');if(!td)return;const o=document.querySelector(`#e_nal td.kx[data-k="${td.dataset.k}"][data-f="${td.dataset.f}"]`);if(o){o.click();paint()}};
   let d0=0,z0=1;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),mid=t=>{const r=c.getBoundingClientRect();return[(t[0].clientX+t[1].clientX)/2-r.left,(t[0].clientY+t[1].clientY)/2-r.top]};
   c.ontouchstart=e=>{if(e.touches.length===2){d0=dist(e.touches);z0=zoom}};
   c.ontouchmove=null;if(!c._tm){c._tm=1;c.addEventListener('touchmove',e=>c._mv&&c._mv(e),{passive:false})}c._mv=e=>{if(e.touches.length===2&&d0){e.preventDefault();const[mx,my]=mid(e.touches);set(z0*dist(e.touches)/d0,mx,my)}};
   if(!c._wh){c._wh=1;c.addEventListener('wheel',e=>{if(e.ctrlKey&&c._ws){e.preventDefault();c._ws(e)}},{passive:false})}c._ws=e=>{const r=c.getBoundingClientRect();set(zoom*Math.exp(-e.deltaY/200),e.clientX-r.left,e.clientY-r.top)};
   c.ontouchend=e=>{if(e.touches.length<2)d0=0}}
 const KX=[['G','G','Gater'],['P','P','Ploha'],['R','R','Rezanje'],['O','O','Obrada'],['K','P','Pakiranje']];
-function nalogHTML(n,kv){
-  const g=Array.isArray(n.grupe)?n.grupe:[],u=n.ukupno||{};kv=kv||{};
+function nalogHTML(n,kv,pl){
+  const g=Array.isArray(n.grupe)?n.grupe:[],u=n.ukupno||{};kv=kv||{};pl=pl||{};
   return `<label>Radni nalog${n.datoteka?' · '+esc(n.datoteka):''}</label><button type="button" class="btn ghost nvopen" style="margin:0 0 6px">🔍 Otvori cijeli nalog (zumiranje)</button><p class="note nkn" style="margin:0 0 4px">Kvačice: dodirni kućicu G (gater) P (ploha) R (rezanje) O (obrada) P (pakiranje) kad je ta stavka gotova.</p><div class="nal">
   <div class="nh"><span><b>${esc(n.kupac||'')}</b> · ${esc(n.objekt||'')} · ${esc(n.proizvod||'')}</span><span>Narudžba ${esc(n.narudzba||'–')} · Isporuka ${esc(n.isporuka||'–')}</span></div>
   ${g.map((x,gi)=>`<div class="ng"><b>${esc(x.materijal)}</b> · <span class="nob">${esc(x.obrada)}</span> · ${esc(x.naziv||'')}</div>
   <div class="scroll"><table class="nt"><thead><tr>${KX.map(k=>`<th class="kx" title="${k[2]}">${k[1]}</th>`).join('')}<th class="l">Opis</th><th>Duž.</th><th>Šir.</th><th>Deb.</th><th>Kom</th><th class="l">Obrada</th><th>m²</th><th>m¹</th><th>m³</th><th>kg</th></tr></thead><tbody>
-  ${(x.redovi||[]).map((r,ri)=>{const key=gi+'-'+ri,v=kv[key]||'';return `<tr class="${KX.every(k=>v.includes(k[0]))?'sve':''}">${KX.map(k=>`<td class="kx" data-k="${key}" data-f="${k[0]}" title="${k[2]}">${v.includes(k[0])?'X':v.includes(k[0].toLowerCase())?'/':''}</td>`).join('')}<td class="l">${esc(r.opis||'')}</td><td>${nf(r.d)}</td><td>${nf(r.s)}</td><td>${nf(r.deb)}</td><td>${nf(r.kom)}</td><td class="l">${esc(r.ob||'')}</td><td>${nf(r.m2)}</td><td>${nf(r.m1)}</td><td>${nf(r.m3)}</td><td>${nf(r.kg)}</td></tr>`}).join('')}</tbody></table></div>`).join('')}
+  ${(x.redovi||[]).map((r,ri)=>{const key=gi+'-'+ri,v=kv[key]||'';return `<tr class="${KX.every(k=>v.includes(k[0]))?'sve':''}">${KX.map(k=>`<td class="kx" data-k="${key}" data-f="${k[0]}" title="${k[2]}"${pl[key+k[0]]?' style="background:#bfe6ff"':''}>${v.includes(k[0])?'X':v.includes(k[0].toLowerCase())?'/':''}</td>`).join('')}<td class="l">${esc(r.opis||'')}</td><td>${nf(r.d)}</td><td>${nf(r.s)}</td><td>${nf(r.deb)}</td><td>${nf(r.kom)}</td><td class="l">${esc(r.ob||'')}</td><td>${nf(r.m2)}</td><td>${nf(r.m1)}</td><td>${nf(r.m3)}</td><td>${nf(r.kg)}</td></tr>`}).join('')}</tbody></table></div>`).join('')}
   <div class="nu">Ukupno: <b>${nf(u.kom)} kom</b> · ${nf(u.m2)} m² · ${nf(u.m1)} m¹ · ${nf(u.m3)} m³ · <b>${nf(u.kg)} kg</b></div></div>`}
 function vMaterijali(){
   const map={};for(const i of items){if(i.status)continue;for(const m of matsOf(i))(map[m]=map[m]||[]).push(i)}
@@ -786,7 +789,7 @@ function openEditor(id,preset,goAcc){
   ${A('oz','Oznake',`<div class="seg" id="e_oz">${OZ.map(x=>`<button data-v="${x[0]}">${x[1]} ${x[2]}</button>`).join('')}</div>`)}
   ${!(id&&POP.some(x=>x.id===i.lista))?'<div hidden>'+`<div class="seg" id="e_st"><button data-v="">Otvoreno</button><button data-v="gotovo">✅ Gotovo</button></div>`+'</div>':''}${!(id&&POP.some(x=>x.id===i.lista))?'':A('st','Stanje',`<div class="seg" id="e_st"><button data-v="">Otvoreno</button><button data-v="gotovo">✅ Gotovo</button></div>`)}
   ${A('av','Avans 💶',`<div class="seg" id="e_avs"><button data-v="trazi">⏳ Uplaćeno - nema rč.</button><button data-v="placen">✅ Uplaćeno</button></div><label for="e_avi">Iznos avansa (€)</label><input id="e_avi" inputmode="decimal" value="${esc((i.avans||{}).iznos||'')}" ${ro} style="max-width:180px" placeholder="npr. 1500"><label for="e_avn">Napomena uz avans</label><input id="e_avn" value="${esc((i.avans||{}).nap||'')}" ${ro} placeholder="npr. 30%, uplatnica poslana 12.12."><label for="e_avu">Ukupni iznos narudžbe (€)</label><input id="e_avu" inputmode="decimal" value="${esc((i.avans||{}).ukupno||'')}" ${ro} style="max-width:180px" placeholder="npr. 5000"><p class="note" id="e_avr" style="margin:8px 0"></p><button type="button" class="btn ghost" id="e_avok" aria-pressed="${!!(i.avans||{}).naplaceno}" ${ro}>✅ Ostatak naplaćen</button>`)}
-  ${A('nal','Radni nalog',`${canWrite?`<label class="btn ghost" style="display:inline-flex;margin:0;cursor:pointer">📎 Uvezi radni nalog (Excel)<input type="file" id="e_xl" accept=".xlsx" hidden></label>${i.nalog&&adm()?` <button type="button" class="btn ghost" id="e_xdel" style="background:light-dark(#fde8e6,#3a1d1b);color:light-dark(#b3261e,#ffb4ab)">🗑 Obriši RN</button>`:''}<p class="note" id="e_xls" style="margin:4px 0 0"></p>`:''}<div id="e_nal">${i.nalog?nalogHTML(i.nalog,i.kvacice):''}</div>`)}
+  ${A('nal','Radni nalog',`${canWrite?`<label class="btn ghost" style="display:inline-flex;margin:0;cursor:pointer">📎 Uvezi radni nalog (Excel)<input type="file" id="e_xl" accept=".xlsx" hidden></label>${i.nalog&&adm()?` <button type="button" class="btn ghost" id="e_xdel" style="background:light-dark(#fde8e6,#3a1d1b);color:light-dark(#b3261e,#ffb4ab)">🗑 Obriši RN</button>`:''}<p class="note" id="e_xls" style="margin:4px 0 0"></p>`:''}<div id="e_nal">${i.nalog?nalogHTML(i.nalog,i.kvacice,i.plavo):''}</div>`)}
   ${A('mj','Premjesti',`<p class="note" style="margin:4px 0 6px">Samo kad narudžbu treba prebaciti drugdje (osoba, dostava, održavanje…)</p><select id="e_l" ${ro}>${listOptions(i.lista)}</select>`)}
   ${id&&Array.isArray(i.povijest)&&i.povijest.length?A('pov','Povijest',`<ul class="hist">${i.povijest.slice().reverse().map(h=>`<li><b>${esc(who(h.u))}</b> · ${hm(h.t)} · ${esc(h.a||'')}</li>`).join('')}</ul>`):''}
   ${id&&canWrite&&!i.status&&phsIdx(i.lista)>=0?`<button class="btn nxf" id="e_nx" type="button">Sljedeća faza ➜</button>`:''}<div class="acts"><button class="btn ghost" id="e_x">Zatvori</button><span class="sp"></span>${id&&canWrite?`<button class="btn ghost" id="e_dup">⧉ Dupliciraj</button>${adm()?'<button class="btn ghost" id="e_del">Obriši</button>':''}`:''}</div>${canWrite?`<button class="btn spremi" id="e_save">Spremi</button>`:''}`;
@@ -809,11 +812,13 @@ function openEditor(id,preset,goAcc){
     return {o:!p.m.length,g:(PGRP.find(g=>g[1].includes(p.id))||[p.n])[0],h:`<div class="pk"><div class="pkh">${esc(p.n)}</div><div class="pkg">${(p.m.length?(p.id==='montaza'?p.m.filter((x,n)=>n<p.m.indexOf('mon-ivan')||on(x)):p.m):[p.id]).map(id=>{const c=(ST.find(x=>x.id===id)||{}).c||'#6a7075';return `<span class="mw"><button type="button" class="pkb" style="--c:${c};--hc:${tint(c)}" data-ph="${p.id}" data-v="${id}" aria-pressed="${on(id)}"${on(id)&&gs[id]?' data-dn="1"':''}>${on(id)?(gs[id]?'✅ ':'✓ '):''}${esc(id===p.id?p.n:listName(id))}${on(id)&&gs[id]?' <small>GOTOVO</small>':''}</button></span>`}).join('')}${on(p.id)&&p.m.length?`<button type="button" class="pkb w" data-ph="${p.id}" data-v="${p.id}" aria-pressed="true">čeka raspored</button>`:''}</div>${canWrite?ms.map(m=>`<div class="ops">${ms.length>1?`<b class="opn">${esc(m.n)}:</b>`:''}${m.o.map(o=>`<button type="button" data-m="${m.id}" data-o="${esc(o)}" aria-pressed="${(obr[m.id]||[]).includes(o)}">${esc(o)}</button>`).join('')}</div>`).join(''):''}</div>`}}));
     $('#e_rus').textContent=(id?'Sada: '+listName(i.lista).replace(' – čeka raspored',' (čeka raspored)')+(ruta.length?' · ':''):'')+(ruta.length?'Put: '+ruta.map(rtx).join(' → '):(id?'':'Odaberi faze i strojeve.'));paintSum()};
   paintRu();
-  const kvLocal={...(i.kvacice||{})};window._nvSrc=()=>({n:uvoz?uvoz.nalog:i.nalog,kv:kvLocal});
-  $('#e_nal').onclick=async e=>{if(e.target.closest('.nvopen')){openNalogView();return}const td=e.target.closest('td.kx');if(!td||!canWrite)return;if(!id){toast('Najprije spremi narudžbu, pa onda označavaj');return}
+  const kvLocal={...(i.kvacice||{})},plLocal={...(i.plavo||{})};window._nvSrc=()=>({n:uvoz?uvoz.nalog:i.nalog,kv:kvLocal,pl:plLocal});
+  const togPl=async(k,f)=>{if(!canWrite)return;if(!id){toast('Najprije spremi narudžbu, pa onda označavaj');return}const pk=k+f,on=!plLocal[pk];plLocal[pk]=on;const cur=items.find(x=>x.id===id)||i,n=cur.nalog||i.nalog,[gi,ri]=k.split('-').map(Number),r=((n.grupe[gi]||{}).redovi||[])[ri]||{},kx=KX.find(x=>x[0]===f);$('#e_nal').innerHTML=nalogHTML(n,kvLocal,plLocal);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+    await guard(ref(id).update({plavo:{[pk]:on},...hist(cur,(on?'traži ponovnu izradu, ':'maknuo plavo, ')+kx[2]+': '+(r.opis||(n.grupe[gi]||{}).naziv||'stavka')+' '+(r.d||'')+'×'+(r.s||''))}));await syncVeza(cur,{plavo:{[pk]:on}},'plavo (kopija)')};window._nvBlue=togPl;lpKx($('#e_nal'),togPl);
+  $('#e_nal').onclick=async e=>{if(e.target.closest('.nvopen')){openNalogView();return}if(Date.now()-lpT<800)return;const td=e.target.closest('td.kx');if(!td||!canWrite)return;if(!id){toast('Najprije spremi narudžbu, pa onda označavaj');return}
     const k=td.dataset.k,f=td.dataset.f,lf=f.toLowerCase(),v=kvLocal[k]||'',st=v.includes(f)?2:v.includes(lf)?1:0,v0=v.split(f).join('').split(lf).join(''),nv=st===0?v0+lf:st===1?v0+f:v0;kvLocal[k]=nv;
     const cur=items.find(x=>x.id===id)||i,n=cur.nalog||i.nalog,[gi,ri]=k.split('-').map(Number),r=((n.grupe[gi]||{}).redovi||[])[ri]||{},kx=KX.find(x=>x[0]===f);
-    $('#e_nal').innerHTML=nalogHTML(n,kvLocal);
+    $('#e_nal').innerHTML=nalogHTML(n,kvLocal,plLocal);
     await guard(ref(id).update({kvacice:{[k]:nv},...hist(cur,(st===0?'započeo ':st===1?'dovršio ':'poništio ')+kx[2]+': '+(r.opis||(n.grupe[gi]||{}).naziv||'stavka')+' '+(r.d||'')+'×'+(r.s||''))}));await syncVeza(cur,{kvacice:{[k]:nv}},'kvačica (kopija)')};
   const paint=()=>{for(const b of document.querySelectorAll('#e_rok button'))b.setAttribute('aria-pressed',b.dataset.v===rok);for(const b of document.querySelectorAll('#e_oz button'))b.setAttribute('aria-pressed',!!o[b.dataset.v]);for(const b of document.querySelectorAll('#e_st button'))b.setAttribute('aria-pressed',b.dataset.v===status);for(const b of document.querySelectorAll('#e_sat button'))b.setAttribute('aria-pressed',b.dataset.v===sat);for(const b of document.querySelectorAll('#e_avs button'))b.setAttribute('aria-pressed',b.dataset.v===avs);paintSum()};
   paint();
@@ -851,7 +856,7 @@ function openEditor(id,preset,goAcc){
       else if(!status&&(gs[lista]||Object.keys(gs).some(k=>gs[k]&&!gs0[k]&&ruta.includes(k)))){const nw=ruta.filter(k=>gs[k]&&!gs0[k]),la=Math.max(phsIdx(lista),...nw.map(phsIdx)),pr=punaRuta({ruta,lista}).filter(x=>phsIdx(x)>la&&!gs[x]),ex=pr.find(x=>ruta.includes(x)),np=PHS[la+1];if(ex)lista=ex;else if(np)lista=np.id;else status='gotovo'}
       const obrade=ruta.filter(k=>(obr[k]||[]).length).map(k=>({m:k,o:obr[k]}));
       const d={gotoviStrojevi:{...gs},napomena:$('#e_nap').value.trim(),tekst,lista,ruta,obrade,rok,rokSat:rok?sat:'',rokDat:rok?$('#e_rt').value:'',rokTxt:rok&&$('#e_rt').value?(([y,m,dd])=>+dd+'.'+(+m)+'.')($('#e_rt').value.split('-')):'',oznake:oz,status,grupa:i.grupa||'',t:Date.now()};{const iz=$('#e_avi').value.trim(),an=$('#e_avn').value.trim(),pa=i.avans||{};const uk=$('#e_avu').value.trim(),nok=$('#e_avok').getAttribute('aria-pressed')==='true';d.avans=avs||iz||an||uk||nok?{st:avs,iznos:iz,nap:an,ukupno:uk,naplaceno:nok,naplacenoT:nok?(pa.naplacenoT||Date.now()):null,t:avs!==(pa.st||'')?Date.now():(pa.t||Date.now())}:null;if(nok&&!pa.naplaceno&&d.lista==='naplata')d.lista='dostava'}
-      if(uvoz&&uvoz.brisi){d.nalog=null;d.materijali=[];d.kvacice=null}else if(uvoz){d.nalog=uvoz.nalog;d.materijali=uvoz.materijali}
+      if(uvoz&&uvoz.brisi){d.nalog=null;d.materijali=[];d.kvacice=null;d.plavo=null}else if(uvoz){d.nalog=uvoz.nalog;d.materijali=uvoz.materijali}
       closeSheet();
       if(id){if(d.lista!==i.lista)d.red=Date.now();const ch=uvoz?(uvoz.brisi?'obrisao radni nalog':'uvezao radni nalog '+uvoz.nalog.datoteka):d.lista!==i.lista?'prebacio na '+listName(d.lista):d.status!==(i.status||'')?(d.status?'gotovo':'vratio u otvoreno'):'uredio';await guard(ref(id).update({...d,...hist(i,ch)}));const {lista:_l,status:_s,red:_r,gotoviStrojevi:_g,...sh}=d;await syncVeza(i,sh,'uredio (kopija)')}
       else await guard(db.collection('stavke').add({...d,red:Date.now(),...hist(null,'dodao')}))};
