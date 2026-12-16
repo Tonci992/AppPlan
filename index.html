@@ -148,6 +148,7 @@ ul{list-style:none;margin:0;padding:0}
 .phb.on{background:#e3e6ea!important;border-color:#1c232b!important;border-width:3px!important;color:#1c232b!important;box-shadow:inset 0 0 0 1px #1c232b,0 2px 6px #0003;transform:translateY(-1px)}.phb.on b,.phb.on span{color:#1c232b!important}
 li.it.msel{outline:3px solid #00e5ff;outline-offset:-3px;background:#00e5ff22!important}#msb{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:60;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:#10141c;color:#fff;border:2px solid #00e5ff;border-radius:14px;padding:8px 12px;box-shadow:0 6px 24px #0009;max-width:94vw}#msb[hidden]{display:none}#msb select{font-size:15px;padding:6px;border-radius:8px;max-width:220px}#msb button{border:0;border-radius:8px;padding:7px 10px;background:#ffffff22;color:#fff;font-weight:700;cursor:pointer}
 .kx{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rad.izp{font-size:22px;font-weight:900;min-width:40px;padding:0 10px;line-height:1}
 .phb.dropT{outline:4px dashed #2a9d4b;outline-offset:2px;background:#e6f6ea!important}
 .phT{margin:2px 0 10px;padding:8px 12px;border-left:6px solid #5b6670;background:light-dark(#d3d8dd,#3a4047);border-radius:8px;font:800 28px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.5px;text-align:center}
 .phT.uk{margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--top);color:#fff}.phT.uk span{font:700 20px 'Barlow',sans-serif;color:#cfd5db}
@@ -470,7 +471,7 @@ function phBody(p,notes){if(p.id==='naplata')return naplCard();const inb=p.id===
   const h=(inb.length?card(p.id,p.id==='raspored'?'Potvrđene narudžbe':p.m.length||p.id==='ponuda'?'Čeka raspored':p.n,'#6a7075','',inb,false,'m',true):'')+(p.id==='montaza'?monFold(p)+(zakl('placeno')?'':monPlac(p)+monAvans(p)):p.m.map(id=>stCard(ST.find(x=>x.id===id))).join(''))+(p.id==='dostava'?card('dost-ok','Dostavljeno','#6f9a7a','',inList('dost-ok'),false,'m',true,'dost-ok'):'')+(p.id==='f5'?avansCard()+zatvCard():'');
   return h||(notes?'':'<p class="note" style="margin:0 0 12px 4px">Nema projekata.</p>')}
 function izmHTML(notes=true){const arr=inList('izmjeri'),g=[];for(const i of arr){const k=i.grupa||'Ostalo';if(!g.includes(k))g.push(k)}
-  return (g.length?g.map(k=>`<div data-grp="${esc(k)}">`+card(null,k,k==='HITNO'?'#d7261e':'#6a7075','',arr.filter(i=>(i.grupa||'Ostalo')===k),false,'m',true,'izmjeri')+'</div>').join(''):'<p class="note">Nema ništa za izmjeriti.</p>')}
+  return (g.length?g.map(k=>`<div data-grp="${esc(k)}">`+card(null,k,k==='HITNO'?'#d7261e':'#6a7075',canWrite?`<button class="rad izp" data-act="novizm" data-g="${esc(k)}" title="Novi projekt">+</button>`:'',arr.filter(i=>(i.grupa||'Ostalo')===k),false,'m',true,'izmjeri')+'</div>').join(''):'<p class="note">Nema ništa za izmjeriti.</p>')}
 function vProizvodnja(){
   const PV=PHS.filter(x=>!zakl(x.id)),p=PV.find(x=>x.id===phase)||PV[0]||PH[0],inb=inList(p.id);
   const tile=x=>`<button class="phb ${x.id===phase||(phase!=='uk'&&x.id===p.id)?'on':''}" data-ph="${x.id}">${esc(x.n)} <span>${phOpen(x)}</span></button>`;
@@ -510,7 +511,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v237';
+const VER='v238';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1092,6 +1093,7 @@ $('#main').addEventListener('click',async e=>{if(Date.now()-dragBlock<500){e.pre
   if(b.dataset.act==='prav'){openPravila();return}
   if(b.dataset.act==='nova'){e.preventDefault();openEditor(null,{lista:'ncng'});return}if(b.dataset.act==='mapa'){e.preventDefault();mapaProjekti();return}if(b.dataset.act==='tema'){e.preventDefault();tmOpen=!tmOpen;render();return}
   if(b.dataset.act==='upit'){e.preventDefault();openEditor(null,{lista:'ponuda'});return}
+  if(b.dataset.act==='novizm'){e.preventDefault();e.stopPropagation();openEditor(null,{lista:'izmjeri',grupa:b.dataset.g==='Ostalo'?'':b.dataset.g});return}
   if(b.dataset.act==='odjava'){await guard(db.doc('korisnici/'+uid).delete());fbAuth.signOut();return}
   if(b.dataset.act==='ukloni'){if(!await pitajBrisanje('Odjaviti ovaj uređaj?'))return;await guard(db.doc('korisnici/'+b.dataset.u).delete());return}
   if(b.dataset.act==='pin'){openPin(b.dataset.o);return}
