@@ -466,7 +466,7 @@ function openMonter(id){const s=ST.find(x=>x.id===id);if(!s)return;if(zakl('mont
   for(const b of document.querySelectorAll('#pane .mol [data-id] .tx'))b.onclick=()=>{const iid=b.closest('[data-id]').dataset.id;closeSheet();openEditor(iid)};
   if($('#mo_s'))$('#mo_s').onclick=async()=>{const d={};for(const f of ['mob','mail','firma','oib','iban','radi','alat','vozilo','nap'])d[f]=$('#mo_'+f).value.trim();d.ocjena=oc;cjSync();const cjL=cj.map(r=>({u:String(r.u||'').trim(),j:r.j||'',c:String(r.c||'').trim()})).filter(r=>r.u||r.c);const monteri={...(cfg.monteri||{}),[id]:d};closeSheet();if(!zakl('placeno'))await guard(db.doc('postavke/novac').set({...cfgN,cjenik:{...(cfgN.cjenik||{}),[id]:cjL}}));if(await guard(db.doc('postavke/glavno').set({...cfg,monteri})))toast('Spremljeno: '+s.n)}}
 
-function monFold(p){const MGL=['mon-dejan','mon-danko','mon-adrijano','mon-aleksandar'],gl=p.m.filter(x=>MGL.includes(x)),os=p.m.filter(x=>!MGL.includes(x)),sc=monCard,otv=closed.has('monteri-open'),n=items.filter(i=>!i.status&&os.includes(i.lista)).length;return gl.map(sc).join('')+`<section class="card m monf" style="--c:#3d4247;--hc:#fff"><header data-fold="monteri-open"><span class="tw">${otv?'▾':'▸'}</span><h2>📁 Ostali monteri</h2><span class="cnt">${n}</span></header></section>`+(otv?`<div class="mfold">${os.map(sc).join('')}</div>`:'')}
+function monFold(p){const MGL=[],gl=p.m.filter(x=>MGL.includes(x)),os=p.m.filter(x=>!MGL.includes(x)),sc=monCard,otv=closed.has('monteri-open'),n=items.filter(i=>!i.status&&os.includes(i.lista)).length;return gl.map(sc).join('')+`<section class="card m monf" style="--c:#3d4247;--hc:#fff"><header data-fold="monteri-open"><span class="tw">${otv?'▾':'▸'}</span><h2>📁 Ostali monteri</h2><span class="cnt">${n}</span></header></section>`+(otv?`<div class="mfold">${os.map(sc).join('')}</div>`:'')}
 function stCard(s){const r=(cfg.radnici||{})[s.id]||'';return card(s.id,s.n,s.c,`<button class="rad" data-act="rad" data-st="${s.id}">${esc(r||'+ radnici')}</button>`,undefined,false,'m',true)}
 const sitno=i=>{const t=String(i.tekst||'');return /\p{L}/u.test(t)&&t===t.toLocaleLowerCase('hr')};
 const phOpen=p=>items.filter(i=>!i.status&&!sitno(i)&&(p.m.includes(i.lista)||i.lista===p.id||(p.id==='ncng'&&(i.lista==='raspored'||i.lista==='nal-maja'))||(p.id==='ponuda'&&(i.lista==='pon-maja'||i.lista==='pon-tonci')))).length;
@@ -524,7 +524,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v266';
+const VER='v267';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
