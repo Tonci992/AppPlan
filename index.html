@@ -411,7 +411,7 @@ function card(lista,title,color,extra,arr,showList,cls,fold,drop){
   drop=drop||(lista&&(ST.some(x=>x.id===lista)||PHS.some(x=>x.id===lista))?lista:'');
   arr=arr||inList(lista);const open=arr.filter(i=>!i.status&&!sitno(i)).length,key=lista||title,shut=fold&&closed.has(key);
   const head=title?`<header ${fold?`data-fold="${esc(key)}"`:''}><span class="tw">${fold?(shut?'▸':'▾'):''}</span><h2>${esc(title)}</h2><span class="cnt">${open}</span>${extra||''}</header>`:'';
-  return `<section class="card ${cls||''} ${shut?'shut':''}"${drop?` data-drop="${esc(drop)}"`:''} style="--c:${color};--hc:${tint(color)}">${head}${shut?'':listHTML(arr,showList,showList?null:lista)}</section>`}
+  return `<section class="card ${cls||''} ${shut?'shut':''}"${drop?` data-drop="${esc(drop)}"`:''} style="--c:${color};--hc:${color==='#f2a7c3'?'#fff':tint(color)}">${head}${shut?'':listHTML(arr,showList,showList?null:lista)}</section>`}
 function platitCard(id,f){const s=ST.find(x=>x.id===id),a=inList(id),zp=a.filter(i=>i.status==='gotovo'&&!i.placeno);if(!f&&!zp.length&&!a.some(i=>!i.status))return '';
   return `<section class="card m zaplatiti" data-drop="__zaplatiti" style="--c:#6b7a2e;--hc:#fff;margin-top:-4px"><header><span class="tw"></span><h2>💰 PLATIT – ${esc(s.n)}</h2><span class="cnt">${zp.length}</span></header><ul>${zp.length?zp.map(i=>itemHTML({...i,status:''},false)).join(''):'<li class="empty">Ništa za platiti. Gotov posao povuci ovdje.</li>'}</ul></section>`}
 const eur=v=>{const n=parseFloat(String(v||'').replace(/\./g,'').replace(',','.').replace(/[^\d.-]/g,''));return isNaN(n)?null:n};
@@ -524,7 +524,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v278';
+const VER='v279';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
