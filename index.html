@@ -524,7 +524,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v277';
+const VER='v278';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -723,7 +723,7 @@ $('#back').onclick=()=>{if($('#nv')&&$('#nv').classList.contains('open')){$('#nv
 // Natrag (miš/mobitel) uvijek vodi ravno na glavnu stranicu: u povijesti su samo [glavna, trenutna]
 function goView(nv){if(nv===view)return;if(nv==='proizvodnja'){if(history.state&&history.state.sub)history.back();else{history.replaceState(null,'','#proizvodnja');route()}return}if(view==='proizvodnja'&&!(history.state&&history.state.sub))history.pushState({sub:1},'','#'+nv);else history.replaceState({sub:1},'','#'+nv);route()}
 document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href').slice(1);if(!VIEWS.includes(h)||h===view)return;e.preventDefault();goView(h)},true);
-addEventListener('hashchange',route);for(const a of document.querySelectorAll('#nav a'))a.addEventListener('click',()=>{if(q||$('#q').value){q='';$('#q').value='';$('#qx').hidden=true;$('#q').blur();clearTimeout(qt);if(location.hash==='#'+a.dataset.v)render()}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!=='proizvodnja'&&!(history.state&&history.state.sub)){try{history.replaceState(history.state,'','#proizvodnja')}catch(e){}}route()});for(const a of document.querySelectorAll('#nav a'))a.addEventListener('click',()=>{if(q||$('#q').value){q='';$('#q').value='';$('#qx').hidden=true;$('#q').blur();clearTimeout(qt);if(location.hash==='#'+a.dataset.v)render()}});
 // ---- tipka Natrag (mobitel/preglednik) zatvara otvoreni prozor ----
 {const OVS=['#sheet','#nv','#nest','#skc'];let ovN=0,ovIgn=0,ovT=0;const ovOpen=()=>OVS.map(s=>document.querySelector(s)).filter(e=>e&&e.classList.contains('open'));
  const ovSync=()=>{ovT=0;const n=ovOpen().length;try{while(ovN<n){history.pushState({ov:ovN+1},'');ovN++}if(ovN>n){const d=ovN-n;ovN=n;ovIgn++;history.go(-d)}}catch(e){ovN=n}};
