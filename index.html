@@ -330,7 +330,7 @@ const phOf=x=>phsIdx(x);
 const punaRuta=i=>{const r=Array.isArray(i.ruta)?[...i.ruta]:[];if(!r.length&&!KRAJ.some(k=>phOf(k)===phOf(i.lista)))return [];for(const k of KRAJ)if(!r.some(x=>phOf(x)===phOf(k)))r.push(k);return r.sort((a,b)=>phOf(a)-phOf(b))};
 const RAD=[{id:'tonci',n:'Tonči Hrastić'},{id:'maja',n:'Maja Rusac'},{id:'jura',n:'Jura Hrastić'},{id:'adam',n:'Adam Jašić'},{id:'leo',n:'Leo Stojišić'},{id:'zvonko',n:'Zvonko Hrastić'},{id:'mladen',n:'Mladen Rusac'}];
 const LJ=RAD.map(x=>({id:x.id,n:x.n.split(' ')[0]}));
-const DANI=[['pon','pon','Ponedjeljak'],['uto','uto','Utorak'],['sri','sri','Srijeda'],['cet','čet','Četvrtak'],['pet','pet','Petak']];
+const DANI=[['pon','pon','Ponedjeljak'],['uto','uto','Utorak'],['sri','sri','Srijeda'],['cet','čet','Četvrtak'],['pet','pet','Petak'],['sub','sub','Subota'],['ned','ned','Nedjelja']];
 const SNJ='<svg class="snj" viewBox="0 0 24 24" aria-label="Snajper" role="img"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.8V9M12 15v7.2M1.8 12H9M15 12h7.2" stroke="currentColor" stroke-width="2"/><path d="M12 9v6M9 12h6M5 11v2M7 11v2M17 11v2M19 11v2M11 17h2M11 19h2" stroke="currentColor" stroke-width="1"/></svg>';
 const OZ=[['hitno','🔥','Hitno'],['bitno','➡','Bitno'],['nalog','📐','Nalog'],['test','🧩','Test'],['upitno','❓','Upitno'],['pauza','📌','Pauza'],['ideja','🚀','Ideja'],['dostava','✈','Dostava'],['snajper',SNJ,'Snajper']];
 const POP=[{id:'bazon',n:'Bažon'},{id:'pop-zovic',n:'Zović'},{id:'pop-tuhtan',n:'Tuhtan'},{id:'pop-menger',n:'Menger'},{id:'pop-srdoc',n:'Srdoč'},{id:'pop-brljafa',n:'Brljafa'},{id:'pop-vodopija',n:'Vodopija'}];
@@ -378,10 +378,10 @@ function setLive(cls,txt){const l=$('#live');l.className='live '+cls;l.lastEleme
 function fmt(t){const k=t.indexOf(' - ');return k>0?'<b>'+esc(t.slice(0,k))+'</b> – '+esc(t.slice(k+3)):esc(t)}
 function ovajTj(r){if(!r||!/^\d{4}-\d{2}-\d{2}$/.test(r))return false;const n=new Date(),p=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7)),[y,m,d]=r.split('-').map(Number),x=(new Date(y,m-1,d)-p)/864e5;return x>=0&&x<7}
 function rokLabel(i){const d=DANI.find(x=>x[0]===i.rok),dn=String(d?d[1]:i.rok||''),hr=/^\d{1,2}$/.test(i.rokTxt||'')?i.rokTxt:'',h=i.rokSat||hr,dt=hr||ovajTj(i.rokDat)?'':(i.rokTxt||'');return dn.charAt(0).toUpperCase()+dn.slice(1)+(h?' - '+h+'h':'')+(dt?' · '+dt:'')}
-const DIDX={pon:0,uto:1,sri:2,cet:3,pet:4};
-const todayIdx=()=>{const d=new Date().getDay();return d>=1&&d<=5?d-1:-1};
+const DIDX={pon:0,uto:1,sri:2,cet:3,pet:4,sub:5,ned:6};
+const todayIdx=()=>(new Date().getDay()+6)%7;
 function rokDays(i){const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());if(i.rokDat&&/^\d{4}-\d{2}-\d{2}$/.test(i.rokDat)){const[y,m,d]=i.rokDat.split('-').map(Number);return Math.round((new Date(y,m-1,d)-t0)/864e5)}
-  const k=DIDX[i.rok];if(k===undefined)return null;const dow=(n.getDay()+6)%7;let df=k-dow;if(df<0&&dow>=5)df+=7;return df}
+  const k=DIDX[i.rok];if(k===undefined)return null;const dow=(n.getDay()+6)%7;let df=k-dow;if(df<0&&dow>=5&&k<5)df+=7;return df}
 function rokCls(i){if(!i.rok||i.status)return '';const df=rokDays(i);if(df===null)return '';if(df<0)return 'late';
   if(df===0)return ((h=>h&&new Date().getHours()>=+h)(i.rokSat||(/^\d{1,2}$/.test(i.rokTxt||'')?i.rokTxt:'')))?'late':'now';
   return df<=2?'d1':df===3?'d23':df===4?'d47':df===5?'d5':'far'}
@@ -524,7 +524,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v268';
+const VER='v269';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -790,7 +790,7 @@ async function zastitiNovac(){const z=zastStanje();if(!z.av&&!z.mv&&!z.cj){toast
   toast('Prebačeno u zaštićenu mapu: '+n);render()}
 function parse(txt){
   let t=txt.replace(/️/g,'').trim(),o={},rok='',rokTxt='';
-  const m=t.match(/^(pon|uto|sri|čet|cet|pet)\s*([0-9.]*)\s*💥\s*/i);
+  const m=t.match(/^(pon|uto|sri|čet|cet|pet|sub|ned)\s*([0-9.]*)\s*💥\s*/i);
   if(m){rok=norm(m[1]);rokTxt=m[2];t=t.slice(m[0].length)}
   for(const [k,e] of OZ)if(t.includes(e)){o[k]=true;t=t.split(e).join(' ')}
   return {tekst:t.replace(/\s+/g,' ').trim(),oznake:o,rok,rokTxt}}
@@ -877,7 +877,7 @@ function openEditor(id,preset,goAcc){
     $('#e_l').onchange=paintSum;
     if($('#e_nest'))$('#e_nest').onclick=()=>openNesting(id);if($('#e_nl'))$('#e_nl').onclick=async e=>{const o=e.target.closest('[data-nk]');if(o){openNesting(id,+o.dataset.nk);return}const x=e.target.closest('[data-nx]');if(!x)return;const ii=items.find(y=>y.id===id);if(!ii)return;const L=[...nestL(ii)],k=+x.dataset.nx,nm=(L[k]||{}).n||'';if(!await pitajBrisanje('Obrisati "'+nm+'"?'))return;L.splice(k,1);if(await guard(ref(id).update({nestinzi:L,nesting:null,t:Date.now(),...hist(ii,'obrisao nesting "'+nm+'"')})))$('#e_nl').innerHTML=nestListHTML({...ii,nestinzi:L})};{const kR=()=>{const l=$('#e_kl');if(!l)return;l.innerHTML=kodovi.length?kodovi.map((x,k)=>`<div class="kodr"><span>${k+1}.</span><b>${esc(x.k)}</b><small>${new Date(x.t).toLocaleDateString('hr-HR')}</small>${ro?'':`<button type="button" data-kx="${k}" aria-label="Obriši">✕</button>`}</div>`).join(''):'<div style="color:#667;padding:4px">Nema skeniranih ploča.</div>';paintSum()};const kAdd=v=>{v=String(v||'').trim();if(!v)return;if(kodovi.some(x=>x.k===v)){toast('Kod već upisan: '+v);return}kodovi.push({k:v,t:Date.now(),u:uid||''});kR();toast('Dodano: '+v)};kR();if($('#e_kl'))$('#e_kl').onclick=e=>{const x=e.target.closest('[data-kx]');if(!x)return;kodovi.splice(+x.dataset.kx,1);kR()};if($('#e_kadd')){$('#e_kadd').onclick=()=>{kAdd($('#e_kin').value);$('#e_kin').value=''};$('#e_kin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#e_kadd').click()}};$('#e_skn').onclick=()=>skeniraj(kAdd)}}$('#e_nap').oninput=()=>{const x=$('#e_napx');if(x)x.hidden=!$('#e_nap').value;paintSum()};if($('#e_napx'))$('#e_napx').onclick=()=>{const t=$('#e_nap');t.value='';$('#e_napx').hidden=true;t.focus();paintSum()};if($('#e_avu')){$('#e_avu').oninput=paintSum;$('#e_avi').addEventListener('input',paintSum);$('#e_avok').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');paintSum()}}
     for(const b of document.querySelectorAll('#sheet [data-mic]'))b.onclick=()=>micClick(b);
-    $('#e_rt').onchange=e=>{const v=e.target.value;paintSum();if(!v)return;const wd=new Date(v+'T12:00').getDay();if(wd>=1&&wd<=5){rok=DANI[wd-1][0];paint()}else if(!rok){rok=DANI[0][0];paint()}};
+    $('#e_rt').onchange=e=>{const v=e.target.value;paintSum();if(!v)return;const wd=new Date(v+'T12:00').getDay();rok=DANI[(wd+6)%7][0];paint()};
     $('#e_sat').onclick=e=>{const b=e.target.closest('button');if(b){sat=sat===b.dataset.v?'':b.dataset.v;if(sat&&!rok){const t=todayIdx();rok=(DANI[t]||DANI[0])[0]}paint()}};
     $('#e_rok').onclick=e=>{const b=e.target.closest('button');if(b){rok=rok===b.dataset.v?'':b.dataset.v;if(!rok)sat='';paint()}};
     $('#e_avs').onclick=e=>{const b=e.target.closest('button');if(b){avs=avs===b.dataset.v?'':b.dataset.v;paint()}};$('#e_avi').oninput=paintSum;
