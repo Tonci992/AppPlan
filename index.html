@@ -478,13 +478,13 @@ function nextStep(cur,ruta){const ci=phsIdx(cur);if(ci<0)return null;
   return ci>=PHS.length-1?'GOTOVO':PHS[ci+1].id}
 function phBody(p,notes){if(p.id==='naplata')return naplCard();const inb=p.id==='ncng'?[...inList('ncng'),...inList('raspored')]:inList(p.id);
   if(p.id==='izmjeri')return izmHTML(notes);
-  if(p.id==='ncng'){const rb=k=>`<button class="rad" data-act="rad" data-st="${k}">${esc(radOf(k)||'+ radnici')}</button>`;return card('ncng','Nalog Tonči','#6b7a2e',rb('nal-tonci'),inb,false,'m',true,'ncng')+card('nal-maja','Nalog Maja','#d98bab',rb('nal-maja'),inList('nal-maja'),false,'m',true,'nal-maja')}
-  if(p.id==='ponuda'){const rb=k=>`<button class="rad" data-act="rad" data-st="${k}">${esc(radOf(k)||'+ radnici')}</button>`;return card('ponuda','Čeka raspored','#6a7075','',inb,false,'m',true,'ponuda')+card('pon-maja','Ponuda Maja','#d98bab',rb('pon-maja'),inList('pon-maja'),false,'m',true,'pon-maja')+card('pon-tonci','Ponuda Tonči','#6b7a2e',rb('pon-tonci'),inList('pon-tonci'),false,'m',true,'pon-tonci')}
+  if(p.id==='ncng'){const rb=k=>`<button class="rad" data-act="rad" data-st="${k}">${esc(radOf(k)||'+ radnici')}</button>`;return card('raspored','Raspored?','#6a7075','',inList('raspored'),false,'m',true,'raspored')+card('ncng','Nalog Tonči','#6b7a2e',rb('nal-tonci'),inList('ncng'),false,'m',true,'ncng')+card('nal-maja','Nalog Maja','#d98bab',rb('nal-maja'),inList('nal-maja'),false,'m',true,'nal-maja')}
+  if(p.id==='ponuda'){const rb=k=>`<button class="rad" data-act="rad" data-st="${k}">${esc(radOf(k)||'+ radnici')}</button>`;return card('ponuda','Raspored?','#6a7075','',inb,false,'m',true,'ponuda')+card('pon-maja','Ponuda Maja','#d98bab',rb('pon-maja'),inList('pon-maja'),false,'m',true,'pon-maja')+card('pon-tonci','Ponuda Tonči','#6b7a2e',rb('pon-tonci'),inList('pon-tonci'),false,'m',true,'pon-tonci')}
   if(p.id==='f0')return NAB.map(([id,n])=>card(id,n,id==='f0-naruceno'?'#6f9a7a':'#6a7075','',inList(id),false,'m',false,id)).join('');
-  const h=(inb.length?card(p.id,p.id==='raspored'?'Potvrđene narudžbe':p.m.length||p.id==='ponuda'?'Čeka raspored':p.n,'#6a7075','',inb,false,'m',true):'')+(p.id==='montaza'?monFold(p)+(zakl('placeno')?'':monPlac(p)):p.m.map(id=>stCard(ST.find(x=>x.id===id))).join(''))+(p.id==='dostava'?card('dost-ok','Dostavljeno','#6f9a7a','',inList('dost-ok'),false,'m',true,'dost-ok'):'')+(p.id==='f5'?avansCard()+zatvCard():'');
+  const h=card(p.id,'Raspored?','#6a7075','',inb,false,'m',true,p.id)+(p.id==='montaza'?monFold(p)+(zakl('placeno')?'':monPlac(p)):p.m.map(id=>stCard(ST.find(x=>x.id===id))).join(''))+(p.id==='dostava'?card('dost-ok','Dostavljeno','#6f9a7a','',inList('dost-ok'),false,'m',true,'dost-ok'):'')+(p.id==='f5'?avansCard()+zatvCard():'');
   return h||(notes?'':'<p class="note" style="margin:0 0 12px 4px">Nema projekata.</p>')}
-function izmHTML(notes=true){const arr=inList('izmjeri'),g=[];for(const i of arr){const k=i.grupa||'Ostalo';if(!g.includes(k))g.push(k)}
-  return (g.length?g.map(k=>`<div data-grp="${esc(k)}">`+card(null,k,k==='HITNO'?'#d7261e':'#6a7075',canWrite?`<button class="rad izp" data-act="novizm" data-g="${esc(k)}" title="Novi projekt">+</button>`:'',arr.filter(i=>(i.grupa||'Ostalo')===k),false,'m',true,'izmjeri')+'</div>').join(''):'<p class="note">Nema ništa za izmjeriti.</p>')}
+function izmHTML(notes=true){const arr=inList('izmjeri'),g=['Raspored?'];for(const i of arr){const k=i.grupa||'Raspored?';if(!g.includes(k))g.push(k)}
+  return (g.length?g.map(k=>`<div data-grp="${esc(k)}">`+card(null,k,k==='HITNO'?'#d7261e':'#6a7075',canWrite?`<button class="rad izp" data-act="novizm" data-g="${esc(k)}" title="Novi projekt">+</button>`:'',arr.filter(i=>(i.grupa||'Raspored?')===k),false,'m',true,'izmjeri')+'</div>').join(''):'<p class="note">Nema ništa za izmjeriti.</p>')}
 function vProizvodnja(){
   const PV=PHS.filter(x=>!zakl(x.id)),p=PV.find(x=>x.id===phase)||PV[0]||PH[0],inb=inList(p.id);
   const tile=x=>`<button class="phb ${x.id===phase||(phase!=='uk'&&x.id===p.id)?'on':''}" data-ph="${x.id}">${esc(x.n)} <span>${phOpen(x)}</span></button>`;
@@ -524,7 +524,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v271';
+const VER='v272';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -756,7 +756,7 @@ addEventListener('hashchange',route);for(const a of document.querySelectorAll('#
     else if(i){const sib=[...d.li.parentNode.querySelectorAll(':scope>li[data-id]')].map(e=>items.find(x=>x.id===e.dataset.id)).filter(x=>x&&x.lista===i.lista);
       const k=sib.findIndex(x=>x.id===id),p=sib[k-1],n=sib[k+1];let r=i.red||0;
       if(p&&n)r=((p.red||0)+(n.red||0))/2;else if(p)r=(p.red||0)+1000;else if(n)r=(n.red||0)-1000;
-      const gw=d.li.closest('[data-grp]'),ng=gw&&i.lista==='izmjeri'?gw.dataset.grp:null,gch=ng!==null&&ng!==(i.grupa||'Ostalo');
+      const gw=d.li.closest('[data-grp]'),ng=gw&&i.lista==='izmjeri'?(gw.dataset.grp==='Raspored?'?'':gw.dataset.grp):null,gch=ng!==null&&ng!==(i.grupa||'');
       if(gch){i.red=r;i.grupa=ng;await guard(ref(id).update({red:r,grupa:ng,t:Date.now(),...hist(i,'premjestio u '+ng)}))}
       else if(r!==(i.red||0)){i.red=r;await guard(ref(id).update({red:r,t:Date.now(),...hist(i,'premjestio u popisu')}))}}
     pendingRender=false;render()};
@@ -1158,7 +1158,7 @@ $('#main').addEventListener('click',async e=>{if(Date.now()-dragBlock<500){e.pre
   if(b.dataset.act==='prav'){openPravila();return}
   if(b.dataset.act==='nova'){e.preventDefault();openEditor(null,{lista:'ncng'});return}if(b.dataset.act==='mapa'){e.preventDefault();mapaProjekti();return}if(b.dataset.act==='tema'){e.preventDefault();tmOpen=!tmOpen;render();return}
   if(b.dataset.act==='upit'){e.preventDefault();openEditor(null,{lista:'ponuda'});return}
-  if(b.dataset.act==='novizm'){e.preventDefault();e.stopPropagation();openEditor(null,{lista:'izmjeri',grupa:b.dataset.g==='Ostalo'?'':b.dataset.g,red:Math.min(Date.now(),...inList('izmjeri').map(x=>+x.red||0))-1});return}
+  if(b.dataset.act==='novizm'){e.preventDefault();e.stopPropagation();openEditor(null,{lista:'izmjeri',grupa:b.dataset.g==='Raspored?'?'':b.dataset.g,red:Math.min(Date.now(),...inList('izmjeri').map(x=>+x.red||0))-1});return}
   if(b.dataset.act==='odjava'){await guard(db.doc('korisnici/'+uid).delete());fbAuth.signOut();return}
   if(b.dataset.act==='ukloni'){if(!await pitajBrisanje('Odjaviti ovaj uređaj?'))return;await guard(db.doc('korisnici/'+b.dataset.u).delete());return}
   if(b.dataset.act==='pin'){openPin(b.dataset.o);return}
