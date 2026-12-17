@@ -524,7 +524,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v275';
+const VER='v276';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -719,7 +719,10 @@ function render(){setTimeout(rnAuto,0);if(!adm()&&(ls('tema')||'m')!=='m')setTem
   scrollTo(0,y);paintSel()}
 let navSt=[],backing=false;
 function route(){const h=location.hash.slice(1),nv=VIEWS.includes(h)?h:'proizvodnja';if(!backing&&nv!==view&&VIEWS.includes(view))navSt.push(view);backing=false;if(navSt.length>30)navSt.shift();view=nv;render()}
-$('#back').onclick=()=>{if($('#nv')&&$('#nv').classList.contains('open')){$('#nv').classList.remove('open');return}if($('#sheet').classList.contains('open')){closeSheet();return}if(q){q='';$('#q').value='';$('#qx').hidden=true;render();return}const p=navSt.pop();if(p){backing=true;location.hash=p}else if(view!=='proizvodnja'){backing=true;location.hash='proizvodnja'}};
+$('#back').onclick=()=>{if($('#nv')&&$('#nv').classList.contains('open')){$('#nv').classList.remove('open');return}if($('#sheet').classList.contains('open')){closeSheet();return}if(q){q='';$('#q').value='';$('#qx').hidden=true;render();return}if(view!=='proizvodnja')goView('proizvodnja')};
+// Natrag (miš/mobitel) uvijek vodi ravno na glavnu stranicu: u povijesti su samo [glavna, trenutna]
+function goView(nv){if(nv===view)return;if(nv==='proizvodnja'){if(history.state&&history.state.sub)history.back();else{history.replaceState(null,'','#proizvodnja');route()}return}if(view==='proizvodnja'&&!(history.state&&history.state.sub))history.pushState({sub:1},'','#'+nv);else history.replaceState({sub:1},'','#'+nv);route()}
+document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href').slice(1);if(!VIEWS.includes(h)||h===view)return;e.preventDefault();goView(h)},true);
 addEventListener('hashchange',route);for(const a of document.querySelectorAll('#nav a'))a.addEventListener('click',()=>{if(q||$('#q').value){q='';$('#q').value='';$('#qx').hidden=true;$('#q').blur();clearTimeout(qt);if(location.hash==='#'+a.dataset.v)render()}});
 // ---- tipka Natrag (mobitel/preglednik) zatvara otvoreni prozor ----
 {const OVS=['#sheet','#nv','#nest','#skc'];let ovN=0,ovIgn=0,ovT=0;const ovOpen=()=>OVS.map(s=>document.querySelector(s)).filter(e=>e&&e.classList.contains('open'));
@@ -1232,6 +1235,7 @@ $('#main').addEventListener('change',async e=>{if(e.target.id!=='imp'||!e.target
 $('#main').addEventListener('click',async e=>{if(!e.target.closest('#imp_go')||!isAdmin())return;const t=$('#imp_t').value.trim();if(!t){$('#imp_s').textContent='Prvo zalijepi tekst.';return}await doImport(t)});
 // ---- baza ----
 (async()=>{
+  {const h=location.hash.slice(1);if(VIEWS.includes(h)&&h!=='proizvodnja'){try{history.replaceState(null,'','#proizvodnja');history.pushState({sub:1},'','#'+h)}catch(e){}}}
   route();
   const fail=setTimeout(()=>{if(!ready){setLive('bad','Nema veze');$('#main').innerHTML='<p class="note">Podaci se ne mogu dohvatiti. Provjeri internet.</p>'}else setLive('bad','Možda nije svježe')},10000);
   db=await claude.use('db');
