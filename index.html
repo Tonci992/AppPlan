@@ -313,7 +313,7 @@ const ST=[{id:'gater',n:'Gater',c:W,b:'bijela',p:'ploča iz bloka'},{id:'lama',n
  {id:'linija',n:'Linija',c:'#5b6670'},
  {id:'klesarija',n:'Klesarija',c:W,b:'bijela',o:['Ljepljenje','Štokovanje','Špicovanje','Ručna obrada','Polirano','Brušeno 120','Brušeno 220']},
  {id:'pjeskarenje',n:'Pjeskarenje',c:'#8a5a2b',b:'smeđa'},
- {id:'nap-maja',n:'Račun Maja',c:'#f2a7c3'},{id:'nap-tonci',n:'Račun Tonči',c:'#6b7a2e'},{id:'f5-kiks',n:'Bez naplate',c:'#a35a5a'},{id:'mon-dejan',n:'Dejan Nađ',c:'#7a6a55'},{id:'mon-danko',n:'Danko',c:'#7a6a55'},{id:'mon-adrijano',n:'Adriano',c:'#7a6a55'},{id:'mon-aleksandar',n:'Aleksandar Grujović',c:'#7a6a55'},{id:'mon-ivan',n:'Ivan Levak',c:'#7a6a55'},{id:'mon-mogorovic',n:'Mogorović Škalin',c:'#7a6a55'},{id:'mon-edo',n:'Edo Bašić',c:'#7a6a55'},{id:'mon-dean',n:'Dean Matejčić',c:'#7a6a55'},{id:'mon-nikola',n:'Nikola Pulić',c:'#7a6a55'},{id:'mon-sasa',n:'Saša Hrvatin',c:'#7a6a55'},{id:'mon-kristijan',n:'Kristijan Lukež',c:'#7a6a55'},{id:'mon-mauricio',n:'Mauricio Brenko',c:'#7a6a55'},{id:'mon-david',n:'David Selar',c:'#7a6a55'},{id:'mon-jakus',n:'Ivan Jakus',c:'#7a6a55'},{id:'mon-luka',n:'Luka Franjul',c:'#7a6a55'},{id:'mon-lakoseljac',n:'Lakošeljac',c:'#7a6a55'},{id:'mon-roso',n:'Rošo',c:'#7a6a55'},{id:'mon-erceg',n:'Anđelko Erceg',c:'#7a6a55'},
+ {id:'nap-maja',n:'Račun Maja',c:'#f2a7c3'},{id:'nap-tonci',n:'Račun Tonči',c:'#6b7a2e'},{id:'f5-kiks',n:'Bez naplate',c:'#a35a5a'},{id:'mon-dejan',n:'Dejan Nađ',c:'#7a6a55'},{id:'mon-danko',n:'Danko',c:'#7a6a55'},{id:'mon-adrijano',n:'Adriano',c:'#7a6a55'},{id:'mon-aleksandar',n:'Alex',c:'#7a6a55'},{id:'mon-ivan',n:'Ivan Levak',c:'#7a6a55'},{id:'mon-mogorovic',n:'Mogorović Škalin',c:'#7a6a55'},{id:'mon-edo',n:'Edo Bašić',c:'#7a6a55'},{id:'mon-dean',n:'Dean Matejčić',c:'#7a6a55'},{id:'mon-nikola',n:'Nikola Pulić',c:'#7a6a55'},{id:'mon-sasa',n:'Saša Hrvatin',c:'#7a6a55'},{id:'mon-kristijan',n:'Kristijan Lukež',c:'#7a6a55'},{id:'mon-mauricio',n:'Mauricio Brenko',c:'#7a6a55'},{id:'mon-david',n:'David Selar',c:'#7a6a55'},{id:'mon-jakus',n:'Ivan Jakus',c:'#7a6a55'},{id:'mon-luka',n:'Luka Franjul',c:'#7a6a55'},{id:'mon-lakoseljac',n:'Lakošeljac',c:'#7a6a55'},{id:'mon-roso',n:'Rošo',c:'#7a6a55'},{id:'mon-erceg',n:'Anđelko Erceg',c:'#7a6a55'},
  {id:'mitsubishi',n:'Mitsubishi',c:'#1f6fd1'},{id:'man',n:'MAN',c:'#1f6fd1'}];
 const LOGO={mitsubishi:'<span class="lgo" aria-hidden="true"><svg viewBox="-19 -19 38 36" width="30" height="28"><g fill="#e60012"><path d="M0 0L-5.2-9L0-18L5.2-9Z"/><path d="M0 0L-5.2-9L0-18L5.2-9Z" transform="rotate(120)"/><path d="M0 0L-5.2-9L0-18L5.2-9Z" transform="rotate(240)"/></g></svg></span><span class="lgt">Mitsubishi</span>',
  man:'<span class="lgo man" aria-hidden="true">MAN</span><span class="vh">MAN</span>'};
@@ -433,7 +433,7 @@ function mavHTML(p){if(zakl('avans'))return '';const a=items.filter(i=>i.lista==
 $('#main').addEventListener('submit',async e=>{const f=e.target;if(!f.classList.contains('mavf'))return;e.preventDefault();const m=f.m.value,iz=f.i.value.trim(),n=f.n.value.trim();if(!m||eur(iz)===null){f.i.focus();return}
   const s=ST.find(x=>x.id===m);if(await guard(db.collection('mav').add({tekst:'AVANS '+s.n+' – '+fEur(eur(iz))+(n?' – '+n:''),lista:'mav',monter:m,iznos:iz,mavT:Date.now(),napomena:'',oznake:{},rok:'',rokTxt:'',status:'',grupa:'',ruta:[],t:Date.now(),red:Date.now(),...hist(null,'dao avans')})))toast('Avans upisan: '+s.n)});
 
-function monCard(id){const s=ST.find(x=>x.id===id),r=(cfg.radnici||{})[id]||'',k='pl-'+id,otv=closed.has(k),pc=platitCard(id,1),zp=inList(id).filter(i=>i.status==='gotovo'&&!i.placeno).length;
+function monCard(id){const s=ST.find(x=>x.id===id),r=radOf(id),k='pl-'+id,otv=closed.has(k),pc=platitCard(id,1),zp=inList(id).filter(i=>i.status==='gotovo'&&!i.placeno).length;
   let h=card(id,s.n,s.c,`${zp&&!zakl('placeno')?`<span class="plb">💰 ${zp}</span>`:''}<button class="rad" data-act="rad" data-st="${s.id}">${esc(r||'+ radnici')}</button>`,undefined,false,'m',false);
   h=h.replace('<header ><span class="tw"></span>',zakl('monteri')?'<header ><span class="tw"></span>':`<header data-mon="${id}" style="cursor:pointer"><span class="tw">›</span>`);return h}
 function openMonter(id){const s=ST.find(x=>x.id===id);if(!s)return;if(zakl('monteri')){toast('Nemaš pristup podacima montera');return}const k=((cfg.monteri||{})[id])||{},v=f=>esc(k[f]||''),ro=canWrite?'':'disabled';
@@ -524,7 +524,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v264';
+const VER='v266';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -907,7 +907,7 @@ function openEditor(id,preset,goAcc){
       }}
   $('#e_x').onclick=closeSheet;
   $('#sheet').classList.add('open');if(!id)setTimeout(()=>$('#e_t').focus(),50)}
-const RAD0={izmjeri:'Tonči Hrastić','pon-tonci':'Tonči Hrastić','pon-maja':'Maja Rusac','nal-tonci':'Tonči Hrastić','nal-maja':'Maja Rusac'},radOf=id=>{const r=cfg.radnici||{};return id in r?r[id]:(RAD0[id]||'')};
+const RAD0={'mon-aleksandar':'Aleksandar Grujović',izmjeri:'Tonči Hrastić','pon-tonci':'Tonči Hrastić','pon-maja':'Maja Rusac','nal-tonci':'Tonči Hrastić','nal-maja':'Maja Rusac'},radOf=id=>{const r=cfg.radnici||{};return id in r?r[id]:(RAD0[id]||'')};
 function openRadnici(st){
   const s=ST.find(x=>x.id===st)||PHS.find(x=>x.id===st);const v=radOf(st);
   $('#pane').innerHTML=`<h3>Radnici: ${esc(s.n)}</h3><label for="r_v">Imena, odvojena zarezom</label><input id="r_v" value="${esc(v)}" ${canWrite?'':'disabled'}><div class="acts e3"><button class="btn ghost" id="r_x">Zatvori</button></div>${canWrite?'<button class="btn spremi" id="r_s">Spremi</button>':''}`;
