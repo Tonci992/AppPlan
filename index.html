@@ -58,7 +58,7 @@ main{padding:10px max(2vw,8px);max-width:1500px;margin:0 auto}
 ul{list-style:none;margin:0;padding:0}
 .it{display:flex;align-items:center;border-top:1px solid var(--line)}
 
-.it.pz .t{color:var(--mute)}
+.it.pz .t{color:var(--mute);opacity:.4}
 .it{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.it.drg{position:relative;z-index:4;background:var(--card);box-shadow:0 8px 22px #0007;transform:scale(1.03);outline:2px solid var(--acc)}.acc[data-acc="mj"]{display:none!important}.it .ck{display:none!important}.it{padding-left:12px}.zaplatiti .it,.placenosec .it{padding-left:0}.zaplatiti .it .ck,.placenosec .it .ck{display:grid!important}
 .ck{flex:none;width:40px;min-height:40px;background:none;border:0;cursor:pointer;display:grid;place-items:center;font-weight:700;color:#fff;padding:0}
 .ck::before{content:'';grid-area:1/1;width:21px;height:21px;border-radius:50%;border:2px solid var(--mute)}
@@ -524,7 +524,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v276';
+const VER='v277';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
