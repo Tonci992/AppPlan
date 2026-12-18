@@ -543,7 +543,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v300';
+const VER='v301';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -892,7 +892,7 @@ let clipId=null,izrezi=()=>{};
   addEventListener('keydown',e=>{if(e.key==='Escape'&&clipId){clipId=null;CB();paintSel()}});
 })();
 
-async function guard(p){try{await p;return true}catch(e){if(e&&e.code==='invalid_argument'){baseW=canWrite=false;toast('Nemaš pravo uređivanja.');render()}else if(e&&e.code==='quota_exceeded')toast('Baza je puna. Obriši stare gotove narudžbe.');else toast('Spremanje nije uspjelo. Pokušaj ponovno.');return false}}
+async function guard(p){try{await p;return true}catch(e){if(e&&e.code==='invalid_argument'){try{console.warn('Odbijeno:',e.message)}catch(x){}toast('Baza nije dopustila ovu promjenu (pravila u Firebaseu). Ostalo radi normalno.')}else if(e&&e.code==='quota_exceeded')toast('Baza je puna. Obriši stare gotove narudžbe.');else toast('Spremanje nije uspjelo. Pokušaj ponovno.');return false}}
 const colOf=id=>((items.find(x=>x.id===id)||{})._c)||'stavke';const ref=id=>db.collection(colOf(id)).doc(id);
 let itemsS=[],itemsM=[],nvMap={},cfgN={},subs={},cfgOK=false;
 function mergeItems(){items=[...itemsS.map(i=>nvMap[i.id]?{...i,avans:nvMap[i.id].avans||null}:i),...itemsM.map(i=>({...i,_c:'mav'}))]}
