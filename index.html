@@ -549,7 +549,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v311';
+const VER='v312';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1108,7 +1108,7 @@ function openEditor(id,preset,goAcc){
     $('#e_rt').onchange=e=>{const v=e.target.value;paintSum();if(!v)return;const wd=new Date(v+'T12:00').getDay();rok=DANI[(wd+6)%7][0];paint()};
     $('#e_sat').onclick=e=>{const b=e.target.closest('button');if(b){sat=sat===b.dataset.v?'':b.dataset.v;if(sat&&!rok){const t=todayIdx();rok=(DANI[t]||DANI[0])[0]}paint()}};
     $('#e_kal').onclick=()=>{closeSheet();let t=0;const f=()=>{removeEventListener('popstate',f);clearTimeout(t);setTimeout(()=>goView('kalendar'),0)};t=setTimeout(f,700);addEventListener('popstate',f)};
-    $('#e_rok').onclick=e=>{const b=e.target.closest('button');if(b){rok=rok===b.dataset.v?'':b.dataset.v;if(!rok)sat='';paint()}};
+    $('#e_rok').onclick=e=>{const b=e.target.closest('button');if(b){rok=rok===b.dataset.v?'':b.dataset.v;if(!rok)sat='';{const rt=$('#e_rt');if(rt){if(!rok)rt.value='';else{const n=new Date(),t=(n.getDay()+6)%7,k=DIDX[rok];if(k!==undefined){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+((k-t+7)%7)),z=v=>String(v).padStart(2,'0');rt.value=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}}}}paint();paintSum()}};
     $('#e_avs').onclick=e=>{const b=e.target.closest('button');if(b){avs=avs===b.dataset.v?'':b.dataset.v;paint()}};$('#e_avi').oninput=paintSum;
     $('#e_oz').onclick=e=>{const b=e.target.closest('button');if(b){o[b.dataset.v]=!o[b.dataset.v];paint()}};
     $('#e_st').onclick=e=>{const b=e.target.closest('button');if(b){status=b.dataset.v;paint()}};
