@@ -527,7 +527,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v285';
+const VER='v286';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -740,12 +740,12 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!=='pro
     drag={li,x,y,sec0:li.closest('section'),on:false,t:setTimeout(()=>{if(!drag)return;drag.on=true;li.classList.add('drg');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}},280)}};
   const mv=(x,y,ev)=>{if(!drag)return;if(!drag.on){if(Math.abs(x-drag.x)+Math.abs(y-drag.y)>10){clearTimeout(drag.t);drag=null}return}
     if(ev.cancelable)ev.preventDefault();const ul=drag.li.parentNode,el=document.elementFromPoint(x,y),t=el&&el.closest&&el.closest('#main li[data-id],#main li.empty');
-    const tl=el&&el.closest&&el.closest('#main .phb[data-ph]:not(.uk)');if(tl!==drag.tile){if(drag.tile)drag.tile.classList.remove('dropT');clearTimeout(drag.tt);drag.tile=tl||null;if(tl){tl.classList.add('dropT');const ph=tl.dataset.ph;if(ph!==phase||view!=='proizvodnja')drag.tt=setTimeout(()=>{if(!drag||!drag.on||!drag.tile||drag.tile.dataset.ph!==ph)return;drag.tile.classList.remove('dropT');drag.tile=null;phase=ph;ls('phase',ph);drag.on=false;drag.li.remove();render();drag.on=true;drag.sec0={dataset:{drop:'__fazaskok'}};try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}},1000)}}if(tl)return;
+    const tl=el&&el.closest&&el.closest('#main .phb[data-ph]:not(.uk)');if(tl!==drag.tile){if(drag.tile)drag.tile.classList.remove('dropT');clearTimeout(drag.tt);drag.tile=tl||null;if(tl){tl.classList.add('dropT');const ph=tl.dataset.ph;if(ph!==phase||view!=='proizvodnja')drag.tt=setTimeout(()=>{if(!drag||!drag.on||!drag.tile||drag.tile.dataset.ph!==ph)return;drag.tile.classList.remove('dropT');drag.tile=null;phase=ph;ls('phase',ph);drag.on=false;let hd=document.getElementById('dragHold');if(!hd){hd=document.createElement('div');hd.id='dragHold';hd.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden';document.body.appendChild(hd)}hd.appendChild(drag.li);render();drag.on=true;drag.sec0={dataset:{drop:'__fazaskok'}};try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}},1000)}}if(tl)return;
     const cross=t&&t.parentNode!==ul&&drag.sec0&&drag.sec0.dataset.drop&&t.closest('section[data-drop]');
     if(t&&t!==drag.li&&(t.parentNode===ul||cross)){const r=t.getBoundingClientRect(),U=t.parentNode;U.insertBefore(drag.li,t.classList.contains('empty')||y<r.top+r.height/2?t:t.nextSibling)}
-    else if(!t&&drag.sec0&&drag.sec0.dataset.drop){const s2=el&&el.closest&&el.closest('#main section[data-drop]'),U2=s2&&s2.querySelector(':scope>ul');if(U2&&!U2.querySelector(':scope>li[data-id]')&&drag.li.parentNode!==U2)U2.appendChild(drag.li);else if(s2&&!U2&&s2!==drag.li.closest('section'))s2.appendChild(drag.li)}
+    else if(!t&&drag.sec0&&drag.sec0.dataset.drop){const s2=el&&el.closest&&el.closest('#main section[data-drop]'),U2=s2&&s2.querySelector(':scope>ul');if(U2&&drag.li.parentNode!==U2&&(!U2.querySelector(':scope>li[data-id]')||s2!==drag.li.closest('section'))){const em=U2.querySelector(':scope>li.empty');if(em)U2.insertBefore(drag.li,em);else U2.appendChild(drag.li)}else if(s2&&!U2&&s2!==drag.li.closest('section'))s2.appendChild(drag.li)}
     const H=innerHeight;if(y<90)scrollBy(0,-12);else if(y>H-90)scrollBy(0,12)};
-  const end=async()=>{if(!drag)return;clearTimeout(drag.t);clearTimeout(drag.tt);const d=drag;drag=null;if(!d.on)return;d.li.classList.remove('drg');dragBlock=Date.now();if(!d.li.isConnected&&!d.tile){pendingRender=false;render();return}
+  const end=async()=>{if(!drag)return;clearTimeout(drag.t);clearTimeout(drag.tt);const d=drag;drag=null;if(!d.on)return;d.li.classList.remove('drg');dragBlock=Date.now();if(!M.contains(d.li)&&!d.tile){d.li.remove();pendingRender=false;render();return}
     const id=d.li.dataset.id,i=items.find(x=>x.id===id);const sec=d.li.closest('section');let nl=null;
     if(d.tile&&mSel.has(id)&&mSel.size>1){d.tile.classList.remove('dropT');pendingRender=false;await premjestiSel(d.tile.dataset.ph);return}
     if(d.tile){d.tile.classList.remove('dropT');const np=d.tile.dataset.ph;if(i&&np&&np!==i.lista){i.lista=np;i.red=Date.now();await guard(ref(id).update({lista:np,red:i.red,t:Date.now(),...hist(i,'prebacio na '+listName(np))}))}pendingRender=false;render();return}
@@ -766,8 +766,8 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!=='pro
       else if(r!==(i.red||0)){i.red=r;await guard(ref(id).update({red:r,t:Date.now(),...hist(i,'premjestio u popisu')}))}}
     pendingRender=false;render()};
   M.addEventListener('touchstart',e=>{if(e.touches.length===1)start(e.target,e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
-  M.addEventListener('touchmove',e=>{if(drag)mv(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false});
-  M.addEventListener('touchend',end);M.addEventListener('touchcancel',end);
+  addEventListener('touchmove',e=>{if(drag)mv(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false});
+  addEventListener('touchend',end);addEventListener('touchcancel',end);
   M.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)start(e.target,e.clientX,e.clientY)});
   addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&drag)mv(e.clientX,e.clientY,e)});
   addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end()});
