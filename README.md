@@ -20,3 +20,4 @@ Zadnja verzija: v323
 - U repozitorij **ne idu** podaci kupaca, lozinke ni PIN-ovi. Podaci su u Firebase bazi.
 - Prijava: ime + osobni PIN. PIN-ove postavlja administrator (Tonči) u *Ostalo › Uređaji i PIN-ovi*.
 - Svaka nova verzija: promijeni se `index.html`, a mobiteli dobiju novu verziju kod sljedećeg otvaranja.
+<!-- 1797624576 -->
