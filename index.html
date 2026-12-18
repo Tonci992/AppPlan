@@ -527,7 +527,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v286';
+const VER='v287';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -690,7 +690,7 @@ async function mapaProjekti(nova){
   let r;try{r=await mapaImena(nova)}catch(e){if(e&&e.name==='AbortError')return;toast('Ne mogu otvoriti mapu: '+(e.message||e));return}
   const ima=new Set();for(const i of items){ima.add(nkey(i.tekst));if(i.mapa)ima.add(nkey(i.mapa))}for(const d of deleted||[])if(d.tekst)ima.add(nkey(d.tekst));
   const nove=r.n.filter(x=>!ima.has(nkey(x))).sort((a,b)=>a.localeCompare(b,'hr'));
-  $('#pane').innerHTML=`<h3>📁 Novi projekti iz mape</h3><p class="note">Mapa: <b>${esc(r.ime)}</b> · ${r.n.length} mapa, od toga <b>${nove.length}</b> novih (još nisu u aplikaciji).${r.djelomicno?' Ovaj preglednik ne vidi prazne mape.':''}</p>${nove.length?`<div id="mp_l" class="mpl">${nove.map((x,k)=>`<label class="mpr"><input type="checkbox" data-k="${k}" checked> <span>${esc(x)}</span></label>`).join('')}</div><label for="mp_f">Dodaj u fazu</label><select id="mp_f">${PHS.map(x=>`<option value="${x.id}" ${x.id==='izmjeri'?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`:'<p class="note">Sve mape su već u aplikaciji.</p>'}<div class="acts" style="flex-wrap:wrap"><button class="btn ghost" id="mp_x">Zatvori</button>${window.showDirectoryPicker?'<button class="btn ghost" id="mp_o">Druga mapa</button>':''}<span class="sp"></span>${nove.length?'<button class="btn" id="mp_s">Dodaj odabrane</button>':''}</div>`;
+  $('#pane').innerHTML=`<h3>📁 Novi projekti iz mape</h3><p class="note">Mapa: <b>${esc(r.ime)}</b> · ${r.n.length} mapa, od toga <b>${nove.length}</b> novih (još nisu u aplikaciji).${r.djelomicno?' Ovaj preglednik ne vidi prazne mape.':''}</p>${nove.length?`<div id="mp_l" class="mpl">${nove.map((x,k)=>`<label class="mpr"><input type="checkbox" data-k="${k}" checked> <span>${esc(x)}</span></label>`).join('')}</div><label for="mp_f">Dodaj u fazu</label><select id="mp_f">${PHS.map(x=>`<option value="${x.id}" ${x.id==='ponuda'?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`:'<p class="note">Sve mape su već u aplikaciji.</p>'}<div class="acts" style="flex-wrap:wrap"><button class="btn ghost" id="mp_x">Zatvori</button>${window.showDirectoryPicker?'<button class="btn ghost" id="mp_o">Druga mapa</button>':''}<span class="sp"></span>${nove.length?'<button class="btn" id="mp_s">Dodaj odabrane</button>':''}</div>`;
   $('#mp_x').onclick=closeSheet;if($('#mp_o'))$('#mp_o').onclick=()=>{closeSheet();mapaProjekti(true)};
   if($('#mp_s'))$('#mp_s').onclick=async()=>{const sel=[...document.querySelectorAll('#mp_l input:checked')].map(c=>nove[+c.dataset.k]),lista=$('#mp_f').value;if(!sel.length)return;closeSheet();let n=0;
     for(const t of sel){if(await guard(db.collection('stavke').add({tekst:t,mapa:t,lista,oznake:{},rok:'',rokTxt:'',status:'',grupa:'',ruta:[],t:Date.now(),red:Date.now()+n,...hist(null,'dodao iz mape')})))n++}
@@ -704,7 +704,8 @@ const rnSkriptaU=()=>{const K=Object.keys(users);return K.filter(k=>users[k].oso
   for(const i of items){const pv=Array.isArray(i.povijest)?i.povijest:[];let ch=false;const np=pv.map(e=>{if(e&&/^uvezao radni nalog iz mape \(automatski\)/.test(e.a||'')&&e.u!==tu&&!(users[e.u]&&users[e.u].osoba==='tonci')){ch=true;return {...e,u:tu}}return e});
     if(ch){const z=i.zadnji&&/^uvezao radni nalog iz mape \(automatski\)/.test(i.zadnji.a||'')?{...i.zadnji,u:tu}:i.zadnji;ref(i.id).update({povijest:np,...(z?{zadnji:z}:{})}).catch(()=>{})}}}
 const rnBusy=new Set();
-async function rnAuto(){if(!canWrite||!uid||!db||!Array.isArray(items))return;rnFix();for(const i of items){const x=i.rnX;if(!x||!x.b64||rnBusy.has(i.id))continue;rnBusy.add(i.id);
+async function rnAuto(){if(!canWrite||!uid||!db||!Array.isArray(items))return;rnFix();
+  for(const i of items){const pv=Array.isArray(i.povijest)?i.povijest:[];if(i.lista==='izmjeri'&&i.mapa&&!i.status&&pv.length===1&&/^dodao iz mape \(automatski\)/.test(pv[0]&&pv[0].a||'')&&!rnBusy.has('mv'+i.id)){rnBusy.add('mv'+i.id);i.lista='ponuda';ref(i.id).update({lista:'ponuda'}).catch(()=>{})}}for(const i of items){const x=i.rnX;if(!x||!x.b64||rnBusy.has(i.id))continue;rnBusy.add(i.id);
   try{const bin=atob(x.b64),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);const r=await citajNalog(u.buffer,x.ime||'nalog.xlsx');
     await ref(i.id).update({nalog:r.nalog,materijali:r.materijali,rnMapa:{ime:x.ime||'',put:x.put||'',mtime:x.mtime||0,t:Date.now()},rnX:null,t:Date.now(),...(h=>{const su=x.u||rnSkriptaU();if(su){h.zadnji.u=su}return h})(hist(i,'uvezao radni nalog iz mape (automatski): '+(x.ime||'')))})}
   catch(e){await ref(i.id).update({rnX:null,rnGreska:{ime:x.ime||'',poruka:String(e&&e.message||e),t:Date.now()}}).catch(()=>{})}}}
