@@ -301,7 +301,7 @@ html.tc .pgl b{color:#1d1a16}
 #ns_out{--nz:50}
 .nzb{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}.nzb .btn{min-width:46px;min-height:44px;font-size:20px;padding:4px 10px}.nzb #ns_zv{min-width:52px;text-align:center;font-weight:700}.nzb #ns_pdf{margin-left:auto;font-size:16px}
 .nsvg{width:calc(var(--nz)*1%);max-width:none;height:auto;background:#fff;border-radius:8px;border:1px solid var(--line)}.nsvg text{font-family:system-ui,sans-serif;font-weight:600}.btn.nestb{display:block;width:100%;margin:8px 0 0;background:#6d597a;color:#fff}.nlist{margin:4px 0 0}.nli{display:flex;gap:6px;margin-top:6px}.nlo{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:16px}.nlo span{color:var(--mute);font-size:13px}.nlx{width:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:#d7261e;font-size:18px;cursor:pointer}
-</style>
+body.vchat .qw{display:none!important}</style>
 </head>
 <body>
 <div class="top">
@@ -549,7 +549,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v314';
+const VER='v315';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -915,7 +915,7 @@ async function rnAuto(){if(!canWrite||!uid||!db||!Array.isArray(items))return;rn
   try{const bin=atob(x.b64),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);const r=await citajNalog(u.buffer,x.ime||'nalog.xlsx');
     await ref(i.id).update({nalog:r.nalog,materijali:r.materijali,rnMapa:{ime:x.ime||'',put:x.put||'',mtime:x.mtime||0,t:Date.now()},rnX:null,t:Date.now(),...(h=>{const su=x.u||rnSkriptaU();if(su){h.zadnji.u=su}return h})(hist(i,'uvezao radni nalog iz mape (automatski): '+(x.ime||'')))})}
   catch(e){await ref(i.id).update({rnX:null,rnGreska:{ime:x.ime||'',poruka:String(e&&e.message||e),t:Date.now()}}).catch(()=>{})}}}
-function render(){if(view==='brzinest'&&$('#bn_t')&&(bnMv||micOn||document.activeElement===$('#bn_t')||document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.bnp')))return;setTimeout(rnAuto,0);if(!adm()&&(ls('tema')||'m')!=='m')setTema('m');
+function render(){if(view==='brzinest'&&$('#bn_t')&&(bnMv||micOn||document.activeElement===$('#bn_t')||document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.bnp')))return;setTimeout(rnAuto,0);document.body.classList.toggle('vchat',view==='chat');if(!adm()&&(ls('tema')||'m')!=='m')setTema('m');
   canWrite=baseW&&(adm()||!me||uloga(me)!=='gleda');
   if(drag&&drag.on){pendingRender=true;return}
   if(sheetOpen())return;
