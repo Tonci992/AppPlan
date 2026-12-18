@@ -352,17 +352,19 @@ function wsr(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;
     r.onend=()=>st({state:'idle',reason:'stopped'});
     return new Promise((res,rej)=>{r.onstart=()=>{st({state:'listening'});res()};r.onerror=e=>{const c=e.error==='not-allowed'||e.error==='service-not-allowed'?'not_granted':e.error;rej(Object.assign(new Error(c),{code:c}))};r.start()})},
   stop(){try{r&&r.stop()}catch(e){}return Promise.resolve()}}}
-function micJoin(a,b){a=a||'';return !b?a:!a?b:a+(/\s$/.test(a)?'':' ')+b}
+let micZadnji=0;const micNR=t=>String(t||'').replace(/\s*\bnovi red\b[.,]?\s*/gi,'\n').replace(/\n(\S)/g,(m,b)=>'\n'+b.toLocaleUpperCase('hr'));
+function micPauza(){if(micZadnji&&Date.now()-micZadnji>=2000&&micBase&&!/\n\s*$/.test(micBase))micBase=micBase.replace(/\s+$/,'')+'\n';micZadnji=0}
+function micJoin(a,b){a=a||'';b=micNR(b);if(b&&(!a.trim()||/\n\s*$/.test(a)))b=b[0].toLocaleUpperCase('hr')+b.slice(1);return !b?a:!a?b:a+(/\s$/.test(a)||/^\n/.test(b)?'':' ')+b}
 function micSet(on){micOn=on;if(micB){micB.classList.toggle('on',on);micB.textContent=on?'⏹ Zaustavi':'🎤 Govori'}}
 function micStop(){if(micOn&&dict){Promise.resolve(dict.stop()).catch(()=>{})}micSet(false)}
 function micClick(b){if(!dict)return;if(micOn&&micB===b){micStop();return}if(micOn)micStop();
-  micB=b;micT=document.getElementById(b.dataset.mic);micBase=micT.value;
+  micB=b;micT=document.getElementById(b.dataset.mic);micBase=micT.value;micZadnji=0;
   const p=dict.start();micSet(true);
   Promise.resolve(p).catch(e=>{micSet(false);const c=(e&&(e.code||e.message))||'';
     if(String(c).includes('not_granted')){b.hidden=true;toastMsg('Mikrofon nije dopušten. Možeš koristiti mikrofon na tipkovnici.')}})}
 function micInit(d){dict=d;if(!d)return;
-  d.onPartial(({text})=>{if(micT){micT.value=micJoin(micBase,text);micT.dispatchEvent(new Event('input'))}});
-  d.onFinal(({text})=>{if(micT){micBase=micJoin(micBase,text);micT.value=micBase;micT.dispatchEvent(new Event('input'))}});
+  d.onPartial(({text})=>{if(micT){micPauza();micT.value=micJoin(micBase,text);micT.dispatchEvent(new Event('input'))}});
+  d.onFinal(({text})=>{if(micT){micPauza();micBase=micJoin(micBase,text);micZadnji=Date.now();micT.value=micBase;micT.dispatchEvent(new Event('input'))}});
   d.onState(({state})=>{if(state==='listening')micSet(true);else if(state==='idle')micSet(false)});
   for(const b of document.querySelectorAll('[data-mic]'))b.hidden=false}
 function toastMsg(t){const n=document.createElement('div');n.className='toastm';n.textContent=t;document.body.appendChild(n);setTimeout(()=>{n.parentNode&&n.parentNode.removeChild(n)},4000)}
@@ -527,7 +529,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v288';
+const VER='v289';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
