@@ -560,7 +560,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v378';
+const VER='v379';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -710,12 +710,12 @@ function vKalendar(){const {by,late,t0}=kalRokovi();if(!kalM)kalM=new Date(t0.ge
 let poruke=[],chatN=-1,chatPrev='',chatKan=null,dmMap={},dmUn={};
 const chatSeen=k=>+(ls(k&&k!=='svi'?'chatSeen_'+k:'chatSeen')||0);
 const chatLjudi=()=>{const m=new Map();for(const u of Object.values(users||{}))if(u&&u.osoba&&u.ime&&!m.has(u.osoba))m.set(u.osoba,u.ime);return [...m].map(([o,ime])=>({o,ime,k:ime.split(' ')[0]})).sort((a,b)=>a.k.localeCompare(b.k,'hr'))};
-const zaMe=p=>p.u!==uid&&Array.isArray(p.oz)&&(p.oz.includes('svi')||(me&&p.oz.includes(me)));
+const mojU=u=>!!u&&(u===uid||!!(me&&users[u]&&users[u].osoba===me));const zaMe=p=>!mojU(p.u)&&Array.isArray(p.oz)&&(p.oz.includes('svi')||(me&&p.oz.includes(me)));
 const dmCol=(o,img)=>(img?'dmi_':'dm_')+[me,o].sort().join('_');
 const kanPor=k=>!k||k==='svi'?poruke:(dmMap[k]||[]);
 function chatSubs(){if(!db||!me)return;const L=chatLjudi().filter(x=>x.o!==me&&/^[a-z0-9-]+$/.test(x.o));
   for(const x of L){const c=dmCol(x.o);if(dmUn[x.o]===c)continue;dmUn[x.o]=c;try{db.collection(c).onSnapshot(s=>{dmMap[x.o]=s.docs.map(d=>({...d.data(),id:d.id})).filter(p=>p.t);paintChatBadge();if(view==='chat')render()},()=>{})}catch(e){}}}
-function chatNovo(){const r={n:0,jak:false,po:{}};const add=(k,a,jak)=>{const s=chatSeen(k),nv=a.filter(p=>p.t>s&&p.u!==uid);r.po[k]=nv.length;r.n+=nv.length;if(nv.length&&(jak||nv.some(zaMe)))r.jak=true};
+function chatNovo(){const r={n:0,jak:false,po:{}};const add=(k,a,jak)=>{const s=chatSeen(k),nv=a.filter(p=>p.t>s&&!mojU(p.u));r.po[k]=nv.length;r.n+=nv.length;if(nv.length&&(jak||nv.some(zaMe)))r.jak=true};
   add('svi',poruke,false);for(const k in dmMap)add(k,dmMap[k],true);return r}
 function paintChatBadge(){const a=document.querySelector('#nav a[data-v="chat"]');if(!a)return;const r=chatNovo();if(view==='chat'&&chatKan){r.n-=r.po[chatKan]||0}const n=Math.max(0,r.n),mm=r.jak&&n>0;try{if(window.top===window&&navigator.setAppBadge)(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}catch(e){}a.classList.toggle('cbM',!!(n&&mm));a.classList.toggle('cbN',!!(n&&!mm));const h='Chat'+(n?`<b class="cbd">${n>99?'99+':n}</b>`:'');if(a.innerHTML!==h)a.innerHTML=h}
 const VAPID='BBA3fk5OS1-Yd3CjeZlRVIy_L7IhCRvYsw-zl8jIgJHO6fIpixqv2-_RZ34RZp4Jylic8b_n8SNqbndws1vHn0U';
@@ -726,14 +726,14 @@ async function pushUkljuci(){try{const p=await Notification.requestPermission();
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#c_push'))pushUkljuci()});
 document.addEventListener('click',e=>{const n=e.target.closest&&e.target.closest('[data-nat]');if(n&&$('#main').contains(n)){e.preventDefault();goView('vise')}});
 function vChat(){
-  if(!chatKan){const r=chatNovo(),zad=a=>a.reduce((m,p)=>!m||p.t>m.t?p:m,null),row=(k,ime,a,ic)=>{const z=zad(a),n=r.po[k]||0,jak=n&&(k!=='svi'||a.some(p=>p.t>chatSeen(k)&&zaMe(p)));return {t:z?z.t:0,h:`<button type="button" class="ckr" data-kan="${esc(k)}"><span class="cav">${ic}</span><span class="ckt"><b>${esc(ime)}</b><small>${z?esc((z.u===uid?'Ti: ':'')+(z.tx||(z.th?'📷 Slika':''))):''}</small></span><span class="ckd">${z?esc(new Date(z.t).toLocaleTimeString('hr-HR',{hour:'2-digit',minute:'2-digit'})):''}${n?`<b class="cbd ${jak?'':'pl'}">${n}</b>`:''}</span></button>`}};
+  if(!chatKan){const r=chatNovo(),zad=a=>a.reduce((m,p)=>!m||p.t>m.t?p:m,null),row=(k,ime,a,ic)=>{const z=zad(a),n=r.po[k]||0,jak=n&&(k!=='svi'||a.some(p=>p.t>chatSeen(k)&&zaMe(p)));return {t:z?z.t:0,h:`<button type="button" class="ckr" data-kan="${esc(k)}"><span class="cav">${ic}</span><span class="ckt"><b>${esc(ime)}</b><small>${z?esc((mojU(z.u)?'Ti: ':'')+(z.tx||(z.th?'📷 Slika':''))):''}</small></span><span class="ckd">${z?esc(new Date(z.t).toLocaleTimeString('hr-HR',{hour:'2-digit',minute:'2-digit'})):''}${n?`<b class="cbd ${jak?'':'pl'}">${n}</b>`:''}</span></button>`}};
     const sv=row('svi','Svi',poruke,'👥'),L=me?chatLjudi().filter(x=>x.o!==me).map(x=>row(x.o,x.ime,dmMap[x.o]||[],esc(x.k.charAt(0)))).sort((a,b)=>b.t-a.t):[];
     return `${pushOK()&&(Notification.permission!=='granted'||ls('pushSt')!=='1')?'<button type="button" class="btn" id="c_push" style="width:100%;margin-bottom:8px">🔔 Uključi obavijesti na mobitel</button>':''}<div class="ckl">${sv.h}${L.map(x=>x.h).join('')}</div>`}
   ls(chatKan==='svi'?'chatSeen':'chatSeen_'+chatKan,String(Date.now()));
   const ime=chatKan==='svi'?'👥 Svi':((chatLjudi().find(x=>x.o===chatKan)||{}).ime||chatKan);
   const a=kanPor(chatKan).slice().sort((x,y)=>x.t-y.t).slice(-300);let h='',dan='';
   for(const p of a){const d=new Date(p.t),ds=d.toLocaleDateString('hr-HR',{weekday:'long',day:'numeric',month:'numeric'});if(ds!==dan){dan=ds;h+=`<div class="cdan">${esc(ds)}</div>`}
-    const moj=p.u===uid;h+=`<div class="cm${moj?' moj':''}${zaMe(p)?' zame':''}">${moj||chatKan!=='svi'?'':`<b class="cime">${esc(p.ime||'')}</b>`}${p.th?`<img class="cimg" src="${esc(p.th)}" data-slika="${esc(p.id)}" alt="Slika">`:''}${p.tx?`<div class="ctx">${esc(p.tx).replace(/\n/g,'<br>').replace(/@([A-Za-zČĆŽŠĐčćžšđ]+)/g,'<b class="cmn">@$1</b>')}</div>`:''}<span class="cvr">${d.toLocaleTimeString('hr-HR',{hour:'2-digit',minute:'2-digit'})}${moj||(adm()&&chatKan==='svi')?` <button type="button" class="cdel" data-cdel="${esc(p.id)}" aria-label="Obriši poruku">✕</button>`:''}</span></div>`}
+    const moj=mojU(p.u);h+=`<div class="cm${moj?' moj':''}${zaMe(p)?' zame':''}">${moj||chatKan!=='svi'?'':`<b class="cime">${esc(p.ime||'')}</b>`}${p.th?`<img class="cimg" src="${esc(p.th)}" data-slika="${esc(p.id)}" alt="Slika">`:''}${p.tx?`<div class="ctx">${esc(p.tx).replace(/\n/g,'<br>').replace(/@([A-Za-zČĆŽŠĐčćžšđ]+)/g,'<b class="cmn">@$1</b>')}</div>`:''}<span class="cvr">${d.toLocaleTimeString('hr-HR',{hour:'2-digit',minute:'2-digit'})}${moj||(adm()&&chatKan==='svi')?` <button type="button" class="cdel" data-cdel="${esc(p.id)}" aria-label="Obriši poruku">✕</button>`:''}</span></div>`}
   return `<div class="ckh"><button type="button" class="ckb" data-kan="">‹</button><b>${esc(ime)}</b>${chatKan!=='svi'?'<span>🔒 privatno</span>':''}</div><div class="chat">${h||'<p class="note">Još nema poruka.</p>'}</div>`}
 function chatAfter(){paintChatBadge();let b=$('#chatbar');const on=view==='chat'&&!q&&!!chatKan;document.body.classList.toggle('chatOn',on);if(!on)document.body.classList.remove('cfoc');
   if(!b){if(!on)return;b=document.createElement('div');b.id='chatbar';b.innerHTML='<div id="cment" hidden></div><input type="file" id="cf" accept="image/*" multiple hidden><input type="file" id="cfc" accept="image/*" capture="environment" hidden><div class="cpill"><button type="button" id="cat" aria-label="Naglasi osobu">@</button><textarea id="cin" rows="1" placeholder="Poruka"></textarea><button type="button" id="cmic" data-mic="cin" aria-label="Govori" hidden>🎤</button><button type="button" id="cfg" aria-label="Galerija">📎</button><button type="button" id="cfb" aria-label="Kamera">📷</button></div><button type="button" id="csend" aria-label="Pošalji">➤</button>';document.body.appendChild(b);
