@@ -549,7 +549,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v325';
+const VER='v326';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -676,7 +676,7 @@ function pitajBrisanje(txt){return new Promise(res=>{const d=document.createElem
   const end=v=>{d.remove();res(v)};d.onclick=e=>{if(e.target.closest('.dqy'))end(true);else if(e.target.closest('.dq'))return;else end(false)};document.body.appendChild(d)})}
 let kalM=null,kalD=null;const MJ=['Siječanj','Veljača','Ožujak','Travanj','Svibanj','Lipanj','Srpanj','Kolovoz','Rujan','Listopad','Studeni','Prosinac'],KDN=['Pon','Uto','Sri','Čet','Pet','Sub','Ned'];
 const kKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-function kalRokovi(){const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),by={},late=[];for(const i of items){if(i.status||i.lista==='pravila'||!(i.rok||i.rokDat))continue;const df=rokDays(i);if(df===null)continue;const d=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+df);(by[kKey(d)]=by[kKey(d)]||[]).push(i);if(df<0)late.push(i)}
+function kalRokovi(){const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),by={},late=[],vz=new Set();for(const i of items.slice().sort((x,y)=>(rokDays(x)??1e9)-(rokDays(y)??1e9))){if(i.status||i.lista==='pravila'||!(i.rok||i.rokDat))continue;const df=rokDays(i);if(df===null)continue;if(i.veza){if(vz.has(i.veza))continue;vz.add(i.veza)}const d=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+df);(by[kKey(d)]=by[kKey(d)]||[]).push(i);if(df<0)late.push(i)}
   const srt=a=>a.sort((x,y)=>(+(x.rokSat||0)||99)-(+(y.rokSat||0)||99));for(const k in by)srt(by[k]);return {by,late,t0}}
 function vKalendar(){const {by,late,t0}=kalRokovi();if(!kalM)kalM=new Date(t0.getFullYear(),t0.getMonth(),1);if(!kalD)kalD=kKey(t0);
   const y=kalM.getFullYear(),m=kalM.getMonth(),st=(new Date(y,m,1).getDay()+6)%7,dn=new Date(y,m+1,0).getDate(),nm=Math.ceil((st+dn)/7)*7;
