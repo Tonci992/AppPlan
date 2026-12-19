@@ -552,7 +552,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v334';
+const VER='v335';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -663,10 +663,10 @@ function openNalogView(){
   window._nvPaint=paint;if(!z._lp){z._lp=1;lpKx(z,(k,f)=>{if(window._nvBlue){window._nvBlue(k,f);window._nvPaint&&window._nvPaint()}})}
   z.onclick=e=>{if(ned||Date.now()-lpT<800)return;const td=e.target.closest('.kx');if(!td)return;const o=document.querySelector(`#e_nal td.kx[data-k="${td.dataset.k}"][data-f="${td.dataset.f}"]`);if(o){o.click();paint()}};
   let d0=0,z0=1;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),mid=t=>{const r=c.getBoundingClientRect();return[(t[0].clientX+t[1].clientX)/2-r.left,(t[0].clientY+t[1].clientY)/2-r.top]};
-  c.ontouchstart=e=>{if(e.touches.length===2){d0=dist(e.touches);z0=zoom}};
-  c.ontouchmove=null;if(!c._tm){c._tm=1;c.addEventListener('touchmove',e=>c._mv&&c._mv(e),{passive:false})}c._mv=e=>{if(e.touches.length===2&&d0){e.preventDefault();const[mx,my]=mid(e.touches);set(z0*dist(e.touches)/d0,mx,my)}};
+  let P0=null;c.ontouchstart=e=>{if(e.touches.length===2){d0=dist(e.touches);z0=zoom;const[mx,my]=mid(e.touches);P0=[(c.scrollLeft+mx)/zoom,(c.scrollTop+my)/zoom]}};
+  c.ontouchmove=null;if(!c._tm){c._tm=1;c.addEventListener('touchmove',e=>c._mv&&c._mv(e),{passive:false})}c._mv=e=>{if(e.touches.length===2&&d0&&P0){e.preventDefault();const[mx,my]=mid(e.touches);zoom=Math.max(.2,Math.min(4,z0*dist(e.touches)/d0));apply();c.scrollLeft=P0[0]*zoom-mx;c.scrollTop=P0[1]*zoom-my}};
   if(!c._wh){c._wh=1;c.addEventListener('wheel',e=>{if(e.ctrlKey&&c._ws){e.preventDefault();c._ws(e)}},{passive:false})}c._ws=e=>{const r=c.getBoundingClientRect();set(zoom*Math.exp(-e.deltaY/200),e.clientX-r.left,e.clientY-r.top)};
-  c.ontouchend=e=>{if(e.touches.length<2)d0=0}}
+  c.ontouchend=e=>{if(e.touches.length<2){d0=0;P0=null}}}
 const KX=[['G','G','Gater'],['P','P','Ploha'],['R','R','Rezanje'],['O','O','Obrada'],['K','P','Pakiranje']];
 function nalogHTML(n,kv,pl){
   const g=Array.isArray(n.grupe)?n.grupe:[],u=n.ukupno||{};kv=kv||{};pl=pl||{};
