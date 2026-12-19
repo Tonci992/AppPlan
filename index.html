@@ -306,6 +306,7 @@ body.vchat .qw{display:none!important}.bntw{position:relative}.bntw textarea{pad
 table.nst{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.nst .no{min-width:120px}
 #nv .bar{flex-wrap:wrap;row-gap:6px}#nv_v{max-width:150px;font-size:13px;padding:6px 4px;border-radius:8px}
 td.zk{position:relative}.zk::after{content:'';position:absolute;left:50%;top:50%;height:78%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #16a34a;border-radius:50%;pointer-events:none;box-sizing:border-box}
+#nest.nstart .nbody>*:not(#ns_start):not(#ns_nl):not(.acts){display:none!important}#ns_start{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}#ns_start button{min-height:110px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.5px;cursor:pointer}#ns_start button:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -554,7 +555,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v339';
+const VER='v340';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1457,6 +1458,13 @@ function openNesting(id,nk){const lok=id==null,cur=()=>lok?{id:null,tekst:'',nal
   let skL=null;const obl=(n,Lx)=>{if(Lx)skL=Lx;const ii=cur()||i,K=(skL||ii.skice||[]).map((k,n)=>[k,n]).filter(([k])=>k.z&&k.s&&k.s.length>=2),o=box.querySelector('#ns_o'),v=o.value||(sv.oblik!=null?String(sv.oblik):'');o.innerHTML='<option value="">Pravokutna (dužina × širina)</option>'+K.map(([k,n])=>`<option value="${n}">Skica: ${esc(k.n||'Ploča '+(n+1))}</option>`).join('');if([...o.options].some(x=>x.value===v))o.value=v;if(n!=null&&[...o.options].some(x=>x.value===String(n))){o.value=String(n);$('#ns_W').value='';$('#ns_H').value=''}const sb=box.querySelector('#ns_sk'),sel=o.value!==''?(skL||ii.skice||[])[+o.value]:null;if(sb)sb.textContent=sel?'📐 Skica ploče ✓ '+(sel.n||'Ploča '+(+o.value+1)):'📐 Skica nepravilne ploče'};obl();
   for(const x of ['#ns_W','#ns_H'])box.querySelector(x).addEventListener('input',()=>{if(num($('#ns_W').value)>0&&num($('#ns_H').value)>0){box.querySelector('#ns_o').value='';obl()}});
   box.querySelector('#ns_sk').onclick=()=>{if(!lok){openSkica(id,obl);return}const W0=num($('#ns_W').value)||300,H0=num($('#ns_H').value)||200;openSkica(null,()=>{if(bnSk&&bnSk.z)obl(0,[bnSk])},{L:bnSk?[bnSk]:[{n:'Ploča',s:[{a:0,l:W0},{a:2,l:H0},{a:4,l:W0}],z:true,D:[]}],save:k=>{bnSk=k;ls('bnSk',JSON.stringify(k))}})};
+  box.classList.remove('nstart');const st0=box.querySelector('#ns_start');if(st0)st0.remove();
+  if(nk==null){box.classList.add('nstart');const sd=document.createElement('div');sd.id='ns_start';sd.innerHTML='<button type="button" data-st="upis">✍️ NOVI UPIS</button><button type="button" data-st="govor">🎤 NOVI GOVOR</button><button type="button" data-st="nepr">📐 NEPRAVILNA</button><button type="button" data-st="nalog">📄 NALOG</button>';const nl0=box.querySelector('#ns_nl'),nb=box.querySelector('.nbody');if(nl0)nl0.after(sd);else nb.prepend(sd);
+    sd.onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;const t=b.dataset.st;box.classList.remove('nstart');sd.remove();const rot=box.querySelector('#ns_rot').checked;
+      if(t==='upis'){P=[{o:'',d:0,s:0,kom:1,rot}];paintT();setTimeout(()=>$('#ns_W').focus(),50)}
+      else if(t==='govor'){P=[];paintT();const ta=box.querySelector('#ns_vt');ta.scrollIntoView({block:'center'});const mb=box.querySelector('#ns_mic');if(mb&&!mb.hidden)micClick(mb);else ta.focus()}
+      else if(t==='nepr'){P=[{o:'',d:0,s:0,kom:1,rot}];paintT();box.querySelector('#ns_sk').click()}
+      else{if(gr.length){P=fromNal(mSel(),nDeb);paintT()}else{const f=box.querySelector('#ns_xl');if(f)f.click();else toast('Nema radnog naloga')}}}}
   if(lok&&sv.sk){try{bnSk=JSON.parse(sv.sk);ls('bnSk',sv.sk);if(bnSk&&bnSk.z&&!(sv.W>0))obl(0,[bnSk])}catch(x){}}
   box.querySelector('#ns_x').addEventListener('click',()=>{if(lok)setTimeout(()=>{if(view==='brzinest'&&!box.classList.contains('open'))goView('vise')},450)});
   box.querySelector('#ns_vx').onclick=()=>{if(micOn)micStop();box.querySelector('#ns_vt').value=''};
