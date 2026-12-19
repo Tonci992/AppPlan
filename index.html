@@ -560,7 +560,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v367';
+const VER='v368';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1083,7 +1083,7 @@ function openEditor(id,preset,goAcc){
   ${A('av','💶 Avans',`<div class="seg" id="e_avs"><button data-v="trazi">⏳ Uplaćeno - nema rč.</button><button data-v="placen">✅ Uplaćeno</button></div><input type="hidden" id="e_avi" value="${esc((i.avans||{}).iznos||'')}"><label>Uplate avansa</label><ul class="mol" id="e_upl"></ul>${canWrite?`<div class="mavf mo2"><input id="e_upi" inputmode="decimal" placeholder="€" aria-label="Iznos uplate"><input id="e_upd" type="date" aria-label="Datum uplate"><button type="button" class="btn" id="e_upa">+ Uplata</button></div>`:''}<input type="hidden" id="e_avn" value="${esc((i.avans||{}).nap||'')}" ${ro} placeholder="npr. 30%, uplatnica poslana 12.12."><label for="e_avu">Ukupni iznos narudžbe (€)</label><input id="e_avu" inputmode="decimal" value="${esc((i.avans||{}).ukupno||'')}" ${ro} style="max-width:180px" placeholder="npr. 5000"><p class="note" id="e_avr" style="margin:8px 0"></p><button type="button" class="btn ghost" id="e_avok" aria-pressed="${!!(i.avans||{}).naplaceno}" ${ro}>✅ Ostatak naplaćen</button>`)}
   ${A('nal','📄 Radni nalog',`${canWrite?`<label class="btn ghost" style="display:inline-flex;margin:0;cursor:pointer">📎 Uvezi radni nalog (Excel)<input type="file" id="e_xl" accept=".xlsx" hidden></label>${i.nalog&&adm()?` <button type="button" class="btn ghost" id="e_xdel" style="background:light-dark(#fde8e6,#3a1d1b);color:light-dark(#b3261e,#ffb4ab)">🗑 Obriši RN</button>`:''}<p class="note" id="e_xls" style="margin:4px 0 0"></p>`:''}<ul class="mol nll" id="e_nll"></ul><div id="e_nal">${i.nalog?nalogHTML(i.nalog,i.kvacice,i.plavo):''}</div>`)}
   ${A('mj','Premjesti',`<p class="note" style="margin:4px 0 6px">Samo kad narudžbu treba prebaciti drugdje (osoba, dostava, održavanje…)</p><select id="e_l" ${ro}>${listOptions(i.lista)}</select>`)}
-  ${id&&Array.isArray(i.povijest)&&i.povijest.length?A('pov','🕘 Povijest',`<ul class="hist">${i.povijest.slice().reverse().map(h=>`<li><b>${esc(who(h.u))}</b> · ${hm(h.t)} · ${esc(h.a||'')}</li>`).join('')}</ul>`):''}
+  ${id&&Array.isArray(i.povijest)&&i.povijest.length?A('pov','🕘 Povijest',`<ul class="hist">${i.povijest.slice().reverse().map(h=>`<li><b>${esc(who(h.u).split(' ')[0])}</b> · ${hm(h.t)} · ${esc(h.a||'')}</li>`).join('')}</ul>`):''}
   ${id&&canWrite&&!i.status&&phsIdx(i.lista)>=0?`<button class="btn nxf" id="e_nx" type="button">Sljedeća faza ➜</button>`:''}<div class="acts e3"><button class="btn ghost" id="e_x">Zatvori</button>${id&&canWrite?`<button class="btn ghost" id="e_dup">⧉ Dupliciraj</button>${adm()?'<button class="btn ghost" id="e_del">Obriši</button>':''}`:''}</div>${canWrite?`<button class="btn spremi" id="e_save">Spremi</button>`:''}`;
   $('#pane').querySelectorAll('.acch').forEach(h=>h.onclick=()=>{const c=h.parentElement,b=c.querySelector('.accb');b.hidden=!b.hidden;c.classList.toggle('open',!b.hidden)});
   {const PN=$('#pane'),ac=k=>PN.querySelector('.acc[data-acc="'+k+'"]'),n=ac('nal'),f=PN.querySelector('.acc');if(n&&f&&n!==f)f.before(n);const kd=ac('kod'),la=[...PN.querySelectorAll('.acc')].pop();if(kd&&la&&kd!==la)la.after(kd)}
@@ -1098,7 +1098,7 @@ function openEditor(id,preset,goAcc){
     S('st',status?'✅ Gotovo':'Otvoreno');
     const nn=uvoz?uvoz.nalog:i.nalog;S('nal',nn?'📄 '+esc([nn.kupac,nn.objekt].filter(Boolean).join(', ')||nn.datoteka||'priložen'):'nema');
     S('mj',esc(listName($('#e_l').value).replace(' – čeka raspored',' (čeka raspored)')));
-    const lp=Array.isArray(i.povijest)&&i.povijest[i.povijest.length-1];S('pov',lp?esc(who(lp.u)+' · '+hm(lp.t)):'')};
+    const lp=Array.isArray(i.povijest)&&i.povijest[i.povijest.length-1];S('pov',lp?esc(who(lp.u).split(' ')[0]+' · '+hm(lp.t)):'')};
   const gs={};for(const x of ST)gs[x.id]=!!(i.gotoviStrojevi||{})[x.id];for(const x of (Array.isArray(i.faze)?i.faze:[]))if(x&&x.st in gs)gs[x.st]=true;const gs0={...gs};
   const rtx=x=>listName(x).replace(' – čeka raspored','')+(gs[x]?' ✓':'');
   const paintRu=()=>{$('#e_ru').innerHTML=pkMerge(PHS.map((p0,k)=>{const p=p0.id==='f0'?{...p0,m:[]}:p0;const on=x=>ruta.includes(x),ms=ST.filter(x=>p.m.includes(x.id)&&on(x.id)&&x.o);
@@ -1643,7 +1643,7 @@ function openDnevnik(){
   const all=[];for(const i of items)for(const h of (Array.isArray(i.povijest)?i.povijest:[]))all.push({...h,tekst:i.tekst});
   for(const d of deleted)all.push({u:d.u,t:d.t,a:'obrisao',tekst:d.tekst});
   all.sort((a,b)=>b.t-a.t);
-  $('#pane').innerHTML=`<h3>Dnevnik</h3><p class="note">Zadnjih 150 radnji, tko je i kada što napravio.</p>${all.length?`<ul class="hist">${all.slice(0,150).map(h=>`<li><b>${esc(who(h.u))}</b> · ${hm(h.t)} · ${esc(h.a||'')}<br><span style="color:var(--mute)">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji. Bilježi se od sada.</p>'}<div class="acts e3"><button class="btn ghost" id="d_x">Zatvori</button></div>`;
+  $('#pane').innerHTML=`<h3>Dnevnik</h3><p class="note">Zadnjih 150 radnji, tko je i kada što napravio.</p>${all.length?`<ul class="hist">${all.slice(0,150).map(h=>`<li><b>${esc(who(h.u).split(' ')[0])}</b> · ${hm(h.t)} · ${esc(h.a||'')}<br><span style="color:var(--mute)">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji. Bilježi se od sada.</p>'}<div class="acts e3"><button class="btn ghost" id="d_x">Zatvori</button></div>`;
   $('#d_x').onclick=closeSheet;$('#sheet').classList.add('open')}
 function paintJa(){const b=$('#ja'),m=users[uid];if(!uid){b.hidden=true;return}b.hidden=!!m;b.textContent='Tko si?'}
 $('#ja').onclick=openJa;
