@@ -504,6 +504,11 @@ const phOpen=p=>items.filter(i=>!i.status&&!sitno(i)&&(p.m.includes(i.lista)||i.
 let phase=ls('phase')||'f1';
 const TEME=[['k','Klasični'],['m','Moderni'],['z','Zlato'],['g','Grafit'],['c','Carrara']];let tmOpen=false;function setTema(t){const c=document.documentElement.classList;c.remove('tm','tz','tgr','tc');if(t==='m'||t==='z'||t==='g')c.add('tm');if(t==='z')c.add('tz');if(t==='g')c.add('tgr');if(t==='c')c.add('tc');ls('tema',t)}setTema(ls('tema')||'m');
 const phsIdx=x=>(x=x==='raspored'||x==='nal-maja'?'ncng':x==='pon-maja'||x==='pon-tonci'||x==='pon-poslano'||x==='pon-potvrdeno'?'ponuda':x,PHS.findIndex(p=>p.id===x||p.m.includes(x)));
+function gpropCilj(cur,kv,ruta){const n=cur.nalog;if(!n||!Array.isArray(n.grupe)||cur.status)return null;const R=[];n.grupe.forEach((g,gi)=>(g.redovi||[]).forEach((r,ri)=>R.push(kv[gi+'-'+ri]||'')));if(!R.length)return null;
+  const L='GPROK',ok=c=>R.every(v=>[...L.slice(c)].some(x=>v.includes(x))),F=['f1','f2','f3','f4'];let k=-1;for(let c=0;c<4;c++){if(c<3?ok(c):ok(3)&&ok(4))k=c;else break}if(k<0)return null;
+  const ci=phsIdx(cur.lista),la=phsIdx(F[k]);if(ci<phsIdx('ncng')||ci>phsIdx('f4')||la<ci)return null;ruta=Array.isArray(ruta)?ruta:[];
+  const done=ruta.filter(x=>ST.some(y=>y.id===x)&&phsIdx(x)<=la),gs=cur.gotoviStrojevi||{},pr=punaRuta({ruta,lista:cur.lista}).filter(x=>phsIdx(x)>la&&!gs[x]),ex=pr.find(x=>ruta.includes(x)),np=PHS[la+1];
+  const lista=ex||(np&&np.id);if(!lista||lista===cur.lista)return null;return{lista,done,faza:(PHS[la]||{}).n||F[k]}}
 function nextStep(cur,ruta){const ci=phsIdx(cur);if(ci<0)return null;
   if(ruta.length&&ci>=phsIdx('ncng')){const pr=punaRuta({ruta,lista:cur}),nx=pr.find(x=>phsIdx(x)>ci);return nx||'GOTOVO'}
   return ci>=PHS.length-1?'GOTOVO':PHS[ci+1].id}
@@ -555,7 +560,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v347';
+const VER='v348';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1109,7 +1114,8 @@ function openEditor(id,preset,goAcc){
     const k=td.dataset.k,f=td.dataset.f,lf=f.toLowerCase(),v=kvLocal[k]||'',st=v.includes(f)?2:v.includes(lf)?1:0,v0=v.split(f).join('').split(lf).join(''),nv=st===0?v0+lf:st===1?v0+f:v0;kvLocal[k]=nv;
     const cur=items.find(x=>x.id===id)||i,n=cur.nalog||i.nalog,[gi,ri]=k.split('-').map(Number),r=((n.grupe[gi]||{}).redovi||[])[ri]||{},kx=KX.find(x=>x[0]===f);
     $('#e_nal').innerHTML=nalogHTML(n,kvLocal,plLocal);
-    await guard(ref(id).update({kvacice:{[k]:nv},...hist(cur,(st===0?'započeo ':st===1?'dovršio ':'poništio ')+kx[2]+': '+(r.opis||(n.grupe[gi]||{}).naziv||'stavka')+' '+(r.d||'')+'×'+(r.s||''))}));await syncVeza(cur,{kvacice:{[k]:nv}},'kvačica (kopija)')};
+    await guard(ref(id).update({kvacice:{[k]:nv},...hist(cur,(st===0?'započeo ':st===1?'dovršio ':'poništio ')+kx[2]+': '+(r.opis||(n.grupe[gi]||{}).naziv||'stavka')+' '+(r.d||'')+'×'+(r.s||''))}));await syncVeza(cur,{kvacice:{[k]:nv}},'kvačica (kopija)');
+    if(st===1){const cu=items.find(x=>x.id===id)||cur,gc=gpropCilj({...cu,kvacice:kvLocal},kvLocal,ruta);if(gc){const gsP={};for(const m of gc.done){gsP[m]=true;gs[m]=true;gs0[m]=true}i.lista=gc.lista;i.gotoviStrojevi={...(i.gotoviStrojevi||{}),...gsP};if($('#e_l'))$('#e_l').value=gc.lista;await guard(ref(id).update({lista:gc.lista,red:Date.now(),gotoviStrojevi:gsP,...hist(cu,'GPROP: '+gc.faza+' gotova → '+listName(gc.lista))}));toast('✅ '+gc.faza+' gotova → '+listName(gc.lista));try{paintRu()}catch(x){}}}};
   const paint=()=>{for(const b of document.querySelectorAll('#e_rok button'))b.setAttribute('aria-pressed',b.dataset.v===rok);for(const b of document.querySelectorAll('#e_oz button'))b.setAttribute('aria-pressed',!!o[b.dataset.v]);for(const b of document.querySelectorAll('#e_st button'))b.setAttribute('aria-pressed',b.dataset.v===status);for(const b of document.querySelectorAll('#e_sat button'))b.setAttribute('aria-pressed',b.dataset.v===sat);for(const b of document.querySelectorAll('#e_avs button'))b.setAttribute('aria-pressed',b.dataset.v===avs);paintSum()};
   paint();
   const pa0=i.avans||{};let upl=Array.isArray(pa0.uplate)?pa0.uplate.map(x=>({...x})):(pa0.iznos?[{iz:String(pa0.iznos),d:new Date(pa0.t||Date.now()).toISOString().slice(0,10)}]:[]);
