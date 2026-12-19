@@ -555,7 +555,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v340';
+const VER='v341';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1460,7 +1460,7 @@ function openNesting(id,nk){const lok=id==null,cur=()=>lok?{id:null,tekst:'',nal
   box.querySelector('#ns_sk').onclick=()=>{if(!lok){openSkica(id,obl);return}const W0=num($('#ns_W').value)||300,H0=num($('#ns_H').value)||200;openSkica(null,()=>{if(bnSk&&bnSk.z)obl(0,[bnSk])},{L:bnSk?[bnSk]:[{n:'Ploča',s:[{a:0,l:W0},{a:2,l:H0},{a:4,l:W0}],z:true,D:[]}],save:k=>{bnSk=k;ls('bnSk',JSON.stringify(k))}})};
   box.classList.remove('nstart');const st0=box.querySelector('#ns_start');if(st0)st0.remove();
   if(nk==null){box.classList.add('nstart');const sd=document.createElement('div');sd.id='ns_start';sd.innerHTML='<button type="button" data-st="upis">✍️ NOVI UPIS</button><button type="button" data-st="govor">🎤 NOVI GOVOR</button><button type="button" data-st="nepr">📐 NEPRAVILNA</button><button type="button" data-st="nalog">📄 NALOG</button>';const nl0=box.querySelector('#ns_nl'),nb=box.querySelector('.nbody');if(nl0)nl0.after(sd);else nb.prepend(sd);
-    sd.onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;const t=b.dataset.st;box.classList.remove('nstart');sd.remove();const rot=box.querySelector('#ns_rot').checked;
+    sd.onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;const t=b.dataset.st;box.classList.remove('nstart');sd.remove();const rot=box.querySelector('#ns_rot').checked;{const q=x=>box.querySelector(x),el={glas:[q('#ns_vt')&&q('#ns_vt').closest('.bntw'),q('#ns_mic')&&q('#ns_mic').closest('.nrow')],skica:[q('#ns_sk')&&q('#ns_sk').closest('.nrow')],rn:[q('#ns_xl')&&q('#ns_xl').closest('.nrow')],deb:[q('.ndbr')],ploca:[q('#ns_W')&&q('#ns_W').closest('.nrow')]},sk={upis:['glas','skica','rn','deb'],govor:['skica','rn','deb'],nepr:['glas','rn','deb','ploca'],nalog:['glas','skica']}[t]||[];for(const k of sk)for(const x of el[k])if(x)x.style.display='none'}
       if(t==='upis'){P=[{o:'',d:0,s:0,kom:1,rot}];paintT();setTimeout(()=>$('#ns_W').focus(),50)}
       else if(t==='govor'){P=[];paintT();const ta=box.querySelector('#ns_vt');ta.scrollIntoView({block:'center'});const mb=box.querySelector('#ns_mic');if(mb&&!mb.hidden)micClick(mb);else ta.focus()}
       else if(t==='nepr'){P=[{o:'',d:0,s:0,kom:1,rot}];paintT();box.querySelector('#ns_sk').click()}
