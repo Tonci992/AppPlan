@@ -551,7 +551,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v331';
+const VER='v332';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1062,8 +1062,7 @@ function openEditor(id,preset,goAcc){
   const ro=!canWrite?'disabled':'';const o={...(i.oznake||{})};let rok=i.rok||'',sat=String(i.rokSat||(/^\d{1,2}$/.test(i.rokTxt||'')?i.rokTxt:'')),status=i.status||'',confirmDel=false,ruta=Array.isArray(i.ruta)?[...i.ruta]:[];const obr={};for(const x of (Array.isArray(i.obrade)?i.obrade:[]))obr[x.m]=[...(x.o||[])];
   let uvoz=null,avs=(i.avans||{}).st||'';let kodovi=Array.isArray(i.ploceKod)?i.ploceKod.map(x=>({...x})):[];
   const A=(k,t,body)=>`<div class="acc" data-acc="${k}"><button type="button" class="acch"><span class="at">${t}</span><span class="as" id="as_${k}"></span><span class="ar">▸</span></button><div class="accb" hidden>${body}</div></div>`;
-  $('#pane').innerHTML=`<h3>${id?'Narudžba':'Nova narudžba'}</h3>
-  <label for="e_t">KUPAC, OBJEKT - PROIZVOD</label><textarea id="e_t" ${ro} rows="2" enterkeyhint="done">${esc(i.tekst)}</textarea>
+  $('#pane').innerHTML=`<textarea id="e_t" ${ro} rows="2" enterkeyhint="done">${esc(i.tekst)}</textarea>
   ${A('nap','✏️ Napomena',`${id&&!ro?'<button type="button" class="btn ghost napfs" id="e_napfs">⛶ Uredi preko cijelog ekrana</button>':''}${i.napomenaH?`<div class="napv" id="e_napv">${napSan(i.napomenaH)}</div>`:''}<div class="napw"${i.napomenaH?' hidden':''}><textarea id="e_nap" rows="3" placeholder="Upiši napomenu…" ${ro}>${esc(i.napomena||'')}</textarea>${ro?'':'<button type="button" id="e_napx" class="napx" aria-label="Obriši tekst" '+(i.napomena?'':'hidden')+'>✕</button>'}</div>${ro?'':'<button type="button" class="mic" data-mic="e_nap" '+(dict&&!i.napomenaH?'':'hidden')+'>🎤 Govori</button>'}`)}${A('kod','🔢 Ploče (barkod)',`<div class="kodl" id="e_kl"></div>${ro?'':'<div class="kodw"><input id="e_kin" placeholder="Upiši kod ploče…" inputmode="text" enterkeyhint="done"><button type="button" class="btn" id="e_kadd">Dodaj</button></div><button type="button" class="btn kodsk" id="e_skn">📷 Skeniraj kod</button>'}`)}${id?`<button type="button" class="btn nestb" id="e_nest">✂ NESTING</button>`:''}
   ${A('faze','📍 Putanja faza · Premjesti',`<p class="note" id="e_rus" hidden></p><div id="e_ru"></div>${canWrite?`<button type="button" class="btn pmb" id="e_pm">↪ PREMJESTI</button><select id="e_pms" hidden aria-label="Premjesti na">${listOptions(i.lista)}</select>`:''}`)}
   ${A('rok','💥 Rok',`<div class="seg" id="e_rok">${DANI.map(d=>`<button data-v="${d[0]}">${d[1]}</button>`).join('')}</div>
@@ -1077,6 +1076,7 @@ function openEditor(id,preset,goAcc){
   ${id&&Array.isArray(i.povijest)&&i.povijest.length?A('pov','🕘 Povijest',`<ul class="hist">${i.povijest.slice().reverse().map(h=>`<li><b>${esc(who(h.u))}</b> · ${hm(h.t)} · ${esc(h.a||'')}</li>`).join('')}</ul>`):''}
   ${id&&canWrite&&!i.status&&phsIdx(i.lista)>=0?`<button class="btn nxf" id="e_nx" type="button">Sljedeća faza ➜</button>`:''}<div class="acts e3"><button class="btn ghost" id="e_x">Zatvori</button>${id&&canWrite?`<button class="btn ghost" id="e_dup">⧉ Dupliciraj</button>${adm()?'<button class="btn ghost" id="e_del">Obriši</button>':''}`:''}</div>${canWrite?`<button class="btn spremi" id="e_save">Spremi</button>`:''}`;
   $('#pane').querySelectorAll('.acch').forEach(h=>h.onclick=()=>{const c=h.parentElement,b=c.querySelector('.accb');b.hidden=!b.hidden;c.classList.toggle('open',!b.hidden)});
+  {const PN=$('#pane'),ac=k=>PN.querySelector('.acc[data-acc="'+k+'"]'),n=ac('nal'),f=PN.querySelector('.acc');if(n&&f&&n!==f)f.before(n);const kd=ac('kod'),la=[...PN.querySelectorAll('.acc')].pop();if(kd&&la&&kd!==la)la.after(kd)}
   if(goAcc){const h=$('#pane').querySelector(`.acc[data-acc="${goAcc}"] .acch`);if(h){h.click();setTimeout(()=>h.scrollIntoView({block:'start',behavior:'smooth'}),80)}}
   const paintSum=()=>{const S=(k,v)=>{const e=document.getElementById('as_'+k);if(e)e.innerHTML=v};
     const dt=$('#e_rt')&&$('#e_rt').value?(([y,m,d])=>+d+'.'+(+m)+'.')($('#e_rt').value.split('-')):'';
