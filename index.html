@@ -555,7 +555,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v343';
+const VER='v344';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1437,7 +1437,7 @@ function openNesting(id,nk){const lok=id==null,cur=()=>lok?{id:null,tekst:'',nal
   const paintT=()=>{box.querySelector('#ns_t').innerHTML=tbl()};
   box.querySelector('#ns_x').onclick=()=>box.classList.remove('open');
   box.querySelector('#ns_t').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;sync();P.splice(+b.dataset.x,1);paintT()};
-  box.querySelector('#ns_a').onclick=()=>{sync();P.push({o:'',d:0,s:0,kom:1,rot:box.querySelector('#ns_rot').checked});paintT()};
+  box.querySelector('#ns_a').onclick=()=>{sync();P.push({o:'',d:0,s:0,kom:1,rot:box.querySelector('#ns_rot').checked});paintT();const L=box.querySelectorAll('#ns_t .nd'),e=L[L.length-1];if(e){e.focus();e.scrollIntoView({block:'center'})}};
   const mSel=()=>box.querySelector('#ns_m')?box.querySelector('#ns_m').value:'';if(box.querySelector('#ns_l'))box.querySelector('#ns_l').onclick=()=>{P=fromNal(mSel(),nDeb);paintT()};
   box.querySelectorAll('.ndb').forEach(b=>b.onclick=()=>{nDeb=b.dataset.deb;box.querySelectorAll('.ndb').forEach(x=>x.classList.toggle('on',x===b));P=fromNal(mSel(),nDeb);paintT();const o=box.querySelector('#ns_out');if(o)o.innerHTML=''});
   const run=()=>{sync();const W=num($('#ns_W').value),H=num($('#ns_H').value),kerf=num($('#ns_k').value)/10,rub=num($('#ns_r').value),out=box.querySelector('#ns_out');
