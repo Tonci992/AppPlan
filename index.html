@@ -305,6 +305,7 @@ body.vchat .qw{display:none!important}.bntw{position:relative}.bntw textarea{pad
 #ns_sk{font-size:13px!important;padding:5px 10px!important;min-height:0!important;align-self:flex-start!important}.nst .npz{width:44px;box-sizing:border-box;text-align:center;color:#fff;font-weight:700;border:0;border-radius:8px;padding:6px 2px;font-size:14px}
 table.nst{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.nst .no{min-width:120px}
 #nv .bar{flex-wrap:wrap;row-gap:6px}#nv_v{max-width:150px;font-size:13px;padding:6px 4px;border-radius:8px}
+td.zk{position:relative}.zk::after{content:'';position:absolute;left:50%;top:50%;height:78%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #16a34a;border-radius:50%;pointer-events:none;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -553,7 +554,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v336';
+const VER='v337';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -627,7 +628,7 @@ function nalogSheet(n,kv,pl,ed,orig){
   const RH=44.7;let y=519;const row=(cells,cls)=>{cells.forEach(([k0,k1,t,c,st])=>B(C[k0],Math.round(y),C[k1],Math.round(y+RH),t,c,st));y+=RH};
   g.forEach((gr,gi)=>{row([[0,13,x(gr.materijal),'gr" data-e="g.'+gi+'.materijal'],[13,14,x(gr.obrada),'gr ob" data-e="g.'+gi+'.obrada'],[14,19,x(gr.naziv),'gr nz" data-e="g.'+gi+'.naziv']]);
     const RR=(gr.redovi||[]).concat(ed?[{_n:1},{_n:1}]:[]);RR.forEach((r,ri)=>{const E=f=>'" data-e="r.'+gi+'.'+ri+'.'+f;const key=gi+'-'+ri,v=kv[key]||'',m2k=r.m2k??(r.m2!=null&&r.kom?r.m2/r.kom:null),obs=String(r.ob||'').split(' · ');
-      row([[0,1,x(r.pz),E('pz')],...KX.map((k,j)=>[1+j,2+j,v.includes(k[0])?'X':v.includes(k[0].toLowerCase())?'/':'','kx" data-k="'+key+'" data-f="'+k[0],pl[key+k[0]]?'background:#bfe6ff':'']),[6,7,x(r.d),'l'+E('d')],[7,8,x(r.s),E('s')],[8,9,x(r.deb),E('deb'),`background:${dc(r.deb)}`],[9,10,x(r.kom),'sm'+E('kom')],[10,11,x(r.izkom),E('izkom')],[11,12,x(r.vs),E('vs')],[12,13,x(r.opis),'sm2'+E('opis')],[13,14,x(obs[0]),'sm2'+E('ob')],[14,15,n2(m2k)],[15,16,n2(r.m2)],[16,17,n2(r.m1)],[17,18,n2(r.m3)],[18,19,n0(r.kg)]]);
+      row([[0,1,x(r.pz),E('pz')],...KX.map((k,j)=>[1+j,2+j,v.includes(k[0])?'X':v.includes(k[0].toLowerCase())?'/':'',(pl[key+k[0]]?'kx zk':'kx')+'" data-k="'+key+'" data-f="'+k[0],'']),[6,7,x(r.d),'l'+E('d')],[7,8,x(r.s),E('s')],[8,9,x(r.deb),E('deb'),`background:${dc(r.deb)}`],[9,10,x(r.kom),'sm'+E('kom')],[10,11,x(r.izkom),E('izkom')],[11,12,x(r.vs),E('vs')],[12,13,x(r.opis),'sm2'+E('opis')],[13,14,x(obs[0]),'sm2'+E('ob')],[14,15,n2(m2k)],[15,16,n2(r.m2)],[16,17,n2(r.m1)],[17,18,n2(r.m3)],[18,19,n0(r.kg)]]);
       for(const o of obs.slice(1))row([...Array(13)].map((_,k)=>[k,k+1,''] ).concat([[13,14,x(o),'sm2'],[14,15,''],[15,16,''],[16,17,''],[17,18,''],[18,19,'']]))})});
   const kraj=Math.max(1860,y+RH*3);while(y+1<kraj)row([...Array(19)].map((_,k)=>[k,k+1,'']));
   // dno
@@ -675,7 +676,7 @@ function nalogHTML(n,kv,pl){
   <div class="nh"><span><b>${esc(n.kupac||'')}</b> · ${esc(n.objekt||'')} · ${esc(n.proizvod||'')}</span><span>Narudžba ${esc(n.narudzba||'–')} · Isporuka ${esc(n.isporuka||'–')}</span></div>
   ${g.map((x,gi)=>`<div class="ng"><b>${esc(x.materijal)}</b> · <span class="nob">${esc(x.obrada)}</span> · ${esc(x.naziv||'')}</div>
   <div class="scroll"><table class="nt"><thead><tr>${KX.map(k=>`<th class="kx" title="${k[2]}">${k[1]}</th>`).join('')}<th class="l">Opis</th><th>Duž.</th><th>Šir.</th><th>Deb.</th><th>Kom</th><th class="l">Obrada</th><th>m²</th><th>m¹</th><th>m³</th><th>kg</th></tr></thead><tbody>
-  ${(x.redovi||[]).map((r,ri)=>{const key=gi+'-'+ri,v=kv[key]||'';return `<tr class="${KX.every(k=>v.includes(k[0]))?'sve':''}">${KX.map(k=>`<td class="kx" data-k="${key}" data-f="${k[0]}" title="${k[2]}"${pl[key+k[0]]?' style="background:#bfe6ff"':''}>${v.includes(k[0])?'X':v.includes(k[0].toLowerCase())?'/':''}</td>`).join('')}<td class="l">${esc(r.opis||'')}</td><td>${nf(r.d)}</td><td>${nf(r.s)}</td><td>${nf(r.deb)}</td><td>${nf(r.kom)}</td><td class="l">${esc(r.ob||'')}</td><td>${nf(r.m2)}</td><td>${nf(r.m1)}</td><td>${nf(r.m3)}</td><td>${nf(r.kg)}</td></tr>`}).join('')}</tbody></table></div>`).join('')}
+  ${(x.redovi||[]).map((r,ri)=>{const key=gi+'-'+ri,v=kv[key]||'';return `<tr class="${KX.every(k=>v.includes(k[0]))?'sve':''}">${KX.map(k=>`<td class="kx${pl[key+k[0]]?' zk':''}" data-k="${key}" data-f="${k[0]}" title="${k[2]}">${v.includes(k[0])?'X':v.includes(k[0].toLowerCase())?'/':''}</td>`).join('')}<td class="l">${esc(r.opis||'')}</td><td>${nf(r.d)}</td><td>${nf(r.s)}</td><td>${nf(r.deb)}</td><td>${nf(r.kom)}</td><td class="l">${esc(r.ob||'')}</td><td>${nf(r.m2)}</td><td>${nf(r.m1)}</td><td>${nf(r.m3)}</td><td>${nf(r.kg)}</td></tr>`}).join('')}</tbody></table></div>`).join('')}
   <div class="nu">Ukupno: <b>${nf(u.kom)} kom</b> · ${nf(u.m2)} m² · ${nf(u.m1)} m¹ · ${nf(u.m3)} m³ · <b>${nf(u.kg)} kg</b></div></div>`}
 function vMaterijali(){
   const map={};for(const i of items){if(i.status)continue;for(const m of matsOf(i))(map[m]=map[m]||[]).push(i)}
