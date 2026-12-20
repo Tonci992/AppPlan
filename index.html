@@ -571,7 +571,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v394';
+const VER='v395';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -704,7 +704,7 @@ function vMaterijali(){
   return `<p class="note">Otvorene narudžbe po materijalu i debljini. Narudžbe s istim materijalom mogu se rezati i obrađivati zajedno.</p>`+(keys.length?`<div class="tbl">${keys.map(k=>card(null,k,'#6a7075','',map[k],true,'m')).join('')}</div>`:'<p class="note">Još nijedna narudžba nema radni nalog s materijalima.</p>')}
 function qrBlok(){const u=location.origin+location.pathname;let svg='';try{const q=qrcode(0,'M');q.addData(u);q.make();svg=q.createSvgTag({cellSize:6,margin:4,scalable:true})}catch(e){return ''}
   return `<div style="text-align:center;margin-top:16px"><div style="background:#fff;display:inline-block;width:220px;max-width:70vw;border-radius:12px;padding:6px">${svg}</div><p class="note" style="margin:6px 0 0">Skeniraj za otvaranje aplikacije<br><b>${esc(u)}</b></p></div>`}
-function pitajBrisanje(txt){return new Promise(res=>{const d=document.createElement('div');d.id='delq';
+const BRISI_BEZ_PITANJA=false;function pitajBrisanje(txt){if(BRISI_BEZ_PITANJA)return Promise.resolve(true);return new Promise(res=>{const d=document.createElement('div');d.id='delq';
   d.innerHTML=`<div class="dq"><p>${esc(txt)}</p><button type="button" class="btn dqy">🗑 Trajno obriši</button></div>`;
   const end=v=>{d.remove();res(v)};d.onclick=e=>{if(e.target.closest('.dqy'))end(true);else if(e.target.closest('.dq'))return;else end(false)};document.body.appendChild(d)})}
 let kalM=null,kalD=null;const MJ=['Siječanj','Veljača','Ožujak','Travanj','Svibanj','Lipanj','Srpanj','Kolovoz','Rujan','Listopad','Studeni','Prosinac'],KDN=['Pon','Uto','Sri','Čet','Pet','Sub','Ned'];
