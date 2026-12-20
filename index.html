@@ -442,7 +442,7 @@ function itemHTML(i,showList){
   const m=showList?ST.find(x=>x.id===i.lista):null;
   const loc=showList?`<span class="loc" style="--c:${m?m.c:'#6a7075'};--hc:${tint(m?m.c:'#6a7075')}">${esc(listName(i.lista).replace(' – čeka raspored',' ?'))}</span>`:'';
   const rok=i.rok?`<span class="rok ${rokCls(i)}" data-go="rok">${esc(rokLabel(i))}</span>`:'<span class="rok no"></span>';
-  return `<li class="it ${novo(i)?'nov':''} ${i.status?'done':''} ${o.pauza?'pz':''}" data-id="${esc(i.id)}"><button class="ck ${esc(i.status||'')}" data-act="ck" aria-label="Gotovo"><span>${i.status==='gotovo'?'✓':i.status==='gotovo_kao'?'≈':''}</span></button><button class="tx" data-act="ed">${loc}${i.veza&&items.some(x=>x.veza===i.veza&&x.id!==i.id)?'<span class="dupb" title="Kopija">⧉</span>':''}${paraOf(i).length?'<span class="parb" title="Radi se paralelno">∥</span>':''}<span class="t">${fmt(i.tekst||'')}</span><span class="ic">${ic}</span>${rok}</button></li>`}
+  return `<li class="it ${novo(i)?'nov':''} ${i.status?'done':''} ${o.pauza?'pz':''}" data-id="${esc(i.id)}"><button class="ck ${esc(i.status||'')}" data-act="ck" aria-label="Gotovo"><span>${i.status==='gotovo'?'✓':i.status==='gotovo_kao'?'≈':''}</span></button><button class="tx" data-act="ed">${loc}${i.veza&&items.some(x=>x.veza===i.veza&&x.id!==i.id)?'<span class="dupb" title="Kopija">⧉</span>':''}<span class="t">${fmt(i.tekst||'')}</span><span class="ic">${ic}</span>${rok}</button></li>`}
 function listHTML(arr,showList,lista){
   let g=null,h='';const a=vis(arr);
   for(const i of a)h+=itemHTML(i,showList);
@@ -574,7 +574,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava']];
-const VER='v403';
+const VER='v404';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
