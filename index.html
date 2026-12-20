@@ -574,7 +574,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava']];
-const VER='v401';
+const VER='v402';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -775,7 +775,7 @@ function chatAfter(){paintChatBadge();let b=$('#chatbar');const on=view==='chat'
       let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){try{bm=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(f)})}catch(x){res(f);return}}
       const bw=bm.width||bm.naturalWidth,bh=bm.height||bm.naturalHeight,sc=Math.min(1,1600/Math.max(bw,bh)),W=Math.round(bw*sc),H=Math.round(bh*sc);
       const ov=document.createElement('div');ov.id='fedit';
-      ov.innerHTML='<div class="fe_t"><button type="button" data-tl="pen" class="on">✏️ Olovka</button><button type="button" data-tl="txt">T Tekst</button><span class="fe_c"><i data-c="#e5251c" style="background:#e5251c" class="on"></i><i data-c="#ffd400" style="background:#ffd400"></i><i data-c="#ffffff" style="background:#fff"></i><i data-c="#111111" style="background:#111"></i></span><button type="button" id="fe_u">↶</button></div><div class="fe_t fe_t2"><button type="button" data-pw="0.6">Tanko</button><button type="button" data-pw="1" class="on">Srednje</button><button type="button" data-pw="1.8">Debelo</button><button type="button" data-ts="-1">A−</button><button type="button" data-ts="1">A+</button><button type="button" data-rot="-1">↺</button><button type="button" data-rot="1">↻</button></div><div class="fe_in" hidden><input id="fe_i" type="text" placeholder="Upiši tekst pa dodirni sliku" autocomplete="off"></div><div class="fe_w"><canvas id="fe_cv"></canvas></div><div class="fe_b"><button type="button" class="btn bxz bico" id="fe_x" aria-label="Zatvori">✕</button><button type="button" class="btn spremi" id="fe_ok">Gotovo</button></div>';
+      ov.innerHTML='<div class="fe_t"><button type="button" data-tl="pen" class="on">✏️ Olovka</button><button type="button" data-tl="txt">T Tekst</button><span class="fe_c"><i data-c="#e5251c" style="background:#e5251c" class="on"></i><i data-c="#ffd400" style="background:#ffd400"></i><i data-c="#ffffff" style="background:#fff"></i><i data-c="#111111" style="background:#111"></i></span><button type="button" id="fe_u">↶</button></div><div class="fe_t fe_t2"><button type="button" data-rot="-1">↺</button><button type="button" data-rot="1">↻</button></div><div class="fe_in" hidden><input id="fe_i" type="text" placeholder="Upiši tekst pa dodirni sliku" autocomplete="off"></div><div class="fe_w"><canvas id="fe_cv"></canvas></div><div class="fe_b"><button type="button" class="btn bxz bico" id="fe_x" aria-label="Zatvori">✕</button><button type="button" class="btn spremi" id="fe_ok">Gotovo</button></div>';
       document.body.appendChild(ov);const cv=ov.querySelector('#fe_cv'),g=cv.getContext('2d');cv.width=W;cv.height=H;
       let tool='pen',col='#e5251c',strokes=[],texts=[],cur=null,mv=null,pw=1,sel=-1;const lw=()=>Math.max(4,W*.009)*pw,fs=()=>Math.round(W*.05);
       const draw=()=>{g.clearRect(0,0,W,H);g.drawImage(bm,0,0,W,H);g.lineCap='round';g.lineJoin='round';for(const s of strokes){g.strokeStyle=s.c;g.lineWidth=s.w;g.beginPath();s.p.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));if(s.p.length===1)g.lineTo(s.p[0][0]+.1,s.p[0][1]);g.stroke()}
@@ -787,11 +787,19 @@ function chatAfter(){paintChatBadge();let b=$('#chatbar');const on=view==='chat'
       const hist=[];
       ov.querySelector('.fe_t2').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pw){pw=+b.dataset.pw;ov.querySelectorAll('[data-pw]').forEach(x=>x.classList.toggle('on',x===b));return}const t=texts[sel];if(!t)return;if(b.dataset.ts)t.s=Math.min(5,Math.max(.3,(t.s||1)*(+b.dataset.ts>0?1.25:.8)));else if(b.dataset.rot)t.a=(t.a||0)+(+b.dataset.rot)*Math.PI/12;draw()};
       cv.style.touchAction='none';
-      cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const p=pos(e);
+      const P=new Map();let lpT=null,lp0=null,gest=-1,gs=null;const dd=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);const lpCancel=()=>{clearTimeout(lpT);lpT=null};
+      cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const p=pos(e);P.set(e.pointerId,p);
+        if(P.size===2&&gest>=0&&texts[gest]){const [a,b]=[...P.values()];gs={d:dd(a,b)||1,ang:Math.atan2(b[1]-a[1],b[0]-a[0]),s:texts[gest].s||1,a0:texts[gest].a||0};lpCancel();if(cur){strokes.pop();hist.pop();cur=null}mv=null;return}
+        if(P.size>1)return;
+        lpCancel();lp0=p;const hk=hit(p);
+        if(hk>=0){lpT=setTimeout(()=>{lpT=null;if(P.size===1){gest=hk;sel=hk;draw();if(navigator.vibrate)navigator.vibrate(30)}},500)}
         if(tool==='pen'){cur={c:col,w:lw(),p:[p]};strokes.push(cur);hist.push('s');draw()}
-        else{const k=hit(p);if(k>=0){sel=k;mv={k,dx:texts[k].x-p[0],dy:texts[k].y-p[1]};draw()}else if(inp.value.trim()){texts.push({t:inp.value.trim(),x:p[0],y:p[1],c:col,s:1,a:0});hist.push('t');sel=texts.length-1;mv={k:sel,dx:0,dy:0};inp.value='';draw()}else{sel=-1;draw()}}};
-      cv.onpointermove=e=>{if(cur){cur.p.push(pos(e));draw()}else if(mv){const p=pos(e);texts[mv.k].x=p[0]+mv.dx;texts[mv.k].y=p[1]+mv.dy;draw()}};
-      cv.onpointerup=cv.onpointercancel=()=>{cur=null;mv=null};
+        else{if(hk>=0){sel=hk;mv={k:hk,dx:texts[hk].x-p[0],dy:texts[hk].y-p[1]};draw()}else if(inp.value.trim()){texts.push({t:inp.value.trim(),x:p[0],y:p[1],c:col,s:1,a:0});hist.push('t');sel=texts.length-1;mv={k:sel,dx:0,dy:0};inp.value='';draw()}else{sel=-1;draw()}}};
+      cv.onpointermove=e=>{const p=pos(e);if(P.has(e.pointerId))P.set(e.pointerId,p);
+        if(gs&&P.size>=2&&texts[gest]){const [a,b]=[...P.values()],t=texts[gest];t.s=Math.min(5,Math.max(.3,gs.s*dd(a,b)/gs.d));t.a=gs.a0+(Math.atan2(b[1]-a[1],b[0]-a[0])-gs.ang);draw();return}
+        if(lpT&&lp0&&dd(lp0,p)>10)lpCancel();
+        if(cur){cur.p.push(p);draw()}else if(mv){texts[mv.k].x=p[0]+mv.dx;texts[mv.k].y=p[1]+mv.dy;draw()}};
+      cv.onpointerup=cv.onpointercancel=e=>{P.delete(e.pointerId);lpCancel();if(P.size<2)gs=null;if(P.size===0){gest=-1}cur=null;mv=null};
       ov.querySelector('#fe_u').onclick=()=>{const h=hist.pop();if(h==='s')strokes.pop();else if(h==='t')texts.pop();draw()};
       const done=v=>{ov.remove();res(v)};
       ov.querySelector('#fe_x').onclick=()=>done(null);
