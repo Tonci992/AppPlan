@@ -569,7 +569,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v389';
+const VER='v390';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -749,6 +749,7 @@ function chatAfter(){paintChatBadge();let b=$('#chatbar');const on=view==='chat'
   if(!b){if(!on)return;b=document.createElement('div');b.id='chatbar';b.innerHTML='<div id="cment" hidden></div><input type="file" id="cf" accept="image/*" multiple hidden><input type="file" id="cfc" accept="image/*" capture="environment" hidden><div class="cpill"><button type="button" id="cat" aria-label="Naglasi osobu">@</button><textarea id="cin" rows="1" placeholder="Poruka"></textarea><button type="button" id="cmic" data-mic="cin" aria-label="Govori" hidden>🎤</button><button type="button" id="cfg" aria-label="Galerija">📎</button><button type="button" id="cfb" aria-label="Kamera">📷</button></div><button type="button" id="csend" aria-label="Pošalji">➤</button>';document.body.appendChild(b);
     const send=async()=>{const t=$('#cin').value.trim();if(!t)return;$('#cin').value='';$('#cment').hidden=true;$('#cin').style.height='';await chatPosalji(t)};
     $('#csend').onclick=()=>{if(micOn)micStop();send()};if(dict)$('#cmic').hidden=false;$('#cmic').onclick=()=>micClick($('#cmic'));$('#cin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();send()}});
+    $('#cin').addEventListener('paste',async e=>{const cd=e.clipboardData;if(!cd)return;const fs=[...(cd.files||[])].filter(f=>/^image\//.test(f.type));if(!fs.length)return;e.preventDefault();let t=$('#cin').value.trim();$('#cin').value='';$('#cin').style.height='';for(const f of fs){await chatPosalji(t,f);t=''}});
     $('#cin').addEventListener('input',e=>{const t=e.target;t.style.height='';t.style.height=Math.min(140,t.scrollHeight)+'px'});
     $('#csend').addEventListener('pointerdown',e=>e.preventDefault());
     $('#cin').addEventListener('focus',()=>{document.body.classList.add('cfoc');chatAfter();setTimeout(()=>scrollTo(0,document.body.scrollHeight),250)});$('#cin').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('#cin')){document.body.classList.remove('cfoc');chatAfter()}},150));
