@@ -317,6 +317,7 @@ td.zk{position:relative}.zk::after{content:'';position:absolute;left:50%;top:50%
 .top nav a.on,html.tm .top nav a.on,html.tc .top nav a.on,html.tz .top nav a.on,html.tgr .top nav a.on{background:none!important;box-shadow:none!important;color:#fff!important;border-bottom:3px solid var(--acc)!important}
 body,html.tm body,html.tc body{padding-bottom:16px!important}body.vchat{padding-bottom:0!important}
 .acts.e3>button{min-height:35px;padding:8px 12px}.acts.e3>.bico{font-size:18px!important}.btn.spremi{padding:13px;font-size:16px}
+#fedit{position:fixed;inset:0;z-index:90;background:#0b0d0f;display:flex;flex-direction:column;color:#fff}#fedit .fe_t{display:flex;gap:8px;align-items:center;padding:8px;flex-wrap:wrap}#fedit .fe_t button{min-height:38px;padding:4px 12px;border-radius:10px;border:1px solid #ffffff40;background:#ffffff14;color:#fff;font-weight:700;font-size:15px}#fedit .fe_t button.on{background:#fff;color:#111}#fedit .fe_c{display:flex;gap:8px;margin:0 6px}#fedit .fe_c i{width:30px;height:30px;border-radius:50%;border:3px solid #ffffff55;display:block}#fedit .fe_c i.on{border-color:#fff;box-shadow:0 0 0 2px #fff}#fedit .fe_in{padding:0 8px 6px}#fedit .fe_in input{width:100%;box-sizing:border-box;padding:8px 12px;border-radius:10px;border:0;font-size:16px;color:#111}#fedit .fe_w{flex:1;min-height:0;display:grid;place-items:center;padding:4px}#fedit canvas{max-width:100%;max-height:100%;width:auto;height:auto;touch-action:none;border-radius:6px}#fedit .fe_b{display:flex;gap:10px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}#fedit .fe_b #fe_x{flex:0 0 70px;min-height:35px}#fedit .fe_b .spremi{flex:1;margin:0}
 </style>
 </head>
 <body>
@@ -570,7 +571,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila']];
-const VER='v393';
+const VER='v394';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -752,7 +753,32 @@ function chatAfter(){paintChatBadge();let b=$('#chatbar');const on=view==='chat'
     $('#cpv').onclick=e=>{const b=e.target.closest('[data-px]');if(!b)return;const p=pend.splice(+b.dataset.px,1)[0];try{URL.revokeObjectURL(p.u)}catch(x){}pvPaint()};
     const send=async()=>{const t=$('#cin').value.trim();if(!t&&!pend.length)return;const P=pend;pend=[];pvPaint();$('#cin').value='';$('#cment').hidden=true;$('#cin').style.height='';if(!P.length){await chatPosalji(t);return}let tt=t;for(const p of P){await chatPosalji(tt,p.f);tt='';try{URL.revokeObjectURL(p.u)}catch(x){}}};
     $('#csend').onclick=()=>{if(micOn)micStop();send()};if(dict)$('#cmic').hidden=false;$('#cmic').onclick=()=>micClick($('#cmic'));$('#cin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();send()}});
-    $('#cin').addEventListener('paste',async e=>{const cd=e.clipboardData;if(!cd)return;const fs=[...(cd.files||[])].filter(f=>/^image\//.test(f.type));if(!fs.length)return;e.preventDefault();for(const f of fs)pend.push({f,u:URL.createObjectURL(f)});pvPaint()});
+        const fotoUredi=f=>new Promise(async res=>{
+      let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){try{bm=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(f)})}catch(x){res(f);return}}
+      const bw=bm.width||bm.naturalWidth,bh=bm.height||bm.naturalHeight,sc=Math.min(1,1600/Math.max(bw,bh)),W=Math.round(bw*sc),H=Math.round(bh*sc);
+      const ov=document.createElement('div');ov.id='fedit';
+      ov.innerHTML='<div class="fe_t"><button type="button" data-tl="pen" class="on">✏️ Olovka</button><button type="button" data-tl="txt">T Tekst</button><span class="fe_c"><i data-c="#e5251c" style="background:#e5251c" class="on"></i><i data-c="#ffd400" style="background:#ffd400"></i><i data-c="#ffffff" style="background:#fff"></i><i data-c="#111111" style="background:#111"></i></span><button type="button" id="fe_u">↶</button></div><div class="fe_in" hidden><input id="fe_i" type="text" placeholder="Upiši tekst pa dodirni sliku" autocomplete="off"></div><div class="fe_w"><canvas id="fe_cv"></canvas></div><div class="fe_b"><button type="button" class="btn bxz bico" id="fe_x" aria-label="Zatvori">✕</button><button type="button" class="btn spremi" id="fe_ok">Gotovo</button></div>';
+      document.body.appendChild(ov);const cv=ov.querySelector('#fe_cv'),g=cv.getContext('2d');cv.width=W;cv.height=H;
+      let tool='pen',col='#e5251c',strokes=[],texts=[],cur=null,mv=null;const lw=()=>Math.max(4,W*.009),fs=()=>Math.round(W*.05);
+      const draw=()=>{g.clearRect(0,0,W,H);g.drawImage(bm,0,0,W,H);g.lineCap='round';g.lineJoin='round';for(const s of strokes){g.strokeStyle=s.c;g.lineWidth=s.w;g.beginPath();s.p.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));if(s.p.length===1)g.lineTo(s.p[0][0]+.1,s.p[0][1]);g.stroke()}
+        g.textBaseline='middle';g.textAlign='center';g.font='800 '+fs()+'px Barlow,Arial,sans-serif';g.lineJoin='round';for(const t of texts){g.lineWidth=fs()*.14;g.strokeStyle=t.c==='#111111'||t.c==='#e5251c'?'#ffffffcc':'#000000cc';g.strokeText(t.t,t.x,t.y);g.fillStyle=t.c;g.fillText(t.t,t.x,t.y)}};
+      draw();const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+      const hit=p=>{g.font='800 '+fs()+'px Barlow,Arial,sans-serif';for(let k=texts.length-1;k>=0;k--){const t=texts[k],w=g.measureText(t.t).width/2+fs()*.3,h=fs()*.7;if(Math.abs(p[0]-t.x)<w&&Math.abs(p[1]-t.y)<h)return k}return -1};
+      const inb=ov.querySelector('.fe_in'),inp=ov.querySelector('#fe_i');
+      ov.querySelector('.fe_t').onclick=e=>{const b=e.target.closest('[data-tl]'),c=e.target.closest('[data-c]');if(b){tool=b.dataset.tl;ov.querySelectorAll('[data-tl]').forEach(x=>x.classList.toggle('on',x===b));inb.hidden=tool!=='txt';if(tool==='txt')inp.focus()}if(c){col=c.dataset.c;ov.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===c))}};
+      const hist=[];
+      cv.style.touchAction='none';
+      cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const p=pos(e);
+        if(tool==='pen'){cur={c:col,w:lw(),p:[p]};strokes.push(cur);hist.push('s');draw()}
+        else{const k=hit(p);if(k>=0){mv={k,dx:texts[k].x-p[0],dy:texts[k].y-p[1]}}else if(inp.value.trim()){texts.push({t:inp.value.trim(),x:p[0],y:p[1],c:col});hist.push('t');mv={k:texts.length-1,dx:0,dy:0};inp.value='';draw()}}};
+      cv.onpointermove=e=>{if(cur){cur.p.push(pos(e));draw()}else if(mv){const p=pos(e);texts[mv.k].x=p[0]+mv.dx;texts[mv.k].y=p[1]+mv.dy;draw()}};
+      cv.onpointerup=cv.onpointercancel=()=>{cur=null;mv=null};
+      ov.querySelector('#fe_u').onclick=()=>{const h=hist.pop();if(h==='s')strokes.pop();else if(h==='t')texts.pop();draw()};
+      const done=v=>{ov.remove();res(v)};
+      ov.querySelector('#fe_x').onclick=()=>done(null);
+      ov.querySelector('#fe_ok').onclick=()=>{if(!strokes.length&&!texts.length){done(f);return}cv.toBlob(b=>done(b?new File([b],'foto.jpg',{type:'image/jpeg'}):f),'image/jpeg',.88)}
+    });
+    $('#cin').addEventListener('paste',async e=>{const cd=e.clipboardData;if(!cd)return;const fs=[...(cd.files||[])].filter(f=>/^image\//.test(f.type));if(!fs.length)return;e.preventDefault();for(const f of fs){const r=await fotoUredi(f);if(r)pend.push({f:r,u:URL.createObjectURL(r)})}pvPaint()});
     $('#cin').addEventListener('input',e=>{const t=e.target;t.style.height='';t.style.height=Math.min(140,t.scrollHeight)+'px'});
     $('#csend').addEventListener('pointerdown',e=>e.preventDefault());
     $('#cin').addEventListener('focus',()=>{document.body.classList.add('cfoc');chatAfter();setTimeout(()=>scrollTo(0,document.body.scrollHeight),250)});$('#cin').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('#cin')){document.body.classList.remove('cfoc');chatAfter()}},150));
@@ -761,7 +787,7 @@ function chatAfter(){paintChatBadge();let b=$('#chatbar');const on=view==='chat'
     $('#cin').addEventListener('input',menU);$('#cin').addEventListener('click',menU);
     $('#cat').addEventListener('pointerdown',e=>e.preventDefault());$('#cat').onclick=()=>{const t=$('#cin'),p=t.selectionEnd??t.value.length,pre=t.value.slice(0,p);const ins=(pre&&!/\s$/.test(pre)?' ':'')+'@';t.value=pre+ins+t.value.slice(p);t.focus();t.selectionStart=t.selectionEnd=p+ins.length;menU()};
     $('#cment').addEventListener('pointerdown',e=>e.preventDefault());$('#cment').onclick=e=>{const x=e.target.closest('[data-men]');if(!x)return;const t=$('#cin'),p=t.selectionEnd,pre=t.value.slice(0,p).replace(/@([A-Za-zČĆŽŠĐčćžšđ]*)$/,'@'+x.dataset.men+' ');t.value=pre+t.value.slice(p);t.focus();t.selectionStart=t.selectionEnd=pre.length;$('#cment').hidden=true};
-    $('#cf').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let t=$('#cin').value.trim();$('#cin').value='';for(const f of fs){await chatPosalji(t,f);t=''}}}
+    $('#cf').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs){const r=await fotoUredi(f);if(r)pend.push({f:r,u:URL.createObjectURL(r)})}pvPaint()}}
   b.hidden=!on;if(!on){chatPrev=view+(chatKan||'');return}
   $('#cat').hidden=chatKan!=='svi';
   const nav=$('#nav'),r=nav&&nav.getBoundingClientRect(),z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;b.style.bottom=(document.body.classList.contains('cfoc')?0:(r&&r.top>innerHeight/2?Math.max(0,innerHeight-r.top)/z:0))+'px';
