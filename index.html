@@ -85,7 +85,8 @@ ul{list-style:none;margin:0;padding:0}
 .done .t{text-decoration:line-through;color:var(--mute)}
 .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px;font-size:12px;align-items:center}
 .pct{flex:none;font-size:13px;font-weight:700;color:#2a9d4b;min-width:34px;text-align:right}.rok{flex:none;background:#ff5f1f;color:#fff;border-radius:6px;padding:3px 8px;font-size:14px;font-weight:800;white-space:nowrap;box-shadow:0 0 0 2px #ff5f1f55}.rok.no{display:none}.rok.now{background:#ff5f1f;color:#fff;box-shadow:0 0 0 3px #ffb38a}.rok.late{background:#d7261e;color:#fff}.rok.d1{background:#f59e0b;color:#fff;box-shadow:none}.rok.d23{background:#facc15;color:#3a2f00;box-shadow:none}.rok.d47{background:#2a9d4b;color:#fff;box-shadow:none}.rok.far{background:#6a7075;color:#fff;box-shadow:none}
-.ic{flex:none;font-size:13px}.loc{flex:none;background:var(--c);color:var(--hc);border-radius:5px;padding:1px 6px;font-size:12px;font-weight:600;outline:1px solid #0000001a}
+.ic{flex:none;font-size:13px}.nlo{flex:none;width:16px;height:16px;border-radius:50%;background:#16a34a;margin-right:8px;align-self:center}
+.loc{flex:none;background:var(--c);color:var(--hc);border-radius:5px;padding:1px 6px;font-size:12px;font-weight:600;outline:1px solid #0000001a}
 .rt{color:var(--mute)}.rt b{color:var(--ink);font-weight:600}.rt s{opacity:.7}
 .who{color:var(--mute);font-size:12px}
 .lc{border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--mute);white-space:nowrap}
@@ -440,9 +441,10 @@ let avIk=false;
 function itemHTML(i,showList){
   const o=i.oznake||{},G=(c,k)=>c?`<span data-go="${k}">${c}</span>`:'',ic=(i.placeno?'💶':'')+G(avIk&&!zakl('avans')&&i.avans&&i.avans.st?(i.avans.st==='placen'?'💶✓':'💶⏳'):'','av')+G((i.napomena||'').trim()?'✏️':'','nap')+G(i.nalog?'📄':'','nal')+G(nestL(i).length?'✂️':'','nest')+G((o.nalog?'📐':'')+(o.upitno?'❓':'')+(o.pauza?'📌':'')+(o.snajper?SNJ:''),'oz');
   const m=showList?ST.find(x=>x.id===i.lista):null;
-  const loc=showList?`<span class="loc" style="--c:${m?m.c:'#6a7075'};--hc:${tint(m?m.c:'#6a7075')}">${esc(listName(i.lista).replace(' – čeka raspored',' ?'))}</span>`:'';
+  const nlo=novo(i)&&i.zadnji&&String(i.zadnji.a||'').startsWith('prebacio na ')?'<span class="nlo" title="Novo u ovoj grupi"></span>':'';
+  const loc=showList&&i.lista!=='raspored'?`<span class="loc" style="--c:${m?m.c:'#6a7075'};--hc:${tint(m?m.c:'#6a7075')}">${esc(listName(i.lista).replace(' – čeka raspored',' ?'))}</span>`:'';
   const rok=i.rok?`<span class="rok ${rokCls(i)}" data-go="rok">${esc(rokLabel(i))}</span>`:'<span class="rok no"></span>';
-  return `<li class="it ${novo(i)?'nov':''} ${i.status?'done':''} ${o.pauza?'pz':''}" data-id="${esc(i.id)}"><button class="ck ${esc(i.status||'')}" data-act="ck" aria-label="Gotovo"><span>${i.status==='gotovo'?'✓':i.status==='gotovo_kao'?'≈':''}</span></button><button class="tx" data-act="ed">${loc}${i.veza&&items.some(x=>x.veza===i.veza&&x.id!==i.id)?'<span class="dupb" title="Kopija">⧉</span>':''}<span class="t">${fmt(i.tekst||'')}</span><span class="ic">${ic}</span>${rok}</button></li>`}
+  return `<li class="it ${novo(i)?'nov':''} ${i.status?'done':''} ${o.pauza?'pz':''}" data-id="${esc(i.id)}"><button class="ck ${esc(i.status||'')}" data-act="ck" aria-label="Gotovo"><span>${i.status==='gotovo'?'✓':i.status==='gotovo_kao'?'≈':''}</span></button><button class="tx" data-act="ed">${nlo}${loc}${i.veza&&items.some(x=>x.veza===i.veza&&x.id!==i.id)?'<span class="dupb" title="Kopija">⧉</span>':''}<span class="t">${fmt(i.tekst||'')}</span><span class="ic">${ic}</span>${rok}</button></li>`}
 function listHTML(arr,showList,lista){
   let g=null,h='';const a=vis(arr);
   for(const i of a)h+=itemHTML(i,showList);
@@ -574,7 +576,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava']];
-const VER='v407';
+const VER='v408';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
