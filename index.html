@@ -576,7 +576,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava']];
-const VER='v410';
+const VER='v411';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -791,7 +791,7 @@ function chatAfter(){paintChatBadge();let b=$('#chatbar');const on=view==='chat'
       cv.style.touchAction='none';
       const P=new Map();let lpT=null,lp0=null,gest=-1,gs=null;const dd=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);const lpCancel=()=>{clearTimeout(lpT);lpT=null};
       cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const p=pos(e);P.set(e.pointerId,p);
-        if(P.size===2&&gest>=0&&texts[gest]){const [a,b]=[...P.values()];gs={d:dd(a,b)||1,ang:Math.atan2(b[1]-a[1],b[0]-a[0]),s:texts[gest].s||1,a0:texts[gest].a||0};lpCancel();if(cur){strokes.pop();hist.pop();cur=null}mv=null;return}
+        if(P.size===2){const [a,b]=[...P.values()];const k2=gest>=0?gest:hit(a);if(k2>=0&&texts[k2]){gest=k2;sel=k2;gs={d:dd(a,b)||1,ang:Math.atan2(b[1]-a[1],b[0]-a[0]),s:texts[k2].s||1,a0:texts[k2].a||0};lpCancel();if(cur){strokes.pop();hist.pop();cur=null}mv=null;draw();return}}
         if(P.size>1)return;
         lpCancel();lp0=p;const hk=hit(p);
         if(hk>=0){lpT=setTimeout(()=>{lpT=null;if(P.size===1){gest=hk;sel=hk;draw();if(navigator.vibrate)navigator.vibrate(30)}},500)}
