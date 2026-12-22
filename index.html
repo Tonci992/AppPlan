@@ -579,7 +579,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava']];
-const VER='v416';
+const VER='v417';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -797,14 +797,14 @@ function chatAfter(){paintChatBadge();let b=$('#chatbar');const on=view==='chat'
         if(P.size===2){const [a,b]=[...P.values()];const k2=gest>=0?gest:hit(a);if(k2>=0&&texts[k2]){gest=k2;sel=k2;gs={d:dd(a,b)||1,ang:Math.atan2(b[1]-a[1],b[0]-a[0]),s:texts[k2].s||1,a0:texts[k2].a||0};lpCancel();if(cur){strokes.pop();hist.pop();cur=null}mv=null;draw();return}}
         if(P.size>1)return;
         lpCancel();lp0=p;const hk=hit(p);
-        if(hk>=0){lpT=setTimeout(()=>{lpT=null;if(P.size===1){gest=hk;sel=hk;draw();if(navigator.vibrate)navigator.vibrate(30)}},500)}
+        if(hk>=0){lpT=setTimeout(()=>{lpT=null;gest=hk;sel=hk;draw();if(navigator.vibrate)navigator.vibrate(30)},500)}
         if(tool==='pen'){cur={c:col,w:lw(),p:[p]};strokes.push(cur);hist.push('s');draw()}
         else{if(hk>=0){sel=hk;inp.value=texts[hk].t;mv={k:hk,dx:texts[hk].x-p[0],dy:texts[hk].y-p[1]};draw()}else{sel=-1;draw()}}};
       cv.onpointermove=e=>{const p=pos(e);if(P.has(e.pointerId))P.set(e.pointerId,p);
         if(gs&&P.size>=2&&texts[gest]){const [a,b]=[...P.values()],t=texts[gest];t.s=Math.min(5,Math.max(.3,gs.s*dd(a,b)/gs.d));t.a=gs.a0+(Math.atan2(b[1]-a[1],b[0]-a[0])-gs.ang);draw();return}
         if(lpT&&lp0&&dd(lp0,p)>10)lpCancel();
         if(cur){cur.p.push(p);draw()}else if(mv){texts[mv.k].x=p[0]+mv.dx;texts[mv.k].y=p[1]+mv.dy;draw()}};
-      cv.onpointerup=cv.onpointercancel=e=>{P.delete(e.pointerId);lpCancel();if(P.size<2)gs=null;if(P.size===0){gest=-1}cur=null;mv=null};
+      cv.onpointerup=e=>{P.delete(e.pointerId);lpCancel();if(P.size<2)gs=null;if(P.size===0){gest=-1}cur=null;mv=null};cv.onpointercancel=e=>{P.delete(e.pointerId);if(P.size<2)gs=null;cur=null;mv=null};cv.oncontextmenu=e=>e.preventDefault();ov.addEventListener('contextmenu',e=>e.preventDefault());ov.style.touchAction='none';
       ov.querySelector('#fe_u').onclick=()=>{const h=hist.pop();if(h==='s')strokes.pop();else if(h==='t')texts.pop();draw()};
       const done=v=>{ov.remove();res(v)};
       ov.querySelector('#fe_x').onclick=()=>done(null);
