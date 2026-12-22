@@ -361,7 +361,7 @@ const LOGO={mitsubishi:'<span class="lgo" aria-hidden="true"><svg viewBox="-19 -
  man:'<span class="lgo man" aria-hidden="true">MAN</span><span class="vh">MAN</span>'};
 const PH=[{id:'f1',n:'Gater',m:['gater','lama']},{id:'f2',n:'Ploha',m:['miranda','minali']},{id:'f3',n:'Rezanje',m:['plava','crvena','zuta','zelena','poprecna']},{id:'f4',n:'Obrada',m:['reflerica','linija','klesarija','pjeskarenje']},{id:'dostava',n:'Dostava',m:['mitsubishi','man']},{id:'montaza',n:'Montaža',m:['mon-dejan','mon-danko','mon-adrijano','mon-aleksandar','mon-ivan','mon-mogorovic','mon-edo','mon-dean','mon-nikola','mon-sasa','mon-kristijan','mon-mauricio','mon-david','mon-jakus','mon-luka','mon-lakoseljac','mon-roso','mon-erceg']},{id:'f5',n:'Račun',m:['nap-maja','nap-tonci','f5-kiks','f5-placeno']}];
 const PHI=[{id:'f0',n:'Nabava – blokovi'},...PH.map(p=>({id:p.id,n:p.m.length?p.n+' – čeka raspored':p.n}))];
-const PHS=[{id:'izmjeri',n:'Izmjeri sastanak',m:[]},{id:'ponuda',n:'PONUDA',m:[]},{id:'pon-potvrdeno',n:'POTVRĐENO',m:[]},{id:'ncng',n:'Nalog',m:[]},...PH.flatMap(x=>x.id==='dostava'?[{id:'naplata',n:'Naplata',m:[]},x]:[x])];
+const PHS=[{id:'izmjeri',n:'IZMJERI',m:[]},{id:'ponuda',n:'PONUDA',m:[]},{id:'pon-potvrdeno',n:'POTVRĐENO',m:[]},{id:'ncng',n:'Nalog',m:[]},...PH.flatMap(x=>x.id==='dostava'?[{id:'naplata',n:'Naplata',m:[]},x]:[x])];
 const nabMala=(l,t)=>{t=String(t||'');return NAB.some(x=>x[0]===l)&&t!==t.toLocaleUpperCase('hr')?t.toLocaleLowerCase('hr'):t};
 const NAB=[['f0','Blokovi','+ upiši blok'],['f0-ploce','Ploče','+ upiši ploče'],['f0-repro','Potrošno','+ upiši potrošno'],['f0-naruceno','Naručeno','']];
 function pkMerge(a){let out='',buf=null,cg=null;const fl=()=>{if(buf){out+=`<div class="pk"><div class="pkg">${buf.b.join('')}</div></div>`;buf=null}};
@@ -411,7 +411,7 @@ function toastMsg(t){const n=document.createElement('div');n.className='toastm';
 let items=[],cfg={radnici:{}},db=null,canWrite=true,q='',hideDone=true,me='',person='jura',personSet=false,uid=null,users={},deleted=[],asked=false,view='strojevi',ready=false;
 const norm=s=>String(s||'').toLowerCase().replace(/đ/g,'d').normalize('NFD').replace(/[̀-ͯ]/g,'');
 const byRed=(a,b)=>(a.red||0)-(b.red||0);
-const listName=id=>(ST.find(x=>x.id===id)||PHI.find(x=>x.id===id)||LJ.find(x=>x.id===id)||NAL.find(x=>x.id===id)||POP.find(x=>x.id===id)||{n:{'f0-ploce':'Nabava – ploče','f0-repro':'Nabava – potrošno','f0-naruceno':'Nabava – naručeno','dost-ok':'Dostavljeno','f5-kiks':'Bez naplate','f5-zatvoreno':'Zatvoreni projekti',pravila:'Pravila',dostava:'Dostava',f5:'Račun',raspored:'Potvrđeno',izmjeri:'Izmjeri sastanak',ncng:'Nalog Tonči','nal-maja':'Nalog Maja','pon-maja':'Ponuda Maja','pon-tonci':'Ponuda Tonči','pon-poslano':'Poslano','pon-potvrdeno':'Potvrđeno','pon-odbijeno':'Odbijeno',naplata:'Naplata',ponuda:'PONUDA',dug:'Dug montera'}[id]||id}).n;
+const listName=id=>(ST.find(x=>x.id===id)||PHI.find(x=>x.id===id)||LJ.find(x=>x.id===id)||NAL.find(x=>x.id===id)||POP.find(x=>x.id===id)||{n:{'f0-ploce':'Nabava – ploče','f0-repro':'Nabava – potrošno','f0-naruceno':'Nabava – naručeno','dost-ok':'Dostavljeno','f5-kiks':'Bez naplate','f5-zatvoreno':'Zatvoreni projekti',pravila:'Pravila',dostava:'Dostava',f5:'Račun',raspored:'Potvrđeno',izmjeri:'IZMJERI',ncng:'Nalog Tonči','nal-maja':'Nalog Maja','pon-maja':'Ponuda Maja','pon-tonci':'Ponuda Tonči','pon-poslano':'Poslano','pon-potvrdeno':'Potvrđeno','pon-odbijeno':'Odbijeno',naplata:'Naplata',ponuda:'PONUDA',dug:'Dug montera'}[id]||id}).n;
 const inList=id=>items.filter(i=>i.lista===id||(!i.status&&paraOf(i).includes(id))).sort(byRed);
 const vis=a=>hideDone?a.filter(i=>!i.status):a;
 function toast(m,undo){const t=$('#toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='Vrati';b.className='undo';b.onclick=async()=>{t.style.display='none';await guard(undo())};t.append(b)}t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',undo?7000:3200)}
@@ -579,7 +579,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava']];
-const VER='v421';
+const VER='v422';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
