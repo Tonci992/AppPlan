@@ -374,6 +374,7 @@ const RAD=[{id:'tonci',n:'Tonči Hrastić'},{id:'maja',n:'Maja Rusac'},{id:'jura
 const LJ=RAD.map(x=>({id:x.id,n:x.n.split(' ')[0]}));
 const DANI=[['pon','pon','Ponedjeljak'],['uto','uto','Utorak'],['sri','sri','Srijeda'],['cet','čet','Četvrtak'],['pet','pet','Petak'],['sub','sub','Subota'],['ned','ned','Nedjelja']];
 const SNJ='<svg class="snj" viewBox="0 0 24 24" aria-label="Snajper" role="img"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.8V9M12 15v7.2M1.8 12H9M15 12h7.2" stroke="currentColor" stroke-width="2"/><path d="M12 9v6M9 12h6M5 11v2M7 11v2M17 11v2M19 11v2M11 17h2M11 19h2" stroke="currentColor" stroke-width="1"/></svg>';
+const NAPL_L=['nap-maja','nap-tonci','f5-kiks','f5-placeno','f5'];const naplRok=l=>NAPL_L.includes(l)?{rok:'',rokTxt:'',rokDat:'',rokSat:''}:{};
 const OZ=[['nalog','📐','Nalog'],['test','🧩','Test'],['upitno','❓','Upitno'],['pauza','📌','Pauza'],['ideja','🚀','Ideja'],['dostava','✈','Dostava'],['snajper',SNJ,'Snajper']];
 const POP=[{id:'bazon',n:'Bažon'},{id:'pop-zovic',n:'Zović'},{id:'pop-tuhtan',n:'Tuhtan'},{id:'pop-menger',n:'Menger'},{id:'pop-srdoc',n:'Srdoč'},{id:'pop-brljafa',n:'Brljafa'},{id:'pop-vodopija',n:'Vodopija'}];
 const NAL=[{id:'nalozi-maja',n:'Gotovi nalozi – Maja'},{id:'nalozi-tonci',n:'Gotovi nalozi – Tonči'}];
@@ -381,7 +382,7 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem('pr_'+k);local
 let drag=null,dragBlock=0,pendingRender=false,mSel=new Set(),lpT=0;
 function lpKx(root,fn){let t=null,x0=0,y0=0,lc=null,ff=false;const c=(force)=>{clearTimeout(t);t=null;if(lc&&(!ff||force)){lc.classList.remove('lpg');lc=null;ff=false}};root.addEventListener('pointerdown',e=>{const td=e.target.closest&&e.target.closest('.kx');if(!td)return;x0=e.clientX;y0=e.clientY;c(true);lc=td;td.classList.add('lpg');t=setTimeout(()=>{t=null;ff=true;lpT=Date.now();fn(td.dataset.k,td.dataset.f)},2000)});root.addEventListener('pointerup',()=>c());root.addEventListener('pointercancel',()=>c());root.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>18)c(true)});root.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.kx'))e.preventDefault()})}
 function paintSel(){for(const li of document.querySelectorAll('#main li.it[data-id]'))li.classList.toggle('izrez',li.dataset.id===clipId);for(const li of document.querySelectorAll('#main li.it[data-id]'))li.classList.toggle('msel',mSel.has(li.dataset.id));let b=$('#msb');if(!mSel.size){if(b)b.hidden=true;return}if(!b){b=document.createElement('div');b.id='msb';document.body.appendChild(b);b.addEventListener('change',e=>{if(e.target.id==='msb_l'&&e.target.value)premjestiSel(e.target.value)});b.addEventListener('click',e=>{if(e.target.id==='msb_x'){mSel.clear();paintSel()}})}b.hidden=false;if(b.dataset.n!==String(mSel.size)){b.dataset.n=mSel.size;b.innerHTML=`<b>${mSel.size} odabrano</b><select id="msb_l"><option value="">Premjesti u…</option>${listOptions('')}</select><button id="msb_x" type="button">✕ Odznači</button>`}}
-async function premjestiSel(nl){const ids=[...mSel];mSel.clear();let r=Date.now();for(const id of ids){const i=items.find(x=>x.id===id);if(!i||i.lista===nl)continue;i.lista=nl;i.red=r++;await guard(ref(id).update({lista:nl,red:i.red,t:Date.now(),...hist(i,'prebacio na '+listName(nl))}))}const b=$('#msb');if(b)b.dataset.n='';paintSel();render()}
+async function premjestiSel(nl){const ids=[...mSel];mSel.clear();let r=Date.now();for(const id of ids){const i=items.find(x=>x.id===id);if(!i||i.lista===nl)continue;i.lista=nl;i.red=r++;await guard(ref(id).update({lista:nl,red:i.red,t:Date.now(),...naplRok(nl),...hist(i,'prebacio na '+listName(nl))}))}const b=$('#msb');if(b)b.dataset.n='';paintSel();render()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&mSel.size){mSel.clear();paintSel()}});
 let dict=null,micB=null,micT=null,micBase='',micOn=false;
 function wsr(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;let r=null;const fp=[],ff=[],fs=[];const st=x=>fs.forEach(f=>f(x));
@@ -576,7 +577,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava']];
-const VER='v412';
+const VER='v413';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1056,7 +1057,7 @@ let clipId=null,izrezi=()=>{};
   const end=async()=>{if(!drag)return;clearTimeout(drag.t);clearTimeout(drag.ct);clearTimeout(drag.tt);const d=drag;drag=null;if(!d.on)return;d.li.classList.remove('drg');dragBlock=Date.now();if(!M.contains(d.li)&&!d.tile){d.li.remove();pendingRender=false;render();return}
     const id=d.li.dataset.id,i=items.find(x=>x.id===id);const sec=d.li.closest('section');let nl=null;
     if(d.tile&&mSel.has(id)&&mSel.size>1){d.tile.classList.remove('dropT');pendingRender=false;await premjestiSel(d.tile.dataset.ph);return}
-    if(d.tile){d.tile.classList.remove('dropT');const np=d.tile.dataset.ph;if(i&&np&&np!==i.lista){i.lista=np;i.red=Date.now();await guard(ref(id).update({lista:np,red:i.red,t:Date.now(),...hist(i,'prebacio na '+listName(np))}))}pendingRender=false;render();return}
+    if(d.tile){d.tile.classList.remove('dropT');const np=d.tile.dataset.ph;if(i&&np&&np!==i.lista){i.lista=np;i.red=Date.now();await guard(ref(id).update({lista:np,red:i.red,t:Date.now(),...naplRok(np),...hist(i,'prebacio na '+listName(np))}))}pendingRender=false;render();return}
     if(i&&sec&&sec!==d.sec0&&sec.dataset.drop){const nb=[d.li.previousElementSibling,d.li.nextElementSibling].map(e=>e&&e.dataset&&e.dataset.id&&items.find(x=>x.id===e.dataset.id)).find(Boolean);const sd=sec.dataset.drop;nl=sd.startsWith('__')?sd:nb?nb.lista:sd;if(nl===i.lista&&!(POP.some(p=>p.id===nl)&&(i.status||i.placeno)))nl=null}
     if(i&&nl==='__zatvoreno'){const u={status:'gotovo',lista:'f5-zatvoreno',zatvorenoT:Date.now()};Object.assign(i,u);await guard(ref(id).update({...u,t:Date.now(),...hist(i,'zatvorio projekt')}));pendingRender=false;render();return}
     if(i&&nl&&!nl.startsWith('__')&&i.lista==='f5-zatvoreno'&&i.status){i.status='';await guard(ref(id).update({status:''}))}
@@ -1065,7 +1066,7 @@ let clipId=null,izrezi=()=>{};
     if(i&&nl&&POP.some(p=>p.id===nl)&&(i.status||i.placeno)){i.status='';i.placeno=false;if(nl===i.lista){await guard(ref(id).update({status:'',placeno:false,t:Date.now(),...hist(i,'vratio u otvoreno')}));pendingRender=false;render();return}await guard(ref(id).update({status:'',placeno:false}))}
     if(i&&nl){const sib=[...d.li.parentNode.querySelectorAll(':scope>li[data-id]')].map(e=>e===d.li?{...i,lista:nl}:items.find(x=>x.id===e.dataset.id)).filter(x=>x&&x.lista===nl);
       const k=sib.findIndex(x=>x.id===id),p=sib[k-1],n=sib[k+1];const r=p&&n?((p.red||0)+(n.red||0))/2:p?(p.red||0)+1000:n?(n.red||0)-1000:Date.now();
-      i.lista=nl;i.red=r;await guard(ref(id).update({lista:nl,red:r,t:Date.now(),...hist(i,'prebacio na '+listName(nl))}))}
+      i.lista=nl;i.red=r;await guard(ref(id).update({lista:nl,red:r,t:Date.now(),...naplRok(nl),...hist(i,'prebacio na '+listName(nl))}))}
     else if(i){const sib=[...d.li.parentNode.querySelectorAll(':scope>li[data-id]')].map(e=>items.find(x=>x.id===e.dataset.id)).filter(x=>x&&x.lista===i.lista);
       const k=sib.findIndex(x=>x.id===id),p=sib[k-1],n=sib[k+1];let r=i.red||0;
       if(p&&n)r=((p.red||0)+(n.red||0))/2;else if(p)r=(p.red||0)+1000;else if(n)r=(n.red||0)-1000;
@@ -1091,7 +1092,7 @@ let clipId=null,izrezi=()=>{};
     else if(sec){const sd=sec.dataset.drop;if(sd&&!sd.startsWith('__'))nl=sd}
     if(!nl){toast('Ovdje se ne može zalijepiti');return}
     if(red===null)red=Math.max(0,...inList(nl).filter(x=>x.id!==i.id).map(x=>x.red||0))+1000;
-    const u={lista:nl,red,...(ng!==null?{grupa:ng}:{}),...(i.lista==='f5-zatvoreno'&&i.status&&nl!=='f5-zatvoreno'?{status:''}:{})};Object.assign(i,u);clipId=null;CB();
+    const u={lista:nl,red,...naplRok(nl),...(ng!==null?{grupa:ng}:{}),...(i.lista==='f5-zatvoreno'&&i.status&&nl!=='f5-zatvoreno'?{status:''}:{})};Object.assign(i,u);clipId=null;CB();
     await guard(ref(i.id).update({...u,t:Date.now(),...hist(i,'zalijepio u '+listName(nl))}));pendingRender=false;render();try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}toast('📋 Zalijepljeno: '+listName(nl))};
   let pz=null;const pzStart=(t,x,y)=>{if(!clipId||!canWrite)return;clearTimeout(pz&&pz.t);pz={x,y,t:setTimeout(()=>{const p=pz;pz=null;if(!p)return;if(drag){clearTimeout(drag.t);clearTimeout(drag.ct);if(drag.li)drag.li.classList.remove('drg');drag=null}dragBlock=Date.now();zalijepi(t)},2000)}};
   const pzMv=(x,y)=>{if(pz&&Math.abs(x-pz.x)+Math.abs(y-pz.y)>12){clearTimeout(pz.t);pz=null}},pzEnd=()=>{if(pz){clearTimeout(pz.t);pz=null}};
@@ -1252,7 +1253,7 @@ function openEditor(id,preset,goAcc){
       if(uvoz&&uvoz.brisi){d.nalog=null;d.materijali=[];d.kvacice=null;d.plavo=null;d.nalogOrig=null;d.nalogVerzije=null}else if(uvoz){d.nalog=uvoz.nalog;d.materijali=uvoz.materijali;d.nalogOrig=uvoz.orig?JSON.stringify(uvoz.orig):null;d.nalogVerzije=null}
       closeSheet();
       const avD=d.avans||null;delete d.avans;const avW=!zakl('avans')&&!i._c&&(avD||i.avans);if(avW)d.avans=null;
-      if(id){if(d.lista!==i.lista)d.red=Date.now();const ch=uvoz?(uvoz.brisi?'obrisao radni nalog':'uvezao radni nalog '+uvoz.nalog.datoteka):d.lista!==i.lista?'prebacio na '+listName(d.lista):d.status!==(i.status||'')?(d.status?'gotovo':'vratio u otvoreno'):'uredio';await guard(ref(id).update({...d,...hist(i,ch)}));const {lista:_l,status:_s,red:_r,gotoviStrojevi:_g,...sh}=d;await syncVeza(i,sh,'uredio (kopija)')}
+      if(id){if(d.lista!==i.lista)d.red=Date.now();const ch=uvoz?(uvoz.brisi?'obrisao radni nalog':'uvezao radni nalog '+uvoz.nalog.datoteka):d.lista!==i.lista?'prebacio na '+listName(d.lista):d.status!==(i.status||'')?(d.status?'gotovo':'vratio u otvoreno'):'uredio';await guard(ref(id).update({...d,...naplRok(d.lista),...hist(i,ch)}));const {lista:_l,status:_s,red:_r,gotoviStrojevi:_g,...sh}=d;await syncVeza(i,sh,'uredio (kopija)')}
       else if(avW&&avD){const nid='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(await guard(db.collection('stavke').doc(nid).set({...d,red:i.red??Date.now(),...hist(null,'dodao')})))await guard(db.collection('novac').doc(nid).set({avans:avD}))}
       else await guard(db.collection('stavke').add({...d,red:i.red??Date.now(),...hist(null,'dodao')}));
       if(id&&avW)await guard(db.collection('novac').doc(id).set({avans:avD}))};
@@ -1691,7 +1692,7 @@ $('#main').addEventListener('click',async e=>{if(Date.now()-dragBlock<500){e.pre
     const ru=punaRuta(i),k=ru.indexOf(i.lista);
     if(!i.status&&k>=0&&k<ru.length-1){const nx=ru[k+1],h=hist(i,'završio '+listName(i.lista)+', poslao na '+listName(nx).replace(' – čeka raspored',''));
       const prev={lista:i.lista,red:i.red,faze:i.faze||[],t:Date.now(),zadnji:stamp('vratio na '+listName(i.lista)),povijest:[...h.povijest,stamp('vratio na '+listName(i.lista))]};
-      if(await guard(ref(id).update({lista:nx,red:Date.now(),t:Date.now(),faze:[...(i.faze||[]),{st:i.lista,...stamp('gotovo')}],...h})))toast('Prebačeno na '+listName(nx),()=>ref(id).update(prev));return}
+      if(await guard(ref(id).update({lista:nx,red:Date.now(),t:Date.now(),...naplRok(nx),faze:[...(i.faze||[]),{st:i.lista,...stamp('gotovo')}],...h})))toast('Prebačeno na '+listName(nx),()=>ref(id).update(prev));return}
     const st=i.status?'':'gotovo',fz=st&&k>=0?{faze:[...(i.faze||[]),{st:i.lista,...stamp('gotovo')}]}:{};
     await guard(ref(id).update({status:st,t:Date.now(),...fz,...hist(i,st?'gotovo':'vratio u otvoreno')}))}
   else if(b.dataset.act==='ed'&&id){const go=e.target.closest('[data-go]');if(go&&go.dataset.go==='nap'){openNapFull(id);return}openEditor(id,null,go&&go.dataset.go);if(go&&go.dataset.go==='nest')setTimeout(()=>{const ii=items.find(y=>y.id===id);openNesting(id,ii&&nestL(ii).length?nestL(ii).length-1:null);const nb=$('#nest');if(!nb)return;const mo=new MutationObserver(()=>{if(!nb.classList.contains('open')){mo.disconnect();if($('#sheet').classList.contains('open'))closeSheet()}});mo.observe(nb,{attributes:true,attributeFilter:['class']})},60);if(go&&go.dataset.go==='nal')setTimeout(()=>{const src=window._nvSrc&&window._nvSrc();if(!src||!src.n)return;openNalogView();const nv=$('#nv');if(!nv)return;const mo=new MutationObserver(()=>{if(!nv.classList.contains('open')){mo.disconnect();if($('#sheet').classList.contains('open'))closeSheet()}});mo.observe(nv,{attributes:true,attributeFilter:['class']})},60)}
