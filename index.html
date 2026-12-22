@@ -541,7 +541,7 @@ function izmHTML(notes=true){const arr=inList('izmjeri'),g=['Raspored?'];for(con
 function vProizvodnja(){
   const PV=PHS.filter(x=>!zakl(x.id)),p=PV.find(x=>x.id===phase)||PV[0]||PH[0],inb=inList(p.id);
   const tile=x=>`<button class="phb ${x.id===phase||(phase!=='uk'&&x.id===p.id)?'on':''}" data-ph="${x.id}">${esc(x.n)} <span>${phOpen(x)}</span></button>`;
-  return `<div class="phs"><button class="phb uk ${phase==='uk'?'on':''}" data-ph="uk"><b>Σ</b> UKUPNO <span>${items.filter(i=>!i.status&&!sitno(i)&&PV.some(p=>inPh(i,p))).length}</span></button></div>${PGRP.map(([n,ids])=>{const g=ids.map(id=>PV.find(x=>x.id===id)).filter(Boolean);return g.length?`<div class="pgl">${n} = <b>${items.filter(i=>!i.status&&!sitno(i)&&g.some(p=>inPh(i,p))).length}</b></div><div class="phs pgr">${g.map(tile).join('')}</div>`:''}).join('')}${PV.filter(x=>!PGRP.some(g=>g[1].includes(x.id))).length?`<div class="phs pgr">${PV.filter(x=>!PGRP.some(g=>g[1].includes(x.id))).map(tile).join('')}</div>`:''}
+  return `<div class="phs"></div>${PGRP.map(([n,ids])=>{const g=ids.map(id=>PV.find(x=>x.id===id)).filter(Boolean);return g.length?`<div class="pgl">${n} = <b>${items.filter(i=>!i.status&&!sitno(i)&&g.some(p=>inPh(i,p))).length}</b></div><div class="phs pgr">${g.map(tile).join('')}</div>`:''}).join('')}${PV.filter(x=>!PGRP.some(g=>g[1].includes(x.id))).length?`<div class="phs pgr">${PV.filter(x=>!PGRP.some(g=>g[1].includes(x.id))).map(tile).join('')}</div>`:''}
   <div class="phT">${phase==='uk'?'Σ UKUPNO – SVE FAZE':esc(p.n.toUpperCase())}${phase!=='uk'&&!p.m.length&&p.id!=='ncng'?`<button class="rad phr" data-act="rad" data-st="${p.id}">${esc(radOf(p.id)||'+ radnik')}</button>`:''}</div>
   <div class="tbl">${phase==='uk'?PV.map((x,k)=>`<div class="phT uk">${esc(x.n.toUpperCase())} <span>${phOpen(x)}</span></div>`+phBody(x,false)).join(''):phBody(p,true)}</div>`}
 function vMoje(){
@@ -577,7 +577,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava']];
-const VER='v414';
+const VER='v415';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
