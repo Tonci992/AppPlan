@@ -579,7 +579,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava'],['lager','🧱 Lager']];
-const VER='v441';
+const VER='v442';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1191,8 +1191,8 @@ let clipId=null,izrezi=()=>{};
   addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&drag)mv(e.clientX,e.clientY,e)});
   addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end()});
   M.addEventListener('contextmenu',e=>{if(drag||e.target.closest('li.it'))e.preventDefault()});
-  // ---- izreži / zalijepi (zadrži 2 s) ----
-  const CB=()=>{let b=$('#clipb');if(!clipId){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='clipb';document.body.appendChild(b);b.addEventListener('click',e=>{if(e.target.closest('#clipx')){clipId=null;CB();paintSel()}})}const i=items.find(x=>x.id===clipId);b.innerHTML=`<span class="ci">✂</span><div><b>${esc(i?i.tekst:'')}</b><small>Zadrži 2 s na mjestu gdje ga želiš zalijepiti</small></div><button id="clipx" type="button">✕ Odustani</button>`};
+  // ---- izreži / zalijepi (zadrži 1 s) ----
+  const CB=()=>{let b=$('#clipb');if(!clipId){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='clipb';document.body.appendChild(b);b.addEventListener('click',e=>{if(e.target.closest('#clipx')){clipId=null;CB();paintSel()}})}const i=items.find(x=>x.id===clipId);b.innerHTML=`<span class="ci">✂</span><div><b>${esc(i?i.tekst:'')}</b><small>Zadrži 1 s na mjestu gdje ga želiš zalijepiti</small></div><button id="clipx" type="button">✕ Odustani</button>`};
   izrezi=id=>{clipId=id;CB();paintSel();try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(e){}};
   const zalijepi=async tgt=>{const i=items.find(x=>x.id===clipId);if(!i){clipId=null;CB();return}
     const tl=tgt.closest('.phb[data-ph]:not(.uk)'),li=tgt.closest('#main li.it[data-id]'),grp=tgt.closest('#main [data-grp]'),sec=tgt.closest('#main section[data-drop]');let nl=null,red=null,ng=null;
@@ -1204,7 +1204,7 @@ let clipId=null,izrezi=()=>{};
     if(red===null)red=Math.max(0,...inList(nl).filter(x=>x.id!==i.id).map(x=>x.red||0))+1000;
     const u={lista:nl,red,...naplRok(nl),...(ng!==null?{grupa:ng}:{}),...(i.lista==='f5-zatvoreno'&&i.status&&nl!=='f5-zatvoreno'?{status:''}:{})};Object.assign(i,u);clipId=null;CB();
     await guard(ref(i.id).update({...u,t:Date.now(),...hist(i,'zalijepio u '+listName(nl))}));pendingRender=false;render();try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}toast('📋 Zalijepljeno: '+listName(nl))};
-  let pz=null;const pzStart=(t,x,y)=>{if(!clipId||!canWrite)return;clearTimeout(pz&&pz.t);pz={x,y,t:setTimeout(()=>{const p=pz;pz=null;if(!p)return;if(drag){clearTimeout(drag.t);clearTimeout(drag.ct);if(drag.li)drag.li.classList.remove('drg');drag=null}dragBlock=Date.now();zalijepi(t)},2000)}};
+  let pz=null;const pzStart=(t,x,y)=>{if(!clipId||!canWrite)return;clearTimeout(pz&&pz.t);pz={x,y,t:setTimeout(()=>{const p=pz;pz=null;if(!p)return;if(drag){clearTimeout(drag.t);clearTimeout(drag.ct);if(drag.li)drag.li.classList.remove('drg');drag=null}dragBlock=Date.now();zalijepi(t)},1000)}};
   const pzMv=(x,y)=>{if(pz&&Math.abs(x-pz.x)+Math.abs(y-pz.y)>12){clearTimeout(pz.t);pz=null}},pzEnd=()=>{if(pz){clearTimeout(pz.t);pz=null}};
   M.addEventListener('touchstart',e=>{if(e.touches.length===1)pzStart(e.target,e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
   addEventListener('touchmove',e=>pzMv(e.touches[0].clientX,e.touches[0].clientY),{passive:true});addEventListener('touchend',pzEnd);addEventListener('touchcancel',pzEnd);
