@@ -578,8 +578,8 @@ function vDnevnik(){
   for(const d of deleted)all.push({u:d.u,t:d.t,a:'obrisao',tekst:d.tekst});
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
-const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava']];
-const VER='v425';
+const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava'],['lager','🧱 Lager']];
+const VER='v426';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -957,6 +957,29 @@ document.addEventListener('click',async e=>{if(view!=='brzinest')return;const t=
   const zb=t.closest('[data-bnz]');if(zb){const NZ=[20,30,40,50,65,80,100,130,170,220];let z=+ls('nsZ')||50;const k=NZ.reduce((q,v,x)=>Math.abs(v-z)<Math.abs(NZ[q]-z)?x:q,0);z=NZ[Math.max(0,Math.min(NZ.length-1,k+ +zb.dataset.bnz))];ls('nsZ',String(z));bnZoom();return}
   if(t.closest('#bn_ps')){const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};const d={W:num($('#bn_W').value),H:num($('#bn_H').value),k:num($('#bn_k').value),r:num($('#bn_r').value),rot:$('#bn_rot').checked,d:num($('#bn_d').value),fk:num($('#bn_fk').value),t:Date.now(),u:uid||''};if(await guard(db.doc('postavke/nesting').set(d))){cfgNest=d;toast('Postavke spremljene.');if(document.activeElement)document.activeElement.blur();render()}return}
   if(t.closest('#bn_pdf')&&bnD){const bt=t.closest('#bn_pdf');bt.disabled=true;try{const {W,H,rub,kerf,P,R,kd,ply}=bnD,_u=bnSel=null,dt=new Date(),nm='Brzi nesting '+dt.getDate()+'.'+(dt.getMonth()+1)+'.';const pdf=await nestPDF(nestStranice({tekst:'Brzi nesting',nm,W,H,VW:W,VH:H,rub,kerf,deb:'',P,PE:P,R,poly:ply?R.poly:null,def:ply?R.def:null,kd}));if(await spremiDat(nm.replace(/\./g,'-')+'.pdf',pdf,'application/pdf'))toast('📄 PDF spremljen')}catch(x){console.error(x);toast('PDF nije uspio')}bt.disabled=false}});
+let lagerZ=[];
+const lgM2=x=>{const m=String(x.mjera||'').match(/(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)/i);return m?(+m[1].replace(',','.')*+m[2].replace(',','.'))/10000:0};
+function vLager(){
+ const g={};for(const x of lagerZ){const k=(x.vrsta||'Bez vrste')+' · '+(x.deb||'?')+' cm';(g[k]=g[k]||[]).push(x)}
+ const keys=Object.keys(g).sort((a,b)=>a.localeCompare(b,'hr'));
+ const ukupno=lagerZ.reduce((s,x)=>s+(+x.kom||0),0);
+ return `<div class="phT">LAGER</div><p class="note">Zaliha ploča i blokova. Svi radnici mogu unositi i skidati komade. Ukupno komada: ${ukupno}.</p><div style="display:grid;gap:6px;margin:8px 0"><input id="lg_v" placeholder="Vrsta (npr. KANFANAR)" autocomplete="off"><input id="lg_d" placeholder="Debljina (cm)" inputmode="decimal" autocomplete="off"><input id="lg_m" placeholder="Mjera (npr. 300x60)" autocomplete="off"><input id="lg_k" placeholder="Broj komada" inputmode="numeric" autocomplete="off"><input id="lg_l" placeholder="Lokacija" autocomplete="off"><button type="button" class="btn" id="lg_add">+ Dodaj na zalihu</button></div>${keys.length?keys.map(k=>{const L=g[k].slice().sort((a,b)=>(a.lok||'').localeCompare(b.lok||'','hr'));const kom=L.reduce((s,x)=>s+(+x.kom||0),0);const m2=L.reduce((s,x)=>s+(+x.kom||0)*lgM2(x),0);return `<div style="margin:10px 0"><h4>${esc(k)} <span class="note">· ${kom} kom${m2?' · '+m2.toFixed(2).replace('.',',')+' m²':''}</span></h4>${L.map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #ddd"><span>${esc(x.mjera||'')}${x.lok?' · '+esc(x.lok):''}</span><span><button type="button" class="btn ghost" data-lgd="${esc(x.id)}" data-lgn="-1">−</button> <b>${+x.kom||0}</b> <button type="button" class="btn ghost" data-lgd="${esc(x.id)}" data-lgn="1">+</button></span></div>`).join('')}</div>`}).join(''):'<p class="note">Zaliha je prazna. Dodaj prvu ploču gore.</p>'}`;
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest&&e.target.closest('#lg_add');
+ if(a&&$('#main').contains(a)){
+  const v=$('#lg_v').value.trim(),d=$('#lg_d').value.trim().replace(',','.'),k=parseInt($('#lg_k').value,10);
+  if(!v||!k||k<1){toast('Upiši vrstu i broj komada');return}
+  guard(db.collection('lager').add({vrsta:v,deb:d,mjera:$('#lg_m').value.trim(),kom:k,lok:$('#lg_l').value.trim(),t:Date.now()})).then(ok=>{if(ok)toast('Dodano na zalihu')});
+  return;
+ }
+ const b=e.target.closest&&e.target.closest('[data-lgd]');
+ if(b&&$('#main').contains(b)){
+  const x=lagerZ.find(y=>y.id===b.dataset.lgd);if(!x)return;
+  const n=Math.max(0,(+x.kom||0)+(+b.dataset.lgn));
+  guard(db.collection('lager').doc(x.id).update({kom:n,t:Date.now()}));
+ }
+});
 function vNabava(){const p={id:'f0',n:'Nabava',m:['f0-ploce','f0-repro']};return `<div class="phT">NABAVA</div><div class="tbl">${phBody(p,true)}</div>`}
 function vVise(){
 
@@ -970,7 +993,7 @@ function vIzvoz(){if(!adm())return '<p class="note">Ovo može samo administrator
 document.addEventListener('click',async e=>{const b=e.target.closest('#iz_dl,#iz_cp');if(!b||!adm())return;const j=izvozJSON(),t=$('#iz_t');t.value=j;$('#iz_s').textContent='Pripremljeno: '+(j.length/1024).toFixed(0)+' KB, '+Object.keys(JSON.parse(j)).length+' zapisa.';
   if(b.id==='iz_dl'){const u=URL.createObjectURL(new Blob([j],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='migracija.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
   else{try{await navigator.clipboard.writeText(j);toast('Kopirano')}catch(x){t.select();try{document.execCommand('copy');toast('Kopirano')}catch(y){$('#iz_s').textContent+=' Označi tekst ispod i kopiraj ručno.'}}}});
-const NAVOF={kupci:'vise',materijali:'vise',korisnici:'vise',proizvodnja:'proizvodnja',moje:'moje',odrzavanje:'vise',reklamacije:'vise',brzinest:'vise',vise:'vise',nalozi:'vise',dostave:'vise',ljudi:'vise',dnevnik:'vise',chat:'chat',kalendar:'kalendar',pravila:'vise',prava:'vise',nabava:'vise',izvoz:'vise'};
+const NAVOF={kupci:'vise',materijali:'vise',lager:'vise',korisnici:'vise',proizvodnja:'proizvodnja',moje:'moje',odrzavanje:'vise',reklamacije:'vise',brzinest:'vise',vise:'vise',nalozi:'vise',dostave:'vise',ljudi:'vise',dnevnik:'vise',chat:'chat',kalendar:'kalendar',pravila:'vise',prava:'vise',nabava:'vise',izvoz:'vise'};
 const VIEWS=Object.keys(NAVOF);
 function vSearch(){
   const n=norm(q),a=items.filter(i=>!skriven(i)&&norm(i.tekst+' '+listName(i.lista)+' '+(Array.isArray(i.ploceKod)?i.ploceKod.map(x=>x.k).join(' '):'')+' '+OZ.filter(x=>(i.oznake||{})[x[0]]).map(x=>x[2]).join(' ')).includes(n)).sort((x,y)=>x.lista.localeCompare(y.lista)||byRed(x,y));
@@ -1034,7 +1057,7 @@ function render(){if(view==='brzinest'&&$('#bn_t')&&(bnMv||micOn||document.activ
   $('#hide').setAttribute('aria-pressed',hideDone);
   if(!ready){return}
   const y=scrollY,sub=SUB.find(x=>x[0]===view),fk=document.activeElement&&document.activeElement.id==='kq';
-  $('#main').innerHTML=(canWrite?'':'<p class="note">Samo pregled: nemaš pravo uređivanja.</p>')+novoBar()+(q?vSearch():{proizvodnja:vProizvodnja,moje:vMoje,kupci:vKupci,odrzavanje:vPopravci,vise:vVise,nalozi:vNalozi,dostave:vDostave,ljudi:vLjudi,dnevnik:vDnevnik,materijali:vMaterijali,korisnici:vKorisnici,kalendar:vKalendar,reklamacije:vReklamacije,brzinest:vBrziNest,chat:vChat,pravila:vPravila,prava:vPrava,nabava:vNabava,izvoz:vIzvoz}[(view==='odrzavanje'&&zakl('odrzavanje'))||(view==='kupci'&&zakl('kupci'))?'proizvodnja':view]())+(sub&&!q&&view!=='brzinest'&&view!=='chat'?'<div class="acts"><button type="button" class="btn ghost bxz" data-nat="1">Natrag</button></div>':'');setTimeout(chatAfter,0);
+  $('#main').innerHTML=(canWrite?'':'<p class="note">Samo pregled: nemaš pravo uređivanja.</p>')+novoBar()+(q?vSearch():{proizvodnja:vProizvodnja,moje:vMoje,kupci:vKupci,odrzavanje:vPopravci,vise:vVise,nalozi:vNalozi,dostave:vDostave,ljudi:vLjudi,dnevnik:vDnevnik,materijali:vMaterijali,korisnici:vKorisnici,kalendar:vKalendar,reklamacije:vReklamacije,brzinest:vBrziNest,chat:vChat,pravila:vPravila,prava:vPrava,nabava:vNabava,lager:vLager,izvoz:vIzvoz}[(view==='odrzavanje'&&zakl('odrzavanje'))||(view==='kupci'&&zakl('kupci'))?'proizvodnja':view]())+(sub&&!q&&view!=='brzinest'&&view!=='chat'?'<div class="acts"><button type="button" class="btn ghost bxz" data-nat="1">Natrag</button></div>':'');setTimeout(chatAfter,0);
   if(fk&&$('#kq')){const k=$('#kq');k.focus();k.setSelectionRange(k.value.length,k.value.length)}
   scrollTo(0,y);paintSel()}
 let navSt=[],backing=false;
@@ -1774,7 +1797,7 @@ $('#main').addEventListener('click',async e=>{if(!e.target.closest('#imp_go')||!
     me=(users[uid]||{}).osoba||'';if(me&&!personSet)person=me;paintJa();zSubs();render()},()=>{});
   db.doc('postavke/nesting').onSnapshot(s=>{cfgNest=s.exists?s.data():{};if(view==='brzinest')render()},()=>{});
   db.doc('postavke/brzinestinzi').onSnapshot(s=>{bnSpr=s.exists&&Array.isArray(s.data().L)?s.data().L:[];if(view==='brzinest')render()},()=>{});
-  db.collection('reklamacije').onSnapshot(s=>{rekl=s.docs.map(d=>({...d.data(),id:d.id}));if(view==='reklamacije')render()},()=>{});
+  db.collection('lager').onSnapshot(s=>{lagerZ=s.docs.map(d=>({...d.data(),id:d.id}));if(view==='lager')render()},()=>{});db.collection('reklamacije').onSnapshot(s=>{rekl=s.docs.map(d=>({...d.data(),id:d.id}));if(view==='reklamacije')render()},()=>{});
   db.collection('poruke').onSnapshot(s=>{poruke=s.docs.map(d=>({...d.data(),id:d.id})).filter(p=>p.t);paintChatBadge();if(view==='chat')render();chatDos()},()=>{});db.collection('chatstanje').onSnapshot(s=>{stanje={};s.docs.forEach(d=>{stanje[d.id]=d.data()||{}});if(view==='chat')render()},()=>{});
   db.collection('obrisano').onSnapshot(s=>{deleted=s.docs.map(d=>d.data())},()=>{});
   db.doc('postavke/glavno').onSnapshot(s=>{cfg=s.exists?s.data():{radnici:{}};cfgOK=true;zSubs();render()},()=>{});
