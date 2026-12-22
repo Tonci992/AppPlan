@@ -579,7 +579,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava'],['lager','🧱 Lager']];
-const VER='v427';
+const VER='v429';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -998,6 +998,15 @@ function lgQr(id){
  d.querySelector('#lgq_x').onclick=()=>d.remove();
 }
 document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('[data-lgq]');if(q&&$('#main').contains(q))lgQr(q.dataset.lgq)});
+async function lagerSkini(txt,n,debS){
+ const T=String(txt||'').toUpperCase();const deb=debS?parseFloat(String(debS).replace(',','.')):null;
+ const kand=lagerZ.filter(x=>(x.tip||'Ploča')==='Ploča'&&(+x.kom||0)>0&&x.vrsta&&T.includes(String(x.vrsta).toUpperCase())&&(deb==null||parseFloat(String(x.deb||'').replace(',','.'))===deb)).sort((a,b)=>(+b.kom)-(+a.kom));
+ if(!kand.length){toast('Zaliha: nema ploča za ovaj nesting, ništa nije skinuto');return}
+ let left=n;const sk=[];
+ for(const x of kand){if(left<=0)break;const k=Math.min(left,+x.kom);sk.push([x,k]);left-=k}
+ for(const [x,k] of sk)await guard(db.collection('lager').doc(x.id).update({kom:(+x.kom)-k,t:Date.now()}));
+ toast(left>0?'Skinuto '+(n-left)+' kom, nedostaje '+left+' kom':'Skinuto sa zalihe: '+n+' kom');
+}
 const lgWarn=L=>{const x=L[0];const mn=+(lagerMin[(x.vrsta||'')+'|'+(x.deb||'')]||0);const kom=L.reduce((s,y)=>s+(+y.kom||0),0);return mn&&kom<mn?` <span style="color:#b00">⚠ ispod minimuma (${mn})</span>`:''};
 const lgM2=x=>{const m=String(x.mjera||'').match(/(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)/i);return m?(+m[1].replace(',','.')*+m[2].replace(',','.'))/10000:0};
 function vLager(){
