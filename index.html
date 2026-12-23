@@ -440,7 +440,7 @@ function postotak(i){
 async function syncVeza(i,sh,msg){if(!i||!i.veza)return;for(const x of items.filter(y=>y.veza===i.veza&&y.id!==i.id)){Object.assign(x,sh);await guard(ref(x.id).update({...sh,t:Date.now(),...hist(x,msg)}))}}
 let avIk=false;
 function itemHTML(i,showList){
-  const o=i.oznake||{},G=(c,k)=>c?`<span data-go="${k}">${c}</span>`:'',ic=(i.placeno?'💶':'')+G(avIk&&!zakl('avans')&&i.avans&&i.avans.st?(i.avans.st==='placen'?'💶✓':'💶⏳'):'','av')+G((i.napomena||'').trim()?'✏️':'','nap')+G(i.nalog?'📄':'','nal')+G(nestL(i).length?'✂️':'','nest')+G((o.nalog?'📐':'')+(o.upitno?'❓':'')+(o.pauza?'📌':'')+(o.snajper?SNJ:''),'oz');
+  const o=i.oznake||{},G=(c,k)=>c?`<span data-go="${k}">${c}</span>`:'',ic=(i.placeno?'💶':'')+G(avIk&&!zakl('avans')&&i.avans&&i.avans.st?(i.avans.st==='placen'?'💶✓':'💶⏳'):'','av')+G((i.napomena||'').trim()?'✏️':'','nap')+G(i.nalog?'📄':'','nal')+G(nestL(i).length?'✂️':'','nest')+G((o.nalog?'📐':'')+(o.upitno?'❓':'')+(o.pauza?'📌':'')+(o.snajper?SNJ:'')+(o.test?'🧩':'')+(o.ideja?'🚀':'')+(o.dostava?'🚚':''),'oz');
   const m=showList?ST.find(x=>x.id===i.lista):null;
   const nlo=novo(i)&&i.zadnji&&String(i.zadnji.a||'').startsWith('prebacio na ')?'<span class="nlo" title="Novo u ovoj grupi"></span>':'';
   const loc=showList&&i.lista!=='raspored'?`<span class="loc" style="--c:${m?m.c:'#6a7075'};--hc:${tint(m?m.c:'#6a7075')}">${esc(listName(i.lista).replace(' – čeka raspored',' ?'))}</span>`:'';
@@ -581,7 +581,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava'],['lager','🧱 Lager']];
-const VER='v465';
+const VER='v466';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
