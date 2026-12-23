@@ -581,7 +581,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava'],['lager','🧱 Lager']];
-const VER='v459';
+const VER='v460';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1358,9 +1358,10 @@ function openEditor(id,preset,goAcc){
     let pmForce=null;if($('#e_pm')){const sl=$('#e_pms');$('#e_pm').onclick=()=>{sl.hidden=!sl.hidden;if(!sl.hidden){sl.value=i.lista;sl.focus();try{sl.showPicker&&sl.showPicker()}catch(e){}}};sl.onchange=()=>{const v=sl.value;if(!v||(id&&v===i.lista))return;$('#e_l').value=v;if(ST.some(y=>y.id===v)&&!ruta.includes(v)){ruta.push(v);ruta.sort((a,b)=>phsIdx(a)-phsIdx(b))}paintRu();if(id){pmForce=v;$('#e_save').onclick()}else{sl.hidden=true;toast('Bit će na: '+listName(v)+' (spremi)')}}}
     let nextForce=null;if($('#e_nx'))$('#e_nx').onclick=()=>{nextForce=nextStep(i.lista,ruta);if(nextForce)$('#e_save').onclick()};
     $('#e_save').onclick=async()=>{
-      const tekst=$('#e_t').value.replace(/\s+/g,' ').trim();if(!tekst){$('#e_t').focus();return}
+      let tekst=$('#e_t').value.replace(/\s+/g,' ').trim();if(!tekst){$('#e_t').focus();return}
       const oz={};for(const x of OZ)oz[x[0]]=!!o[x[0]];
       let lista=id?i.lista:$('#e_l').value;const isSt=x=>ST.some(y=>y.id===x)||PH.some(y=>y.id===x);if(!id){if(ruta.length&&isSt(lista)&&!ruta.includes(lista))lista=ruta[0];if(lista==='raspored'&&ruta.length)lista=punaRuta({ruta,lista:ruta[0]})[0]||ruta[0]}
+      if(isSt(lista)||['raspored','izmjeri','ponuda'].includes(lista))tekst=tekst.toLocaleUpperCase('hr');
       if(pmForce)lista=pmForce;else if(nextForce){if(ST.some(x=>x.id===i.lista))gs[i.lista]=true;if(nextForce==='GOTOVO'){status='gotovo';lista=phsIdx(i.lista)===PHS.length-1?'f5-zatvoreno':i.lista}else lista=nextForce}
       else if(!status&&(gs[lista]||Object.keys(gs).some(k=>gs[k]&&!gs0[k]&&ruta.includes(k)&&phsIdx(k)===phsIdx(lista)))){const la=phsIdx(lista),pr=punaRuta({ruta,lista}).filter(x=>phsIdx(x)>la&&!gs[x]),ex=pr.find(x=>ruta.includes(x)),np=PHS[la+1];if(ex)lista=ex;else if(np)lista=np.id;else status='gotovo'}
       const obrade=ruta.filter(k=>(obr[k]||[]).length).map(k=>({m:k,o:obr[k]}));
