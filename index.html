@@ -374,7 +374,7 @@ const RAD=[{id:'tonci',n:'Tonči Hrastić'},{id:'maja',n:'Maja Rusac'},{id:'jura
 const LJ=RAD.map(x=>({id:x.id,n:x.n.split(' ')[0]}));
 const DANI=[['pon','pon','Ponedjeljak'],['uto','uto','Utorak'],['sri','sri','Srijeda'],['cet','čet','Četvrtak'],['pet','pet','Petak'],['sub','sub','Subota'],['ned','ned','Nedjelja']];
 const SNJ='<svg class="snj" viewBox="0 0 24 24" aria-label="Snajper" role="img"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.8V9M12 15v7.2M1.8 12H9M15 12h7.2" stroke="currentColor" stroke-width="2"/><path d="M12 9v6M9 12h6M5 11v2M7 11v2M17 11v2M19 11v2M11 17h2M11 19h2" stroke="currentColor" stroke-width="1"/></svg>';
-const NAPL_L=['nap-maja','nap-tonci','f5-kiks','f5-placeno','f5'];const naplRok=l=>NAPL_L.includes(l)?{rok:'',rokTxt:'',rokDat:'',rokSat:''}:{};
+const NAPL_L=['nap-maja','nap-tonci','f5-kiks','f5-placeno','f5','naplata','dost-ok','f5-zatvoreno'];const naplRok=l=>NAPL_L.includes(l)?{rok:'',rokTxt:'',rokDat:'',rokSat:''}:{};
 const OZ=[['nalog','📐','Nalog'],['test','🧩','Test'],['upitno','❓','Upitno'],['pauza','📌','Pauza'],['ideja','🚀','Ideja'],['dostava','✈','Dostava'],['snajper',SNJ,'Snajper']];
 const POP=[{id:'bazon',n:'Bažon'},{id:'pop-zovic',n:'Zović'},{id:'pop-tuhtan',n:'Tuhtan'},{id:'pop-menger',n:'Menger'},{id:'pop-srdoc',n:'Srdoč'},{id:'pop-brljafa',n:'Brljafa'},{id:'pop-vodopija',n:'Vodopija'}];
 const NAL=[{id:'nalozi-maja',n:'Gotovi nalozi – Maja'},{id:'nalozi-tonci',n:'Gotovi nalozi – Tonči'}];
@@ -581,7 +581,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava'],['lager','🧱 Lager']];
-const VER='v456';
+const VER='v457';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
