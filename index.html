@@ -581,7 +581,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava'],['lager','🧱 Lager']];
-const VER='v457';
+const VER='v458';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1368,7 +1368,7 @@ function openEditor(id,preset,goAcc){
       if(uvoz&&uvoz.brisi){d.nalog=null;d.materijali=[];d.kvacice=null;d.plavo=null;d.nalogOrig=null;d.nalogVerzije=null}else if(uvoz){d.nalog=uvoz.nalog;d.materijali=uvoz.materijali;d.nalogOrig=uvoz.orig?JSON.stringify(uvoz.orig):null;d.nalogVerzije=null}
       closeSheet();
       const avD=d.avans||null;delete d.avans;const avW=!zakl('avans')&&!i._c&&(avD||i.avans);if(avW)d.avans=null;
-      if(id){if(d.lista!==i.lista)d.red=Date.now();const ch=uvoz?(uvoz.brisi?'obrisao radni nalog':'uvezao radni nalog '+uvoz.nalog.datoteka):d.lista!==i.lista?'prebacio na '+listName(d.lista):d.status!==(i.status||'')?(d.status?'gotovo':'vratio u otvoreno'):'uredio';await guard(ref(id).update({...d,...naplRok(d.lista),...hist(i,ch)}));const {lista:_l,status:_s,red:_r,gotoviStrojevi:_g,...sh}=d;await syncVeza(i,sh,'uredio (kopija)')}
+      if(id){if(d.lista!==i.lista)d.red=Date.now();const ch=uvoz?(uvoz.brisi?'obrisao radni nalog':'uvezao radni nalog '+uvoz.nalog.datoteka):d.lista!==i.lista?'prebacio na '+listName(d.lista):d.status!==(i.status||'')?(d.status?'gotovo':'vratio u otvoreno'):'uredio';await guard(ref(id).update({...d,...naplRok(d.lista),...(d.status==='gotovo'?{rok:'',rokTxt:'',rokDat:'',rokSat:''}:{}),...hist(i,ch)}));const {lista:_l,status:_s,red:_r,gotoviStrojevi:_g,...sh}=d;await syncVeza(i,sh,'uredio (kopija)')}
       else if(avW&&avD){const nid='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(await guard(db.collection('stavke').doc(nid).set({...d,red:i.red??Date.now(),...hist(null,'dodao')})))await guard(db.collection('novac').doc(nid).set({avans:avD}))}
       else await guard(db.collection('stavke').add({...d,red:i.red??Date.now(),...hist(null,'dodao')}));
       if(id&&avW)await guard(db.collection('novac').doc(id).set({avans:avD}))};
@@ -1811,7 +1811,7 @@ $('#main').addEventListener('click',async e=>{if(Date.now()-dragBlock<500){e.pre
       const prev={lista:i.lista,red:i.red,faze:i.faze||[],t:Date.now(),zadnji:stamp('vratio na '+listName(i.lista)),povijest:[...h.povijest,stamp('vratio na '+listName(i.lista))]};
       if(await guard(ref(id).update({lista:nx,red:Date.now(),t:Date.now(),...naplRok(nx),faze:[...(i.faze||[]),{st:i.lista,...stamp('gotovo')}],...h})))toast('Prebačeno na '+listName(nx),()=>ref(id).update(prev));return}
     const st=i.status?'':'gotovo',fz=st&&k>=0?{faze:[...(i.faze||[]),{st:i.lista,...stamp('gotovo')}]}:{};
-    await guard(ref(id).update({status:st,t:Date.now(),...fz,...hist(i,st?'gotovo':'vratio u otvoreno')}))}
+    await guard(ref(id).update({status:st,t:Date.now(),...fz,...(st?{rok:'',rokTxt:'',rokDat:'',rokSat:''}:{}),...hist(i,st?'gotovo':'vratio u otvoreno')}))}
   else if(b.dataset.act==='ed'&&id){const go=e.target.closest('[data-go]');if(go&&go.dataset.go==='nap'){openNapFull(id);return}openEditor(id,null,go&&go.dataset.go);if(go&&go.dataset.go==='nest')setTimeout(()=>{const ii=items.find(y=>y.id===id);openNesting(id,ii&&nestL(ii).length?nestL(ii).length-1:null);const nb=$('#nest');if(!nb)return;const mo=new MutationObserver(()=>{if(!nb.classList.contains('open')){mo.disconnect();if($('#sheet').classList.contains('open'))closeSheet()}});mo.observe(nb,{attributes:true,attributeFilter:['class']})},60);if(go&&go.dataset.go==='nal')setTimeout(()=>{const src=window._nvSrc&&window._nvSrc();if(!src||!src.n)return;openNalogView();const nv=$('#nv');if(!nv)return;const mo=new MutationObserver(()=>{if(!nv.classList.contains('open')){mo.disconnect();if($('#sheet').classList.contains('open'))closeSheet()}});mo.observe(nv,{attributes:true,attributeFilter:['class']})},60)}
   else if(b.dataset.act==='avplus'&&canWrite)openEditor(null,{lista:'ncng',avans:{st:'trazi'}},'av');
   else if(b.dataset.act==='rad')openRadnici(b.dataset.st);
