@@ -581,7 +581,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava'],['lager','🧱 Lager']];
-const VER='v454';
+const VER='v455';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1173,7 +1173,7 @@ let clipId=null,izrezi=()=>{};
     const id=d.li.dataset.id,i=items.find(x=>x.id===id);const sec=d.li.closest('section');let nl=null;
     if(d.tile&&mSel.has(id)&&mSel.size>1){d.tile.classList.remove('dropT');pendingRender=false;await premjestiSel(d.tile.dataset.ph);return}
     if(d.tile||d.hp){if(d.tile)d.tile.classList.remove('dropT');const np=d.tile?d.tile.dataset.ph:d.hp;if(i&&np&&np!==i.lista){i.lista=np;i.red=Date.now();await guard(ref(id).update({lista:np,red:i.red,t:Date.now(),...naplRok(np),...hist(i,'prebacio na '+listName(np))}))}pendingRender=false;render();return}
-    if(i&&sec&&sec!==d.sec0&&sec.dataset.drop){const nb=[d.li.previousElementSibling,d.li.nextElementSibling].map(e=>e&&e.dataset&&e.dataset.id&&items.find(x=>x.id===e.dataset.id)).find(Boolean);const sd=sec.dataset.drop;nl=sd.startsWith('__')?sd:nb?nb.lista:sd;if(nl===i.lista&&!(POP.some(p=>p.id===nl)&&(i.status||i.placeno)))nl=null}
+    if(i&&sec&&sec!==d.sec0&&sec.dataset.drop){const und=document.elementFromPoint(d.lx,d.ly),ue=und&&und.closest?und.closest('#main li.it[data-id]'):null,nb=ue&&ue!==d.li&&ue.closest('section')===sec?items.find(x=>x.id===ue.dataset.id):null;const sd=sec.dataset.drop;nl=sd.startsWith('__')?sd:nb?nb.lista:sd;if(nl===i.lista&&!(POP.some(p=>p.id===nl)&&(i.status||i.placeno)))nl=null}
     if(i&&nl==='__zatvoreno'){const u={status:'gotovo',lista:'f5-zatvoreno',zatvorenoT:Date.now()};Object.assign(i,u);await guard(ref(id).update({...u,t:Date.now(),...hist(i,'zatvorio projekt')}));pendingRender=false;render();return}
     if(i&&nl&&!nl.startsWith('__')&&i.lista==='f5-zatvoreno'&&i.status){i.status='';await guard(ref(id).update({status:''}))}
     if(i&&nl&&nl.startsWith('__')){const pl=nl==='__placeno',u=pl?{status:'gotovo',placeno:true,placenoT:Date.now()}:{status:'gotovo',placeno:false};Object.assign(i,u);await guard(ref(id).update({...u,t:Date.now(),...hist(i,pl?'plaćeno':'za platiti')}));pendingRender=false;render();return}
