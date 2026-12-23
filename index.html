@@ -350,7 +350,7 @@ const ST=[{id:'gater',n:'Gater',c:W,b:'bijela',p:'ploča iz bloka'},{id:'lama',n
  {id:'miranda',n:'Miranda',c:W,b:'bijela',o:['Pjeskareno rulo','Pjeskareno rulo četkano','Fino štokovano','Fino štokovano četkano','Štokovano','Štokovano četkano','Grubo štokovano','Grubo štokovano četkano','Habano']},
  {id:'minali',n:'Minali',c:'#d7261e',b:'crvena',o:['Brušeno','Polirano','Četkano sjaj','Četkano mat']},
  {id:'plava',n:'Plava',c:'#1f6fd1',o:['Rezanje','Glodanje','Bušenje']},{id:'crvena',n:'Crvena',c:'#d7261e',o:['Rezanje','Glodanje','Bušenje']},
- {id:'zuta',n:'Žuta',c:'#e3b500',o:['Rezanje','Glodanje','Bušenje']},{id:'zelena',n:'Zelena',c:'#2a9d4b',o:['Rezanje']},{id:'poprecna',n:'Poprečna',c:'#2a9d4b',o:['Rezanje']},
+ {id:'zuta',n:'Žuta',c:'#e3b500',o:['Rezanje','Glodanje','Bušenje']},{id:'zelena',n:'Zelena',c:'#2a9d4b',o:['Rezanje']},{id:'poprecna',n:'Poprečna',c:'#2a9d4b',o:['Rezanje']},{id:'provjera',n:'Provjera',c:'#8a939c',o:['Provjera']},
  {id:'reflerica',n:'Reflerica',c:'#1fb5b0',b:'tirkizna',o:['Rub ravno','Rub zaobljeno','Okapnica','Kalibracija']},
  {id:'linija',n:'Linija',c:'#5b6670'},
  {id:'klesarija',n:'Klesarija',c:W,b:'bijela',o:['Ljepljenje','Štokovanje','Špicovanje','Ručna obrada','Polirano','Brušeno 120','Brušeno 220']},
@@ -359,7 +359,7 @@ const ST=[{id:'gater',n:'Gater',c:W,b:'bijela',p:'ploča iz bloka'},{id:'lama',n
  {id:'mitsubishi',n:'Mitsubishi',c:'#1f6fd1'},{id:'man',n:'MAN',c:'#1f6fd1'}];
 const LOGO={mitsubishi:'<span class="lgo" aria-hidden="true"><svg viewBox="-19 -19 38 36" width="30" height="28"><g fill="#e60012"><path d="M0 0L-5.2-9L0-18L5.2-9Z"/><path d="M0 0L-5.2-9L0-18L5.2-9Z" transform="rotate(120)"/><path d="M0 0L-5.2-9L0-18L5.2-9Z" transform="rotate(240)"/></g></svg></span><span class="lgt">Mitsubishi</span>',
  man:'<span class="lgo man" aria-hidden="true">MAN</span><span class="vh">MAN</span>'};
-const PH=[{id:'f1',n:'Gater',m:['gater','lama']},{id:'f2',n:'Ploha',m:['miranda','minali']},{id:'f3',n:'Rezanje',m:['plava','crvena','zuta','zelena','poprecna']},{id:'f4',n:'Obrada',m:['reflerica','linija','klesarija','pjeskarenje']},{id:'dostava',n:'Dostava',m:['mitsubishi','man']},{id:'montaza',n:'Montaža',m:['mon-dejan','mon-danko','mon-adrijano','mon-aleksandar','mon-ivan','mon-mogorovic','mon-edo','mon-dean','mon-nikola','mon-sasa','mon-kristijan','mon-mauricio','mon-david','mon-jakus','mon-luka','mon-lakoseljac','mon-roso','mon-erceg']},{id:'f5',n:'Račun',m:['nap-maja','nap-tonci','f5-kiks','f5-placeno']}];
+const PH=[{id:'f1',n:'Gater',m:['gater','lama']},{id:'f2',n:'Ploha',m:['miranda','minali']},{id:'f3',n:'Rezanje',m:['plava','crvena','zuta','zelena','poprecna','provjera']},{id:'f4',n:'Obrada',m:['reflerica','linija','klesarija','pjeskarenje']},{id:'dostava',n:'Dostava',m:['mitsubishi','man']},{id:'montaza',n:'Montaža',m:['mon-dejan','mon-danko','mon-adrijano','mon-aleksandar','mon-ivan','mon-mogorovic','mon-edo','mon-dean','mon-nikola','mon-sasa','mon-kristijan','mon-mauricio','mon-david','mon-jakus','mon-luka','mon-lakoseljac','mon-roso','mon-erceg']},{id:'f5',n:'Račun',m:['nap-maja','nap-tonci','f5-kiks','f5-placeno']}];
 const PHI=[{id:'f0',n:'Nabava – blokovi'},...PH.map(p=>({id:p.id,n:p.m.length?p.n+' – čeka raspored':p.n}))];
 const PHS=[{id:'izmjeri',n:'IZMJERI',m:[]},{id:'ponuda',n:'PONUDA',m:[]},{id:'pon-potvrdeno',n:'POTVRĐENO',m:[]},{id:'ncng',n:'Nalog',m:[]},...PH.flatMap(x=>x.id==='dostava'?[{id:'naplata',n:'Naplata',m:[]},x]:[x])];
 const nabMala=(l,t)=>{t=String(t||'');return NAB.some(x=>x[0]===l)&&t!==t.toLocaleUpperCase('hr')?t.toLocaleLowerCase('hr'):t};
@@ -581,7 +581,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava'],['lager','🧱 Lager']];
-const VER='v464';
+const VER='v465';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
