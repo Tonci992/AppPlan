@@ -581,7 +581,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava'],['lager','🧱 Lager']];
-const VER='v461';
+const VER='v462';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1255,7 +1255,7 @@ function listOptions(sel){
   const opt=(id)=>`<option value="${esc(id)}" ${id===sel?'selected':''}>${esc(listName(id))}</option>`;
   return `<optgroup label="0. Izmjeri sastanak">${opt('izmjeri')}</optgroup><optgroup label="1. PONUDA">${opt('ponuda')}${opt('pon-maja')}${opt('pon-tonci')}${opt('pon-poslano')}${opt('pon-potvrdeno')}${opt('pon-odbijeno')}</optgroup><optgroup label="2. Potvrđeno">${opt('raspored')}</optgroup><optgroup label="3. Nabava">${NAB.map(x=>opt(x[0])).join('')}</optgroup><optgroup label="4. Nalog">${opt('ncng')}${opt('nal-maja')}</optgroup>`+PH.map((p,k)=>`<optgroup label="${k+5}. ${esc(p.n)}">${p.m.filter(x=>monVidljiv(x,sel)).map(opt).join('')}${opt(p.id)}</optgroup>`).join('')+`<optgroup label="Ljudi">${LJ.map(s=>opt(s.id)).join('')}</optgroup><optgroup label="Održavanje">${POP.map(n=>opt(n.id)).join('')}</optgroup><optgroup label="Ostalo">${opt('pravila')}</optgroup>`}
 function openEditor(id,preset,goAcc){
-  const i=id?items.find(x=>x.id===id):{lista:'gater',tekst:'',oznake:{},rok:'',rokTxt:'',status:'',grupa:'',...preset};if(!i)return;if(id){vidi(id);if(i.noviUpit)ref(id).update({noviUpit:false})}
+  const i=id?items.find(x=>x.id===id):{lista:'gater',tekst:'',oznake:{},rok:'',rokTxt:'',status:'',grupa:'',...preset};window.upitNew=!!(!id&&preset&&preset._upit);if(!i)return;if(id){vidi(id);if(i.noviUpit)ref(id).update({noviUpit:false})}
   const ro=!canWrite?'disabled':'';const o={...(i.oznake||{})};let rok=i.rok||'',sat=String(i.rokSat||(/^\d{1,2}$/.test(i.rokTxt||'')?i.rokTxt:'')),status=i.status||'',confirmDel=false,ruta=Array.isArray(i.ruta)?[...i.ruta]:[];const obr={};for(const x of (Array.isArray(i.obrade)?i.obrade:[]))obr[x.m]=[...(x.o||[])];
   let uvoz=null,avs=(i.avans||{}).st||'';let kodovi=Array.isArray(i.ploceKod)?i.ploceKod.map(x=>({...x})):[];
   const A=(k,t,body)=>`<div class="acc" data-acc="${k}"><button type="button" class="acch"><span class="at">${t}</span><span class="as" id="as_${k}"></span><span class="ar">▸</span></button><div class="accb" hidden>${body}</div></div>`;
@@ -1795,7 +1795,7 @@ $('#main').addEventListener('click',async e=>{if(Date.now()-dragBlock<500){e.pre
   if(b.dataset.act==='ja'){openJa();return}
   if(b.dataset.act==='prav'){openPravila();return}
   if(b.dataset.act==='nova'){e.preventDefault();openEditor(null,{lista:'ncng'});return}if(b.dataset.act==='mapa'){e.preventDefault();mapaProjekti();return}if(b.dataset.act==='putpr'){e.preventDefault();openPutPravila();return}if(b.dataset.act==='tema'){e.preventDefault();tmOpen=!tmOpen;render();return}
-  if(b.dataset.act==='upit'){e.preventDefault();window.upitNew=true;openEditor(null,{lista:'ponuda'});return}
+  if(b.dataset.act==='upit'){e.preventDefault();openEditor(null,{lista:'ponuda',_upit:true});return}
   if(b.dataset.act==='novizm'){e.preventDefault();e.stopPropagation();openEditor(null,{lista:'izmjeri',grupa:b.dataset.g==='Raspored?'?'':b.dataset.g,red:Math.min(Date.now(),...inList('izmjeri').map(x=>+x.red||0))-1});return}
   if(b.dataset.act==='odjava'){await guard(db.doc('korisnici/'+uid).delete());fbAuth.signOut();return}
   if(b.dataset.act==='ukloni'){if(!await pitajBrisanje('Odjaviti ovaj uređaj?'))return;await guard(db.doc('korisnici/'+b.dataset.u).delete());return}
