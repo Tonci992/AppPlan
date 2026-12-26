@@ -465,7 +465,7 @@ const fEur=n=>n.toLocaleString('hr-HR',{maximumFractionDigits:2})+' €';
 function ostTxt(a){a=a||{};if(a.naplaceno)return '✅ ostatak naplaćen';const u=eur(a.ukupno),v=eur(a.iznos)||0;return u===null?'':'ostatak '+fEur(u-v)}
 function obavNum(i){const G=kupMapa(),kt=nrmK(kupTxt(i));let k=i.kupacId&&G.get(i.kupacId);if(!k)for(const g of G.values())if(g.k&&kupAlias(g.k).includes(kt)){k=g;break}let d=String((k&&k.k&&k.k.mob)||'').replace(/[^\d+]/g,'');if(d.startsWith('+'))d=d.slice(1);else if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='385'+d.slice(1);return d}
 function obavCard(){if(zakl('kupci'))return '';const a=items.filter(i=>i.lista==='naplata'&&!i.status&&!i.kupObav);if(!a.length)return '';
-  const li=i=>{const n=obavNum(i),tx=encodeURIComponent('Poštovani, vaš kamen ('+(objTxt(i)||String(i.tekst||'').split(' - ').pop())+') je gotov i spreman za preuzimanje ili dostavu. Klesarija Hrast'),b=(c,u,t)=>`<a class="btn" data-obav="${esc(i.id)}" href="${u}" target="_blank" rel="noopener" style="${c}">${t}</a>`;
+  const li=i=>{const n=obavNum(i),tx=encodeURIComponent('Poštovani, vaš kamen ('+String(i.tekst||'')+') je gotov i spreman za preuzimanje ili dostavu. Klesarija Hrast'),b=(c,u,t)=>`<a class="btn" data-obav="${esc(i.id)}" href="${u}" target="_blank" rel="noopener" style="${c}">${t}</a>`;
     return `<li class="it"><span class="t">🔔 ${esc(i.tekst||'')}<small> · nalog gotov</small></span>${n?`<span class="kc" style="display:flex;gap:6px">${b('background:#25a244;color:#fff','https://wa.me/'+n+'?text='+tx,'WhatsApp')}${b('','viber://chat?number=%2B'+n,'Viber')}${b('','sms:+'+n+'?body='+tx,'SMS')}</span>`:'<span class="kc">nema broja kupca</span>'}</li>`};
   return `<section class="card m" style="--c:#2f7fbf;--hc:#fff"><header><span class="tw"></span><h2>🔔 Gotovo – javi kupcu</h2><span class="cnt">${a.length}</span></header><ul>${a.map(li).join('')}</ul></section>`}
 function naplCard(){const a=inList('naplata').filter(i=>!i.status),sk=zakl('avans'),row=i=>itemHTML(i,false).replace('<span class="ic">',`<span class="pd">${sk?'':esc(ostTxt(i.avans)||'upiši ukupni iznos')}</span><span class="ic">`);
@@ -605,7 +605,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava'],['lager','🧱 Lager']];
-const VER='v479';
+const VER='v480';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
