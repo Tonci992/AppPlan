@@ -605,7 +605,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava'],['lager','🧱 Lager']];
-const VER='v480';
+const VER='v481';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1166,10 +1166,11 @@ function render(){if(view==='brzinest'&&$('#bn_t')&&(bnMv||micOn||document.activ
   if(fk&&$('#kq')){const k=$('#kq');k.focus();k.setSelectionRange(k.value.length,k.value.length)}
   scrollTo(0,y);paintSel()}
 let navSt=[],backing=false;
-let lgFocus='';function route(){let h0=location.hash.slice(1);if(h0.indexOf('lager=')===0){lgFocus=h0.slice(6);h0='lager'}const h=h0,nv=VIEWS.includes(h)?h:'proizvodnja';if(nv==='brzinest'&&view!=='brzinest'){bnNovo(true);setTimeout(()=>openNesting(null),0)}if(!backing&&nv!==view&&VIEWS.includes(view))navSt.push(view);backing=false;if(navSt.length>30)navSt.shift();view=nv;render()}
+let lgFocus='';function route(v){let h0=v||location.hash.slice(1);if(h0.indexOf('lager=')===0){lgFocus=h0.slice(6);h0='lager'}const h=h0,nv=VIEWS.includes(h)?h:'proizvodnja';if(nv==='brzinest'&&view!=='brzinest'){bnNovo(true);setTimeout(()=>openNesting(null),0)}if(!backing&&nv!==view&&VIEWS.includes(view))navSt.push(view);backing=false;if(navSt.length>30)navSt.shift();view=nv;render()}
 $('#back').onclick=()=>{if($('#nv')&&$('#nv').classList.contains('open')){$('#nv').classList.remove('open');return}if($('#sheet').classList.contains('open')){closeSheet();return}if(q){q='';$('#q').value='';$('#qx').hidden=true;render();return}if(view!=='proizvodnja')goView('proizvodnja')};
 // Natrag (miš/mobitel) uvijek vodi ravno na glavnu stranicu: u povijesti su samo [glavna, trenutna]
-function goView(nv){if(nv===view)return;if(nv==='proizvodnja'){if(history.state&&history.state.sub)history.back();else{history.replaceState(null,'','#proizvodnja');route()}return}if(view==='proizvodnja'&&!(history.state&&history.state.sub))history.pushState({sub:1},'','#'+nv);else history.replaceState({sub:1},'','#'+nv);route()}
+// na Proizvodnju se ide izravno, bez history.back(): u prozoru aplikacije Claude povratak kroz povijest može ne proći
+function goView(nv){if(nv===view)return;const s=!!(history.state&&history.state.sub);try{if(nv==='proizvodnja')history.replaceState(s?{sub:1}:null,'','#proizvodnja');else if(view==='proizvodnja'&&!s)history.pushState({sub:1},'','#'+nv);else history.replaceState({sub:1},'','#'+nv)}catch(e){}route(nv)}
 document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href').slice(1);if(!VIEWS.includes(h)||h===view)return;e.preventDefault();goView(h)},true);
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!=='proizvodnja'&&h.indexOf('lager=')!==0&&!(history.state&&history.state.sub)){try{history.replaceState(history.state,'','#proizvodnja')}catch(e){}}route()});for(const a of document.querySelectorAll('#nav a'))a.addEventListener('click',()=>{if(q||$('#q').value){q='';$('#q').value='';$('#qx').hidden=true;$('#q').blur();clearTimeout(qt);if(location.hash==='#'+a.dataset.v)render()}});
 // ---- tipka Natrag (mobitel/preglednik) zatvara otvoreni prozor ----
