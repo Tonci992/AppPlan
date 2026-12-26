@@ -463,9 +463,14 @@ function platitCard(id,f){const s=ST.find(x=>x.id===id),a=inList(id),zp=a.filter
 const eur=v=>{const n=parseFloat(String(v||'').replace(/\./g,'').replace(',','.').replace(/[^\d.-]/g,''));return isNaN(n)?null:n};
 const fEur=n=>n.toLocaleString('hr-HR',{maximumFractionDigits:2})+' €';
 function ostTxt(a){a=a||{};if(a.naplaceno)return '✅ ostatak naplaćen';const u=eur(a.ukupno),v=eur(a.iznos)||0;return u===null?'':'ostatak '+fEur(u-v)}
+function obavNum(i){const G=kupMapa(),kt=nrmK(kupTxt(i));let k=i.kupacId&&G.get(i.kupacId);if(!k)for(const g of G.values())if(g.k&&kupAlias(g.k).includes(kt)){k=g;break}let d=String((k&&k.k&&k.k.mob)||'').replace(/[^\d+]/g,'');if(d.startsWith('+'))d=d.slice(1);else if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='385'+d.slice(1);return d}
+function obavCard(){if(zakl('kupci'))return '';const a=items.filter(i=>i.lista==='naplata'&&!i.status&&!i.kupObav);if(!a.length)return '';
+  const li=i=>{const n=obavNum(i),tx=encodeURIComponent('Poštovani, vaš kamen ('+(objTxt(i)||String(i.tekst||'').split(' - ').pop())+') je gotov i spreman za preuzimanje ili dostavu. Klesarija Hrast'),b=(c,u,t)=>`<a class="btn" data-obav="${esc(i.id)}" href="${u}" target="_blank" rel="noopener" style="${c}">${t}</a>`;
+    return `<li class="it"><span class="t">🔔 ${esc(i.tekst||'')}<small> · nalog gotov</small></span>${n?`<span class="kc" style="display:flex;gap:6px">${b('background:#25a244;color:#fff','https://wa.me/'+n+'?text='+tx,'WhatsApp')}${b('','viber://chat?number=%2B'+n,'Viber')}${b('','sms:+'+n+'?body='+tx,'SMS')}</span>`:'<span class="kc">nema broja kupca</span>'}</li>`};
+  return `<section class="card m" style="--c:#2f7fbf;--hc:#fff"><header><span class="tw"></span><h2>🔔 Gotovo – javi kupcu</h2><span class="cnt">${a.length}</span></header><ul>${a.map(li).join('')}</ul></section>`}
 function naplCard(){const a=inList('naplata').filter(i=>!i.status),sk=zakl('avans'),row=i=>itemHTML(i,false).replace('<span class="ic">',`<span class="pd">${sk?'':esc(ostTxt(i.avans)||'upiši ukupni iznos')}</span><span class="ic">`);
   const ce=a.filter(i=>!(i.avans||{}).naplaceno),gt=a.filter(i=>(i.avans||{}).naplaceno);
-  return `<section class="card m" data-drop="naplata" style="--c:#6b7a2e;--hc:#fff"><header><span class="tw"></span><h2>💶 Čeka naplatu ostatka</h2><span class="cnt">${ce.length}</span></header><ul>${ce.length?ce.map(row).join(''):'<li class="empty">Nema.</li>'}</ul>${gt.length?`<div class="plg">✅ Naplaćeno <span>${gt.length}</span></div><ul>${gt.map(row).join('')}</ul>`:''}</section>`}
+  return obavCard()+`<section class="card m" data-drop="naplata" style="--c:#6b7a2e;--hc:#fff"><header><span class="tw"></span><h2>💶 Čeka naplatu ostatka</h2><span class="cnt">${ce.length}</span></header><ul>${ce.length?ce.map(row).join(''):'<li class="empty">Nema.</li>'}</ul>${gt.length?`<div class="plg">✅ Naplaćeno <span>${gt.length}</span></div><ul>${gt.map(row).join('')}</ul>`:''}</section>`}
 function dugCard(){if(zakl('avans'))return '';const now=Date.now(),a=items.filter(i=>i.avans&&!i.avans.naplaceno&&eur(i.avans.ukupno)!==null&&!i.status&&i.lista!=='f5-zatvoreno'&&i.lista!=='f5-kiks'&&i.lista!=='f5-placeno').map(i=>({i,o:eur(i.avans.ukupno)-(eur(i.avans.iznos)||0),d:i.avans.t?Math.floor((now-i.avans.t)/864e5):0})).filter(x=>x.o>0).sort((x,y)=>y.o-x.o),ka=a.filter(x=>x.d>30),ok=a.filter(x=>x.d<=30),sm=l=>l.reduce((s,x)=>s+x.o,0),otv=closed.has('dug-open'),row=x=>itemHTML(x.i,false).replace('<span class="ic">',`<span class="pd">${fEur(x.o)}${x.d?' · '+x.d+' d':''}</span><span class="ic">`),grp=(n,l,c)=>l.length?`<div class="plg" style="color:${c}">${n} <span>${fEur(sm(l))}</span></div><ul>${l.map(row).join('')}</ul>`:'';
   return `<section class="card m zatvsec" style="--c:#6b7a2e;--hc:#fff"><header data-fold="dug-open"><span class="tw">${otv?'▾':'▸'}</span><h2>💶 Dugovanja</h2><span class="cnt">${fEur(sm(a))}</span></header>${otv?(a.length?grp('⏰ Kasni (preko 30 dana)',ka,'#ff7a6b')+grp('Ostalo',ok,'inherit'):'<ul><li class="empty">Nema.</li></ul>'):''}</section>`}
 function avansCard(){if(zakl('avans'))return '';avIk=true;try{return avansCard0()}finally{avIk=false}}
@@ -600,7 +605,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['odrzavanje','🔧 Održavanje'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['kupci','👥 Kupci'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['nabava','🧱 Nabava'],['lager','🧱 Lager']];
-const VER='v478';
+const VER='v479';
 const isAdmin=()=>!!(users[uid]&&users[uid].osoba==='tonci');
 function vKorisnici(){
   const list=Object.entries(users).sort((x,y)=>(x[1].ime||'').localeCompare(y[1].ime||''));
@@ -1802,6 +1807,7 @@ function openSkica(id,cb,lok){const i=lok?{skice:lok.L}:items.find(x=>x.id===id)
   tabs();draw()}
 // ---- događaji ----
 $('#main').addEventListener('click',async e=>{if(Date.now()-dragBlock<500){e.preventDefault();e.stopPropagation();return}
+  {const ob=e.target.closest('[data-obav]');if(ob&&canWrite){const id=ob.dataset.obav,i=items.find(x=>x.id===id);if(i)guard(ref(id).update({kupObav:Date.now(),...hist(i,'javio kupcu: nalog gotov')}))}}
   {const mv=e.target.closest('[data-mvo]');if(mv){e.preventDefault();e.stopPropagation();const i=items.find(x=>x.id===mv.dataset.mvo);if(!i||!canWrite)return;const on=!i.status;i.status=on?'gotovo':'';render();await guard(ref(i.id).update({status:i.status,obracunatoT:on?Date.now():null,...hist(i,on?'obračunao avans':'vratio avans u zbroj')}));return}}
   if((e.ctrlKey||e.metaKey)&&canWrite){const li=e.target.closest('li.it[data-id]');if(li){e.preventDefault();e.stopPropagation();const id=li.dataset.id;mSel.has(id)?mSel.delete(id):mSel.add(id);paintSel();return}}
   const ph=e.target.closest('.phb');if(ph){phase=ph.dataset.ph;ls('phase',phase);render();return}
