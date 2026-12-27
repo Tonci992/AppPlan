@@ -710,7 +710,7 @@ $('#sheet').classList.add('open');$('#pane').scrollTop=0}
 const sitno=i=>{if(i.dup&&i.lista!=='dostava')return true;const t=String(i.tekst||'');return /\p{L}/u.test(t)&&t===t.toLocaleLowerCase('hr')};
 const inPh=(i,p)=>(p.m.includes(i.lista)||i.lista===p.id||(p.id==='ncng'&&(i.lista==='raspored'||i.lista==='nal-maja'))||(p.id==='ponuda'&&(i.lista==='pon-maja'||i.lista==='pon-tonci'||i.lista==='pon-poslano'||i.lista==='pon-odbijeno')))||paraOf(i).some(x=>p.m.includes(x)||x===p.id);const phOpen=p=>items.filter(i=>!i.status&&!sitno(i)&&inPh(i,p)).length;
 let phase=ls('phase')||'f1',fazaP=false;
-const TEME=[['k','Klasični'],['m','Moderni'],['z','Zlato'],['g','Grafit'],['c','Carrara']];let tmOpen=false;function setTema(t){const c=document.documentElement.classList;c.remove('tm','tz','tgr','tc');if(t==='m'||t==='z'||t==='g')c.add('tm');if(t==='z')c.add('tz');if(t==='g')c.add('tgr');if(t==='c')c.add('tc');ls('tema',t)}setTema(ls('tema')||'m');
+const TEME=[['k','Klasični'],['m','Moderni'],['z','Zlato'],['g','Grafit'],['c','Carrara']];let tmOpen=false,tmN='';function setTema(t,ne){tmN=t;const c=document.documentElement.classList;c.remove('tm','tz','tgr','tc');if(t==='m'||t==='z'||t==='g')c.add('tm');if(t==='z')c.add('tz');if(t==='g')c.add('tgr');if(t==='c')c.add('tc');if(!ne)ls('tema',t)}setTema(ls('tema')||'m');
 const phsIdx=x=>(x=x==='raspored'||x==='nal-maja'?'ncng':x==='pon-maja'||x==='pon-tonci'||x==='pon-poslano'||x==='pon-odbijeno'?'ponuda':x,PHS.findIndex(p=>p.id===x||p.m.includes(x)));
 function gpropCilj(cur,kv,ruta){const n=cur.nalog;if(!n||!Array.isArray(n.grupe)||cur.status)return null;const R=[];n.grupe.forEach((g,gi)=>(g.redovi||[]).forEach((r,ri)=>{if(r&&(r.d||r.s||r.kom))R.push(kv[gi+'-'+ri]||'')}));if(!R.length)return null;
   const L='GPROK',ok=c=>R.every(v=>[...L.slice(c)].some(x=>v.includes(x))),F=['f1','f2','f3','f4'];let k=-1;for(let c=0;c<4;c++){if(c<3?ok(c):ok(3)&&ok(4))k=c;else break}if(k<0)return null;
@@ -818,7 +818,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','👔 Pregled za šefa'],['odrzavanje','🔧 Održavanje'],['kupci','👥 Kupci'],['dobavljaci','🚚 Dobavljači'],['nabava','🧱 Nabava'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','📜 Opći uvjeti poslovanja'],['lager','🧱 Lager']];
-const VER='v606';
+const VER='v607';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -1735,7 +1735,7 @@ async function rnAuto(){if(!canWrite||!uid||!db||!Array.isArray(items))return;rn
   try{const bin=atob(x.b64),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);const r=await citajNalog(u.buffer,x.ime||'nalog.xlsx');
     await ref(i.id).update({nalog:r.nalog,materijali:r.materijali,...(Array.isArray(i.ruta)&&i.ruta.length?{}:{ruta:rutaIzNaloga(r.nalog)}),rnMapa:{ime:x.ime||'',put:x.put||'',mtime:x.mtime||0,t:Date.now()},rnX:null,t:Date.now(),...(h=>{const su=x.u||rnSkriptaU();if(su){h.zadnji.u=su}return h})(hist(i,'uvezao radni nalog iz mape (automatski): '+(x.ime||'')))})}
   catch(e){await ref(i.id).update({rnX:null,rnGreska:{ime:x.ime||'',poruka:String(e&&e.message||e),t:Date.now()}}).catch(()=>{})}}}
-function render(){{const a=document.activeElement,k=view+'|'+phase+'|'+q+'|'+dbSel;if(dbV===k&&(dbP||a&&a.tagName==='INPUT'&&a.closest('.dbt'))){dbQ=1;return}dbV=k;dbQ=0}if(view==='brzinest'&&$('#bn_t')&&(bnMv||micOn||document.activeElement===$('#bn_t')||document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.bnp')))return;setTimeout(rnAuto,0);setTimeout(brNalozi,0);document.body.classList.toggle('vchat',view==='chat');document.body.classList.toggle('lguf',view==='lager'&&lgUo);if(!adm()&&(ls('tema')||'m')!=='m')setTema('m');
+function render(){{const a=document.activeElement,k=view+'|'+phase+'|'+q+'|'+dbSel;if(dbV===k&&(dbP||a&&a.tagName==='INPUT'&&a.closest('.dbt'))){dbQ=1;return}dbV=k;dbQ=0}if(view==='brzinest'&&$('#bn_t')&&(bnMv||micOn||document.activeElement===$('#bn_t')||document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.bnp')))return;setTimeout(rnAuto,0);setTimeout(brNalozi,0);document.body.classList.toggle('vchat',view==='chat');document.body.classList.toggle('lguf',view==='lager'&&lgUo);{const t=me&&!adm()?'m':ls('tema')||'m';if(t!==tmN)setTema(t,1)}
   canWrite=baseW&&(adm()||!me||uloga(me)!=='gleda');
   if(drag&&drag.on){pendingRender=true;return}
   if(sheetOpen())return;tabPaz();
