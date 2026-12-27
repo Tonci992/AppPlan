@@ -460,8 +460,7 @@ function osobe(o){if(!o||!Array.isArray(o.mon)||!Array.isArray(o.pop)||!o.ime)re
   const m=PH.find(x=>x.id==='montaza').m;m.splice(0,m.length,...o.mon.map(x=>x.id));MON4.splice(0,MON4.length,...o.mon.filter(x=>x.g).map(x=>x.id));
   POP.splice(0,POP.length,...o.pop.map(x=>({id:x.id,n:x.n})));for(const r of RAD)if(o.ime[r.id])r.n=o.ime[r.id];
   const T=o.ime.tonci||'Tonči',M=o.ime.maja||'Maja';Object.assign(RAD0,{izmjeri:T,'pon-tonci':T,'pon-maja':M,'nal-tonci':T,'nal-maja':M},o.r0||{});return true}
-const OSOBE0={"mon":[{"id":"mon-dejan","n":"Dejan Nađ","g":1},{"id":"mon-danko","n":"Danko","g":1},{"id":"mon-adrijano","n":"Adriano","g":1},{"id":"mon-aleksandar","n":"Alex","g":1},{"id":"mon-ivan","n":"Ivan Levak"},{"id":"mon-mogorovic","n":"Mogorović Škalin"},{"id":"mon-edo","n":"Edo Bašić"},{"id":"mon-dean","n":"Dean Matejčić"},{"id":"mon-nikola","n":"Nikola Pulić"},{"id":"mon-sasa","n":"Saša Hrvatin"},{"id":"mon-kristijan","n":"Kristijan Lukež"},{"id":"mon-mauricio","n":"Mauricio Brenko"},{"id":"mon-david","n":"David Selar"},{"id":"mon-jakus","n":"Ivan Jakus"},{"id":"mon-luka","n":"Luka Franjul"},{"id":"mon-lakoseljac","n":"Lakošeljac"},{"id":"mon-roso","n":"Rošo"},{"id":"mon-erceg","n":"Anđelko Erceg"}],"pop":[{"id":"bazon","n":"Bažon"},{"id":"pop-zovic","n":"Zović"},{"id":"pop-tuhtan","n":"Tuhtan"},{"id":"pop-menger","n":"Menger"},{"id":"pop-srdoc","n":"Srdoč"},{"id":"pop-brljafa","n":"Brljafa"},{"id":"pop-vodopija","n":"Vodopija"}],"ime":{"tonci":"Tonči Hrastić","maja":"Maja Rusac","jura":"Jura Hrastić","adam":"Adam Jašić","leo":"Leo Stojišić","zvonko":"Zvonko Hrastić","mladen":"Mladen Rusac"},"r0":{"mon-aleksandar":"Aleksandar Grujović"}};
-{let o=null;try{o=JSON.parse(ls('osobe')||'null')}catch(e){}osobe(o)||osobe(OSOBE0)}
+{let o=null;try{o=JSON.parse(ls('osobe')||'null')}catch(e){}osobe(o)}
 // iz baze; ako ih u bazi još nema, upiše ih prvi uređaj koji ih zna
 let osUp=0;const osobeCfg=s=>{if(osobe(cfg.osobe)){ls('osobe',osJ);return}if(osUp||!s.exists||s.metadata.fromCache||!canWrite||!osJ)return;osUp=1;setTimeout(()=>{if(!cfg.osobe)db.doc('postavke/glavno').update({osobe:JSON.parse(osJ)}).catch(e=>{osUp=0;console.log('osobe',e&&e.message)})},3000)};
 let drag=null,dragBlock=0,pendingRender=false,mSel=new Set(),lpT=0;
@@ -819,7 +818,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','👔 Pregled za šefa'],['odrzavanje','🔧 Održavanje'],['kupci','👥 Kupci'],['dobavljaci','🚚 Dobavljači'],['nabava','🧱 Nabava'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','📜 Opći uvjeti poslovanja'],['lager','🧱 Lager']];
-const VER='v584';
+const VER='v585';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
