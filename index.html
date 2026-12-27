@@ -785,7 +785,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','👔 Pregled za šefa'],['odrzavanje','🔧 Održavanje'],['kupci','👥 Kupci'],['dobavljaci','🚚 Dobavljači'],['nabava','🧱 Nabava'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','📜 Opći uvjeti poslovanja'],['lager','🧱 Lager']];
-const VER='v555';
+const VER='v556';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -2404,8 +2404,14 @@ const pnDk=y=>pnR2(pnN(y.k)*pnN(y.c));
 // podignuta cijena ide u jedinične cijene, na ispisu se ne vidi kao posebna stavka
 const pnPd=o=>1+pnN(o&&o.dig)/100,pnJc=(c,o)=>{const k=pnPd(o);return k===1?pnN(c):pnR2(pnN(c)*k)},pnIz=(x,o)=>{const r=x.r||{};return pnPd(o)===1?r.izn||0:pnR2(pnJc(r.jc,o)*pnN(r.kol))},pnDz=(y,o)=>pnR2(pnN(y.k)*pnJc(y.c,o));
 function pnUk(o){const st=o.st||[],dd=o.dod||[],ka=pnR2(st.reduce((a,x)=>a+pnIz(x,o),0)),da=pnR2(dd.reduce((a,y)=>a+pnDz(y,o),0)),bz=pnR2(st.reduce((a,x)=>a+((x.r||{}).izn||0),0)+dd.reduce((a,y)=>a+pnDk(y),0)),tk=st.reduce((a,x)=>a+((x.r||{}).tr||0),0),td=dd.reduce((a,y)=>a+pnR2(pnN(y.k)*pnN(y.u)),0),iz=pnDn(o,'izm')?pnR2((ka+da)*pnN(o.izp)/100):0,po=pnR2((ka+da+iz)*pnN(o.pop)/100),os=pnR2(ka+da+iz-po),pd=pnR2(os*pnN(o.pdv)/100);return{ka,da,iz,dg:pnR2(ka+da-bz),tk,td,po,os,pd,uk:pnR2(os+pd),ra:pnR2(os-tk-td)}}
+// materijali s Tončijeva popisa (27.12.2026.): jednom se dodaju samo oni kojih nema; cijena se uzima iz istog sloja ako postoji, inače ostaje prazna
+const PN_MN=['KANFANAR PLAVI','KANFANAR ŽUTO PLAVI','KORENIĆI PLAVI','KORENIĆI ŽUTO PLAVI','AVORIO','SIVAC','SIVAC VENATO','VESELJE','PLANO','SAN GIORGIO','BIANCONE','AURISINA GRANITELLO','TERA SANTA','DIOKLES','SPACE GREY','SELINA','KIRMENJAK','AURISINA'];let pnMtR=false;
+async function pnMtD(){if(pnMtR||!adm()||!canWrite||pnC.postavke.mat1||!pnC.postavke.debljine||!pnC.blokovi.length)return;pnMtR=true;
+  try{const s=await db.collection('cjenik').doc('blokovi').get();if(!s.exists||s.metadata&&s.metadata.fromCache)return;const l=(s.data()||{}).l||[],k=t=>nrmK(t).replace(/ /g,''),ima=new Set([...l,...pnC.ploce].map(b=>k(b.mat))),N=[];if(!l.length)return;
+    for(const m of PN_MN){if(ima.has(k(m)))continue;const i=m.indexOf(' '),o=l.find(b=>k(b.mat)===k(m.slice(0,i))),q=i>0&&/PLAVI$/.test(m)&&o&&(o.red||[]).find(z=>k(z.sl)===k(m.slice(i))),id='m'+k(m).toLowerCase();N.push(q?{...JSON.parse(JSON.stringify(o)),id,mat:m,c:'',red:[{...JSON.parse(JSON.stringify(q)),id:'r'+id}]}:{...pnBN(),id,mat:m})}
+    if(N.length)await db.doc('cjenik/blokovi').set({l:[...l,...N]});await db.doc('cjenik/postavke').update({mat1:1});pnC.postavke.mat1=1}catch(e){console.log('materijali',e&&e.message)}}
 function pnSubs(){if(pnSub||!db)return;pnSub=true;
-  db.collection('cjenik').onSnapshot(s=>{for(const d of s.docs){if(pnFT[d.id])continue;const v=d.data()||{};pnC[d.id]=d.id==='postavke'?v:Array.isArray(v.l)?v.l:[]}pnOk=true;pnLive();if(view==='dobavljaci'&&dbSel)render()},()=>{pnSub=false;toast('Nemaš pristup cjeniku')});
+  db.collection('cjenik').onSnapshot(s=>{for(const d of s.docs){if(pnFT[d.id])continue;const v=d.data()||{};pnC[d.id]=d.id==='postavke'?v:Array.isArray(v.l)?v.l:[]}pnOk=true;pnMtD();pnLive();if(view==='dobavljaci'&&dbSel)render()},()=>{pnSub=false;toast('Nemaš pristup cjeniku')});
   db.collection('ponude').onSnapshot(s=>{pnL=s.docs.map(d=>({...d.data(),id:d.id}));pnLive()},()=>{})}
 function pnLive(){const a=document.activeElement,e=$('#pnd');if(!e||!e.classList.contains('open'))return;if(pnS.of||pnS.dk||pnS.bd&&pnS.bd._d||pnS.pd||pnS.ot||(a&&e.contains(a)&&/INPUT|SELECT/.test(a.tagName)))return;pnR()}
 function pnOpen(){if(!adm()){toast('Ovo može samo administrator');return}if(!$('#pnd'))document.body.insertAdjacentHTML('beforeend','<div id="pnd" role="dialog" aria-label="Ponude i cjenik"></div><div id="pnpr"></div>');pnSubs();pnZagP();$('#pnd').classList.add('open');pnR()}
