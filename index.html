@@ -356,6 +356,7 @@ td.kx.lpg{position:relative}.kx.lpg::before{content:'';position:absolute;left:50
 /* ---- ponude i cjenik ---- */
 #pnd{position:fixed;inset:0;z-index:58;display:none;flex-direction:column;color-scheme:dark;color:#eef2f7;font:500 16px/1.35 Barlow,system-ui,sans-serif;background:radial-gradient(900px 500px at 0 0,#1d1a55,transparent),radial-gradient(800px 500px at 100% 0,#0b3550,transparent),#07090d}#pnd.open{display:flex}
 .pnb{flex:none;display:flex;align-items:center;gap:6px;padding:10px max(1.5vw,10px)}.pnt{padding:8px 16px;min-height:40px;border-radius:13px;background:#ffffff12;border:1px solid #ffffff1c;color:#eef2f7;font:600 17px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;cursor:pointer}.pnt.on{background:linear-gradient(110deg,#0092c9,#6b4dff);border-color:transparent}
+@media screen{html.pnda,html.pnda body{overflow:hidden}}
 .pnx{margin-left:auto;flex:none;width:42px;height:42px;border:0;border-radius:50%;background:#e8c22e;color:#1b1500;font:900 18px/1 Barlow,sans-serif;cursor:pointer}
 .pnw{flex:1;overflow:auto;padding:4px max(1.5vw,10px) 40px;-webkit-overflow-scrolling:touch}.pnw>.pni{max-width:1240px;margin:0 auto}
 #pnd h1{font:700 30px/1.1 'Barlow Condensed',sans-serif;letter-spacing:0;text-transform:uppercase;margin:4px 0 12px;background:linear-gradient(90deg,#37c6ff,#a56bff,#ff5fc4);-webkit-background-clip:text;background-clip:text;color:transparent;filter:none;display:inline-block}
@@ -782,7 +783,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','👔 Pregled za šefa'],['odrzavanje','🔧 Održavanje'],['kupci','👥 Kupci'],['dobavljaci','🚚 Dobavljači'],['nabava','🧱 Nabava'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','📜 Opći uvjeti poslovanja'],['lager','🧱 Lager']];
-const VER='v552';
+const VER='v553';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -1377,7 +1378,7 @@ function vNabava(){const p={id:'f0',n:'Nabava',m:['f0-ploce','f0-repro']};return
 // glavni izbornik: Kancelarija, Proizvodnja (Faze s podnaslovom Zadaci, Lager, Više), Kalendar, Chat, Ostalo; NAVOF kaže kojoj kartici stranica pripada
 const subLink=f=>SUB.filter(([h])=>f(h)&&(h!=='sef'||me==='tonci')&&(h!=='kupci'||!zakl('kupci'))&&(h!=='odrzavanje'||!zakl('odrzavanje'))).map(([h,n])=>`<a href="#${h}">${esc(n)}<span>›</span></a>`).join('');
 // drugi red u Kancelariji: grupa Ponude, svaki naslov otvara svoju karticu (Tonči 26.12.2026.)
-const navK=()=>adm()?`<div class="nv2">${[['p','Dokumenti'],['b','Cjenici'],['f','Faktori']].map(([k,n])=>`<a href="#kancelarija" data-act="ponude" data-pt="${k}">${n}</a>`).join('')}</div>`:'';
+const navK=()=>adm()?`<div class="nv2">${[['p','Dokumenti'],['b','Cjenici'],['f','Faktori']].map(([k,n])=>`<a href="#kancelarija" data-act="ponude" data-pt="${k}" class="${$('#pnd.open')&&pnGr(pnS.tab)===pnGr(k)?'on':''}">${n}</a>`).join('')}</div>`:'';
 const nav2=()=>{const faz=view==='proizvodnja'||view==='moje',r=(c,L)=>`<div class="nv2${c}">${L.map(([v,n,on])=>`<a href="#${v}" class="${on?'on':''}"${view===v?' aria-current="page"':''}>${n}</a>`).join('')}</div>`;return r(faz?' nv2f':'',[['proizvodnja','Faze',faz],['lager','Lager',view==='lager'],['pvise','Više',view==='pvise'||PVIS.includes(view)]])+(faz?r(' nv3',[['proizvodnja','Pregled faza',view==='proizvodnja'],['moje','Zadaci',view==='moje']]):'')};
 // stranice pod Proizvodnja › Više (dostupne i radnicima)
 const PVIS=['nabava','reklamacije','brzinest','odrzavanje','pravila'];
@@ -1520,10 +1521,10 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!=='pro
  const vrati=t=>{const s=sad(),visak=prozori().filter(e=>!t.ov.includes(e.id));if(visak.length){zatvori(visak[visak.length-1]);if(s.v===t.v)return;setTimeout(()=>stranica(t),30);return}
   if(s.po&&s.po!==t.po){const b=document.querySelector('#pnd [data-p="oz"]');if(b){b.click();return}}
   if(s.pq&&!t.pq){const b=document.querySelector('#pnd [data-p="oq"]');if(b){b.click();return}}
-  if(s.pt!==t.pt&&t.pt){pnS.tab=t.pt;pnR(1);return}
+  if(s.pt&&t.pt&&s.pt!==t.pt){pnS.tab=t.pt;pnR(1);return}
   stranica(t)};
  const stranica=t=>{if(t.ph)phase=t.ph;if(t.v==='kupci')kupSel=t.k;if(t.v==='dobavljaci')dbSel=t.d;if(t.v==='chat')chatKan=t.c||null;if(t.v==='ljudi')person=t.o;
-  if(t.v!==view){try{history.replaceState(history.state,'','#'+t.v)}catch(e){}backing=true;const d=dbSel;route(t.v);dbSel=d}render();scrollTo(0,0)};
+  if(t.v!==view){try{history.replaceState(history.state,'','#'+t.v)}catch(e){}backing=true;const d=dbSel;route(t.v);dbSel=d}render();scrollTo(0,0);if(t.ov.includes('pnd')&&!prozori().some(e=>e.id==='pnd')){if(t.pt)pnS.tab=t.pt;pnOpen()}};
  const korak=()=>{if(H.length<2)return;radi=1;const t=H[H.length-2];vrati(t);setTimeout(()=>{radi=0;const s=sad();H.pop();
   // ako se korak nije mogao napraviti (npr. nespremljena ponuda traži potvrdu), ostaje zapamćen
   if(!isto(s,H[H.length-1])){H.push(s);try{history.pushState({nz:H.length},'')}catch(e){}}},80)};
@@ -2405,7 +2406,16 @@ function pnSubs(){if(pnSub||!db)return;pnSub=true;
   db.collection('cjenik').onSnapshot(s=>{for(const d of s.docs){if(pnFT[d.id])continue;const v=d.data()||{};pnC[d.id]=d.id==='postavke'?v:Array.isArray(v.l)?v.l:[]}pnOk=true;pnLive();if(view==='dobavljaci'&&dbSel)render()},()=>{pnSub=false;toast('Nemaš pristup cjeniku')});
   db.collection('ponude').onSnapshot(s=>{pnL=s.docs.map(d=>({...d.data(),id:d.id}));pnLive()},()=>{})}
 function pnLive(){const a=document.activeElement,e=$('#pnd');if(!e||!e.classList.contains('open'))return;if(pnS.of||pnS.dk||pnS.bd&&pnS.bd._d||pnS.pd||pnS.ot||(a&&e.contains(a)&&/INPUT|SELECT/.test(a.tagName)))return;pnR()}
-function pnOpen(){if(!adm()){toast('Ovo može samo administrator');return}if(!$('#pnd'))document.body.insertAdjacentHTML('beforeend','<div id="pnd" role="dialog" aria-label="Ponude i cjenik"></div><div id="pnpr"></div>');pnSubs();$('#pnd').classList.add('open');pnR()}
+function pnOpen(){if(!adm()){toast('Ovo može samo administrator');return}if(!$('#pnd'))document.body.insertAdjacentHTML('beforeend','<div id="pnd" role="dialog" aria-label="Ponude i cjenik"></div><div id="pnpr"></div>');pnSubs();pnZagP();$('#pnd').classList.add('open');pnR()}
+// prozor počinje ispod tražilice, glavnog izbornika i podnaslova, da se uvijek vidi gdje si (Tonči)
+function pnZag(){const e=$('#pnd');if(!e)return;const on=e.classList.contains('open'),h=document.documentElement,g=on?pnGr(pnS.tab):'';
+  for(const a of document.querySelectorAll('#main .nv2 [data-pt]')){const t=pnGr(a.dataset.pt)===g;a.classList.toggle('on',t);if(t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  h.classList.toggle('pnda',on);if(!on)return;
+  if(scrollY)scrollTo(0,0);const n=document.querySelector('#main .nv2')||document.querySelector('.top'),z=parseFloat(getComputedStyle(h).zoom)||1,t=Math.max(0,n.getBoundingClientRect().bottom/z)+'px';if(e.style.top!==t)e.style.top=t}
+let pnZagO;function pnZagP(){if(pnZagO)return;pnZagO=new MutationObserver(pnZag);pnZagO.observe($('#pnd'),{attributes:true,attributeFilter:['class']});pnZagO.observe($('#main'),{childList:true});addEventListener('resize',pnZag);
+  const zat=()=>$('#pnd').classList.remove('open');
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#nav a'))zat()},true);
+  $('#q').addEventListener('input',e=>{if(e.target.value)zat()},true)}
 const pnBtn=(a,t,c)=>`<button type="button" class="${c||''}" data-p="${esc(a)}">${t}</button>`;
 // grupe prozora: Dokumenti (p, r, o), Cjenici (ulazni b, l, c; izlazni i, j), Faktori (f)
 const pnGr=k=>'prozm'.includes(k)?'d':'blcij'.includes(k)?'c':'f';
@@ -2413,7 +2423,7 @@ const pnTb=()=>{const T=L=>L.map(([k,n,o])=>pnBtn('tab:'+k,n,'pnt'+(pnS.tab===k|
 function pnR(top){const e=$('#pnd');if(!e)return;const w=e.querySelector('.pnw'),y=w&&!top?w.scrollTop:0,sub=pnS.it||(pnS.of||pnS.dk||pnS.rl)&&(pnS.tab==='p'||pnS.tab==='z')||pnS.pd&&pnS.tab==='l';
   const tb=pnTb();
   e.innerHTML=`<div class="pnb">${tb[0]}<button type="button" class="pnx" data-p="x" aria-label="Zatvori">✕</button></div>${tb[1]}<div class="pnw"><div class="pni">${!pnOk?'<p class="pnu">Učitavanje…</p>':pnS.tab==='b'?pnVB():pnS.tab==='l'?pnS.ot?pnVOt():pnS.pd?pnVPl():pnVL():pnS.tab==='f'?pnVF():pnS.tab==='r'||pnS.tab==='o'?pnVR():pnS.tab==='c'?pnVC2():pnS.tab==='m'?pnVMt():pnS.tab==='i'||pnS.tab==='j'?pnVZ():pnS.it?pnVI():pnS.of?pnS.of.vd==='z'?pnS.nz?pnVNZ():pnVI2():pnVO():pnS.dk?pnVD():pnS.rl?pnVN():pnVP()}</div></div>`;
-  e.querySelector('.pnw').scrollTop=y}
+  e.querySelector('.pnw').scrollTop=y;pnZag()}
 // popis ponuda
 const pnTL=()=>pnL.filter(o=>(o.vd==='z')===(pnS.tab==='z'));
 function pnVP(){const zz=pnS.tab==='z',L=pnTL().filter(o=>!pnS.q||norm(pnIme(o)).includes(norm(pnS.q))).sort((a,b)=>(b.t||0)-(a.t||0));
@@ -2742,7 +2752,7 @@ async function pnAct(a,v){const S=pnS,o=S.of,x=S.it;
   if(a==='cx'){const L=pnC.ostalo||[],p=L.find(z=>z.id===v);if(!p||!pnPot('cx'+v,`Stisni još jednom za brisanje: ${p.n||'stavka'}`))return;pnC.ostalo=L.filter(z=>z.id!==v);pnFSave('ostalo');pnR();return}
   if(a==='fn'){const f={id:'f'+pnId(),br:Math.max(0,...pnC.faktori.map(z=>+z.br||0))+1,n:'',j:v==='dos'?'€/m²':'%',v:'',oc:'',on:true,bi:'',...(v?{g:v}:{})};pnC.faktori=[...pnC.faktori,f];pnFSave('faktori');pnR();const e=$(`#pnd [data-f="${f.id}.n"]`);if(e)e.focus();return}
   if(a==='fo'||a==='fs'){const f=pnC.faktori.find(z=>z.id===v);if(!f)return;if(a==='fo')f.on=f.on===false;else{const L=['','V','P','N'];f.oc=L[(L.indexOf(f.oc||'')+1)%4]}pnFSave('faktori');pnR()}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act="ponude"]');if(t){e.preventDefault();if(t.dataset.pt&&t.dataset.pt!==pnS.tab){pnS.tab=t.dataset.pt;if(!(pnS.bd&&pnS.bd._d))pnS.bd=null}pnOpen();return}const b=e.target.closest&&e.target.closest('#pnd [data-p]');if(!b)return;const p=b.dataset.p,i=p.indexOf(':');pnAct(i<0?p:p.slice(0,i),i<0?'':p.slice(i+1))});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act="ponude"]');if(t){e.preventDefault();const g=t.dataset.pt&&pnGr(t.dataset.pt);if(g&&g!==pnGr(pnS.tab)){const G=pnS.grT=pnS.grT||{};G[pnGr(pnS.tab)]=pnS.tab;pnS.tab=G[g]||t.dataset.pt;pnS.q='';if(!(pnS.bd&&pnS.bd._d))pnS.bd=null}pnOpen();return}const b=e.target.closest&&e.target.closest('#pnd [data-p]');if(!b)return;const p=b.dataset.p,i=p.indexOf(':');pnAct(i<0?p:p.slice(0,i),i<0?'':p.slice(i+1))});
 document.addEventListener('input',e=>{const t=e.target,D=t&&t.dataset;if(!D||!t.closest||!t.closest('#pnd'))return;const S=pnS,v=t.value;
   if(D.pg){pnC.obrade=pnPz('obrade').map(p=>p.id===D.pg?{...p,g:v}:p);pnFSave('obrade');pnR();return}
   if(D.q){S[D.q]=v;if(D.q==='pq')$('#pn_pl').innerHTML=pnPS();else if(D.q==='rq')for(const z of document.querySelectorAll('#pnd [data-pz]'))z.closest('.pzr').hidden=z.dataset.pz!=='+'&&!pnPzN(z.value);else if(D.q==='nq')$('#pn_nl').innerHTML=pnS.nz?pnNZP():pnNP();else if(D.q==='zq')$('#pn_zt').innerHTML=pnZT();else if(D.q==='cq')for(const z of document.querySelectorAll('#pnd .pcr:not(.pch)')){const i=z.querySelector('input').dataset.co.split('.')[0],p=(pnC.ostalo||[]).find(y=>y.id===i);z.hidden=!!p&&!pnCN(p)}else if(D.q==='mq')$('#pn_mm').innerHTML=pnMtP();else if(D.q==='lq')$('#pn_lt').innerHTML=pnLT();else $('#pn_l').innerHTML=pnLP(pnTL().filter(o=>norm(pnIme(o)).includes(norm(v))).sort((a,b)=>(b.t||0)-(a.t||0)))}
