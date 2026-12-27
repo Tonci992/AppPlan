@@ -1,4 +1,5 @@
 // Uvijek najnovija verzija: prvo mreža, a bez interneta zadnja spremljena kopija.
+// Verzija: v535 (nova veza s bazom, upiti za Lager)
 const C='proizvodnja';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
