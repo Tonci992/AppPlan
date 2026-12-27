@@ -22,3 +22,4 @@ Zadnja verzija: v594
 - Svaka nova verzija: promijeni se `index.html`, a mobiteli dobiju novu verziju kod sljedećeg otvaranja.
 <!-- 1797624576 -->
 <!-- 1797912623 -->
+<!-- 1798402050 -->
