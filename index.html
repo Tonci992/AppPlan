@@ -818,7 +818,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','👔 Pregled za šefa'],['odrzavanje','🔧 Održavanje'],['kupci','👥 Kupci'],['dobavljaci','🚚 Dobavljači'],['nabava','🧱 Nabava'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','📜 Opći uvjeti poslovanja'],['lager','🧱 Lager']];
-const VER='v588';
+const VER='v589';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -1363,10 +1363,14 @@ document.addEventListener('click',e=>{
   if(sc&&$('#main').contains(sc)){const x=lagerZ.find(y=>y.id===sc.dataset.lgs);if(!x)return;const nx=LG_ST[(LG_ST.indexOf(lgStOf(x))+1)%LG_ST.length];guard(db.collection('lager').doc(x.id).update({st:nx,t:Date.now(),...hist(x,'status: '+nx)}))}
 });
 async function lgMinRun(){lgMinTxt='provjeravam…';render();const w=[];for(const k of Object.keys(lagerMin)){if(!+lagerMin[k])continue;const [v,d]=k.split('|');let q=db.collection('lager').where('vrsta','==',v);if(d)q=q.where('deb','==',d);let sum=0;try{(await q.get()).docs.forEach(x=>{const y=x.data();if(!y.stari)sum+=(+y.kom||0)})}catch(e){}if(sum<+lagerMin[k])w.push(k.replace('|',' · ')+' ('+sum+'/'+lagerMin[k]+')')}lgMinTxt=w.length?'<span style="color:#b00">⚠ Ispod minimuma: '+w.map(esc).join('; ')+'</span>':'Sve je iznad minimuma.';render()}
-let lgU={vrsta:'',kl:'',kla:'',ob:'',deb:'',lok:'',dob:'',du:'',sh:'',n:'1',tip:'Ploča',ve:'',mg:''},lgUo=false,lgUv=false,lgUb=false,lgUf='',lgUm='',lgUe=[],lgUt=false,lgUk='vrsta',lgUd=false,lgUdv=false,lgUnv={},lgUp='';
+let lgU={vrsta:'',kl:'',kla:'',ob:'',deb:'',lok:'',dob:'',du:'',sh:'',od:'',do:'',tip:'Ploča',ve:'',mg:''},lgUo=false,lgUv=false,lgUb=false,lgUf='',lgUm='',lgUe=[],lgUt=false,lgUk='vrsta',lgUd=false,lgUdv=false,lgUnv={},lgUp='';
 try{const z=JSON.parse(localStorage.getItem('lgU')||'{}');lgUdv=!!z.dv;delete z.dv;Object.assign(lgU,z)}catch(e){}
 // k, naziv, ponuđeno, naziv popisa, pitanje na mobitelu
-const LGU=[['vrsta','Materijal',()=>lagerMat,'popisu materijala'],['deb','Debljina (cm)',()=>['1.2','2','3','4','5','6','8','10','12','15']],['kl','Sloj',()=>[...lagerKl.filter(x=>x!=='BEZ SLOJA'),'BEZ SLOJA'],'popisu slojeva'],['kla','Klasa',()=>lagerKs,'popisu klasa'],['ob','Obrada',()=>lagerOb,'popisu obrada'],['lok','Lokacija',()=>[...new Set([...lagerZ.filter(x=>!x.stari&&x.lok).map(x=>x.lok),lgU.lok].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'hr',{numeric:true}))],['dob','Dobavljač (ne mora)',()=>dbL().map(d=>d.n).filter(Boolean)],['du','Dužina (cm)'],['sh','Širina (cm)'],['n','Komada']];
+const LGU=[['vrsta','Materijal',()=>lagerMat,'popisu materijala'],['deb','Debljina (cm)',()=>['1.2','2','3','4','5','6','8','10','12','15']],['kl','Sloj',()=>[...lagerKl.filter(x=>x!=='BEZ SLOJA'),'BEZ SLOJA'],'popisu slojeva'],['kla','Klasa',()=>lagerKs,'popisu klasa'],['ob','Obrada',()=>lagerOb,'popisu obrada'],['lok','Lokacija',()=>[...new Set([...lagerZ.filter(x=>!x.stari&&x.lok).map(x=>x.lok),lgU.lok].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'hr',{numeric:true}))],['dob','Dobavljač (ne mora)',()=>dbL().map(d=>d.n).filter(Boolean)],['du','Dužina (cm)'],['sh','Širina (cm)'],['od','Od ploče'],['do','Do ploče']];
+const lgSf=n=>String(n).padStart(4,'0'),lgOd=()=>+(lgU.od||lgNextSifra()||0),lgDo=()=>lgU.do?+lgU.do:lgOd(),lgKom=()=>lgDo()-lgOd()+1;
+const lgPl=n=>n+(n%10===1&&n%100!==11?' ploču':n%10>1&&n%10<5&&(n%100<12||n%100>14)?' ploče':' ploča');
+const lgNas=()=>{const n=lgKom(),p=lgU.tip==='Ploča';return n>1?(p?'Nove ploče ':esc(lgU.tip)+' ')+lgSf(lgOd())+' do '+lgSf(lgDo()):(p?'Nova ploča ':'Novo: '+esc(lgU.tip)+' ')+lgSf(lgOd())};
+const lgNuPv=k=>['du','sh'].includes(k)?String(lgU[k]||''):k==='od'?lgSf(lgOd()):k==='do'?lgSf(lgDo()):'';
 const lgUi=k=>LGU.find(x=>x[0]===k),lgUz=v=>String(v).replace('.',',');
 const lgUop=k=>{const o=lgUi(k)[2];return o?[...new Set(o().map(String))]:[]};
 const lgUpop=['vrsta','kl','kla','ob'];
@@ -1385,73 +1389,82 @@ function lgNuH(){
  const mob=lgMobOn(),pr=`<button type="button" class="btn ghost" id="lg_pr">🖨 Ispiši nove naljepnice (${lgNovN()})</button>`;
  const gl=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" class="btn" id="lg_nu_o"${mob&&!lgUo?' style="width:100%;min-height:58px;font-size:19px"':''}>${lgUo?'▲ Zatvori unos':'+ Nova ploča'}</button>${mob&&lgUo?'':pr}</div>`;
  if(!lgUo)return gl;
- const nas=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="font-size:17px;flex:1">${lgU.tip==='Ploča'?'Nova ploča':'Novo: '+esc(lgU.tip)} <span id="lgu_s">${esc(lgNextSifra()||'')}</span></b><button type="button" class="btn ghost" id="lgu_r" style="font-size:13px;padding:4px 10px;min-height:36px">↺ Ispočetka</button>${mob?'<button type="button" class="btn ghost" id="lg_nu_o" aria-label="Zatvori unos" style="font-size:18px;padding:4px 12px;min-height:36px">✕</button>':''}</div>`,okv='border:2px solid #ff3fa4;border-radius:14px;padding:12px;margin:8px 0';
+ const nas=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="font-size:17px;flex:1"><span id="lgu_s">${lgNas()}</span></b><button type="button" class="btn ghost" id="lgu_r" style="font-size:13px;padding:4px 10px;min-height:36px">↺ Ispočetka</button>${mob?'<button type="button" class="btn ghost" id="lg_nu_o" aria-label="Zatvori unos" style="font-size:18px;padding:4px 12px;min-height:36px">✕</button>':''}</div>`,okv='border:2px solid #ff3fa4;border-radius:14px;padding:12px;margin:8px 0';
  const vise=`<button type="button" class="btn ghost" id="lgu_v" style="font-size:12px;padding:4px 8px;min-height:36px">Više ${lgUv?'▲':'▼'}</button><div id="lgu_vb" style="display:${lgUv?'grid':'none'};grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px"><label style="font-size:12px;min-width:0">Vrsta<select data-lgu="tip" style="width:100%">${['Ploča','Blok','Paleta','Ostatak'].map(t=>`<option ${lgU.tip===t?'selected':''}>${t}</option>`).join('')}</select></label><label style="font-size:12px;min-width:0">Vene<input data-lgu="ve" value="${esc(lgU.ve)}" autocomplete="off" style="width:100%"></label><label style="font-size:12px;min-width:0">Magrozitet<input data-lgu="mg" value="${esc(lgU.mg)}" autocomplete="off" style="width:100%"></label></div>`;
  if(mob){const k=lgUk;
   const cip=lgUred.filter(x=>String(lgU[x]||'').trim()&&x!==k).map(x=>`<button type="button" class="btn ghost" data-lgus="${x}" style="font-size:14px;padding:4px 10px;min-height:38px">${x==='du'?'D ':x==='sh'?'Š ':''}${esc(['deb','du','sh'].includes(x)?lgUz(lgU[x])+(x==='deb'?' cm':''):lgU[x])}</button>`).join('');
   let t='';
-  if(k==='ok')t=`<div style="display:flex;gap:14px;align-items:center;justify-content:center;margin:12px 0"><button type="button" class="btn ghost" data-lgun="-1" style="min-width:64px;min-height:58px;font-size:26px;touch-action:manipulation">−</button><b id="lgu_n" style="font-size:24px;min-width:90px;text-align:center">${esc(lgU.n)} kom</b><button type="button" class="btn ghost" data-lgun="1" style="min-width:64px;min-height:58px;font-size:26px;touch-action:manipulation">+</button></div><button type="button" class="btn" id="lgu_ok" style="width:100%;min-height:66px;font-size:22px">SPREMI</button>`;
-  else if(k==='du'||k==='sh'||(k==='deb'&&lgUd))t=`<div id="lgu_kv" style="font-size:36px;font-weight:700;text-align:center;min-height:52px">${esc(lgUz(lgUp))||'<span style="opacity:.35">0</span>'}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(c=>`<button type="button" class="btn ghost" data-lgut="${c}" style="min-height:46px;font-size:24px;padding:4px;touch-action:manipulation">${c}</button>`).join('')}</div><button type="button" class="btn" id="lgu_kd" style="width:100%;min-height:58px;font-size:20px;margin-top:8px">Dalje ›</button>`;
+  if(k==='ok'){const bz=(x,l)=>`<button type="button" class="btn ghost" data-lgus="${x}" style="flex:1;min-height:64px;padding:4px"><span style="display:block;font-size:13px;opacity:.75">${l}</span><span style="font-size:24px;font-weight:700">${lgSf(x==='od'?lgOd():lgDo())}</span></button>`,n=lgKom();
+   t=`<div style="display:flex;gap:8px;margin:8px 0">${bz('od','Od ploče')}${bz('do','Do ploče')}</div><div style="display:flex;gap:6px;margin:8px 0">${[1,5,10,15,20].map(x=>`<button type="button" class="btn ${n===x?'':'ghost'}" data-lguko="${x}" style="flex:1;min-width:0;min-height:50px;padding:4px;font-size:18px;touch-action:manipulation">${x}</button>`).join('')}</div><div style="display:flex;gap:14px;align-items:center;justify-content:center;margin:8px 0"><button type="button" class="btn ghost" data-lgun="-1" style="min-width:64px;min-height:50px;font-size:26px;touch-action:manipulation">−</button><b style="font-size:20px;min-width:90px;text-align:center">${n} kom</b><button type="button" class="btn ghost" data-lgun="1" style="min-width:64px;min-height:50px;font-size:26px;touch-action:manipulation">+</button></div><button type="button" class="btn" id="lgu_ok" style="width:100%;min-height:62px;font-size:21px">SPREMI ${lgPl(n).toUpperCase()}</button>`}
+  else if(['du','sh','od','do'].includes(k)||(k==='deb'&&lgUd))t=`<div id="lgu_kv" style="font-size:36px;font-weight:700;text-align:center;min-height:52px">${esc(lgUz(lgUp))||'<span style="opacity:.35">0</span>'}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(c=>`<button type="button" class="btn ghost" data-lgut="${c}" style="min-height:46px;font-size:24px;padding:4px;touch-action:manipulation">${c}</button>`).join('')}</div><button type="button" class="btn" id="lgu_kd" style="width:100%;min-height:58px;font-size:20px;margin-top:8px">Dalje ›</button>`;
   else{const o=lgUop(k),up=k!=='deb'&&(lgUd||o.length>12||(!o.length&&k!=='dob'));t=(up?`<div style="display:flex;gap:8px;margin-bottom:8px"><input id="lgu_x" placeholder="${o.length?'Traži ili upiši novo':'Upiši'}" autocomplete="off" enterkeyhint="next" style="flex:1;min-width:0;font-size:18px;min-height:50px"><button type="button" class="btn" id="lgu_xo" style="min-height:50px">Dalje ›</button></div>`:'')+`<div id="lgu_t" style="display:grid;grid-template-columns:repeat(${k==='deb'?3:2},1fr);gap:8px">${lgUpl(k,'',1)}${up?'':`<button type="button" class="btn ghost" id="lgu_dr" style="min-height:54px;font-size:17px;border-style:dashed">+ Drugo</button>`}</div>`}
-  return `<div id="lg_nu" style="${okv};margin-top:0">${nas}${cip?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${cip}</div>`:''}<div id="lgu_m" style="margin-bottom:6px">${lgUm}</div><div style="font-size:22px;font-weight:700;margin-bottom:8px">${k==='ok'?'Koliko komada?':esc(lgUi(k)[1])}</div>${t}${k==='ok'?`<div style="margin-top:12px">${vise}</div>`:''}</div>`}
- const f=k=>{const l=lgUi(k)[1],br=['du','sh','deb','n'].includes(k);return `<label style="display:block;font-size:12px;min-width:0">${l}<input data-lgu="${k}" value="${esc(lgU[k])}" ${br?'inputmode="decimal"':''} autocomplete="off" style="width:100%;margin-top:2px;font-size:16px${lgUe.includes(k)?';border:2px solid #e53935':''}"></label>`};
+  return `<div id="lg_nu" style="${okv};margin-top:0">${nas}${cip?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${cip}</div>`:''}<div id="lgu_m" style="margin-bottom:6px">${lgUm}</div><div style="font-size:22px;font-weight:700;margin-bottom:8px">${k==='ok'?'Koje ploče?':esc(lgUi(k)[1])}</div>${t}${k==='ok'?`<div style="margin-top:12px">${vise}</div>`:''}</div>`}
+ const f=k=>{const l=lgUi(k)[1],br=['du','sh','deb','od','do'].includes(k);return `<label style="display:block;font-size:12px;min-width:0">${l}<input data-lgu="${k}" value="${esc(k==='od'||k==='do'?lgNuPv(k):lgU[k])}" ${br?'inputmode="decimal"':''} autocomplete="off" style="width:100%;margin-top:2px;font-size:16px${lgUe.includes(k)?';border:2px solid #e53935':''}"></label>`};
  if(lgUf)setTimeout(()=>{const a=document.activeElement;if(lgUo&&view==='lager'&&lgUf&&(!a||a===document.body)){const el=document.querySelector('#lg_nu [data-lgu="'+lgUf+'"]');if(el)el.focus()}},0);
- return gl+`<div id="lg_nu" style="${okv}">${nas}<div style="display:grid;grid-template-columns:2fr .8fr 1fr 1fr 1.3fr 1fr 1.3fr .8fr .8fr .7fr auto;gap:8px;align-items:end">${LGU.map(x=>f(x[0])).join('')}<button type="button" class="btn" id="lgu_ok">Spremi</button></div><div id="lgu_t" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:44px;max-height:180px;overflow:auto"></div><div id="lgu_m" style="margin:6px 0;min-height:22px">${lgUm}</div>${vise}</div>`}
+ return gl+`<div id="lg_nu" style="${okv}">${nas}<div style="display:grid;grid-template-columns:2fr .8fr 1fr 1fr 1.3fr 1fr 1.3fr .7fr .7fr .7fr .7fr auto;gap:8px;align-items:end">${LGU.map(x=>f(x[0])).join('')}<button type="button" class="btn" id="lgu_ok">Spremi ${lgPl(Math.max(1,lgKom()||1))}</button></div><div id="lgu_t" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:44px;max-height:180px;overflow:auto"></div><div id="lgu_m" style="margin:6px 0;min-height:22px">${lgUm}</div>${vise}</div>`}
 function lgNuR(){const w=document.getElementById('lg_nuw');if(!w){render();return}w.innerHTML=lgNuH();const m=document.getElementById('lg_minw');if(m)m.style.display=lgUo&&lgMobOn()?'none':'';if(lgUo&&lgMobOn()&&scrollY)scrollTo(0,0)}
-function lgNuS(){const a=document.getElementById('lgu_s');if(a)a.textContent=lgNextSifra()||'';const b=document.getElementById('lg_pr');if(b)b.textContent='🖨 Ispiši nove naljepnice ('+lgNovN()+')'}
+function lgNuS(){const a=document.getElementById('lgu_s');if(a)a.innerHTML=lgNas();if(!lgMobOn()){for(const k of ['od','do']){const e=document.querySelector('#lg_nu [data-lgu="'+k+'"]');if(e&&!lgU[k])e.value=lgNuPv(k)}const g=document.getElementById('lgu_ok');if(g)g.textContent='Spremi '+(lgKom()>0?lgPl(lgKom()):'')}const b=document.getElementById('lg_pr');if(b)b.textContent='🖨 Ispiši nove naljepnice ('+lgNovN()+')'}
 function lgNuT(k,t){const d=document.getElementById('lgu_t');if(d)d.innerHTML=k&&lgUi(k)&&lgUi(k)[2]?lgUpl(k,t,lgMobOn()):''}
 // idi na polje / pitanje
-function lgNuF(k){if(lgMobOn()){lgUk=k==='n'?'ok':k;lgUd=false;lgUp=['du','sh'].includes(lgUk)?String(lgU[lgUk]||''):'';lgUt=false;lgNuR();const x=document.getElementById('lgu_x');if(x&&!lgUop(lgUk).length)x.focus();return}
+function lgNuF(k){if(lgMobOn()){lgUk=k;lgUd=false;lgUp=lgNuPv(k);lgUt=false;lgNuR();const x=document.getElementById('lgu_x');if(x&&!lgUop(lgUk).length)x.focus();return}
  const e=document.querySelector('#lg_nu [data-lgu="'+k+'"]');if(e){if(document.activeElement===e)e.blur();e.focus()}}
-function lgNuD(k){if(lgMobOn())lgNuF(lgUnext(k));else{const i=LGU.findIndex(x=>x[0]===k);if(i<LGU.length-1)lgNuF(LGU[i+1][0]);else lgNuOk()}}
-function lgNuP(k,v,nov){lgU[k]=v;if(k==='dob')lgUdv=true;if(nov)lgUnv[k+'|'+v.toLowerCase()]=1;lgUm='';lgUe=lgUe.filter(x=>x!==k);if(!lgMobOn()){const e=document.querySelector('#lg_nu [data-lgu="'+k+'"]');if(e){e.value=v;e.style.border=''}const m=document.getElementById('lgu_m');if(m)m.innerHTML=''}lgNuD(k)}
+function lgNuD(k){if(lgMobOn())lgNuF(lgUnext(k));else{const i=LGU.findIndex(x=>x[0]===k);if(k==='sh'||k==='od')lgNuF('do');else if(i<LGU.length-1)lgNuF(LGU[i+1][0]);else lgNuOk()}}
+function lgNuP(k,v,nov){if(k==='do'&&!lgU.od)lgU.od=String(lgOd());lgU[k]=v;if(k==='dob')lgUdv=true;if(nov)lgUnv[k+'|'+v.toLowerCase()]=1;lgUm='';lgUe=lgUe.filter(x=>x!==k);if(!lgMobOn()){const e=document.querySelector('#lg_nu [data-lgu="'+k+'"]');if(e){e.value=v;e.style.border=''}const m=document.getElementById('lgu_m');if(m)m.innerHTML=''}lgNuD(k)}
 function lgNuM(h,bad){lgUm=h;lgUe=bad||[];const m=document.getElementById('lgu_m');if(m)m.innerHTML=h;if(!lgMobOn())document.querySelectorAll('#lg_nu [data-lgu]').forEach(e=>{e.style.border=lgUe.includes(e.dataset.lgu)?'2px solid #e53935':''})}
 const lgUbr=v=>{v=String(v).trim().replace(',','.');return /^\d+(\.\d+)?$/.test(v)&&+v>0?String(+v):''};
 function lgNuTxt(){const x=document.getElementById('lgu_x');if(!x)return;const t=x.value.trim();if(!t){x.focus();return}const c=lgUop(lgUk).find(v=>v.toLowerCase()===t.toLowerCase());lgNuP(lgUk,c||t,!c)}
+// brojevi iz raspona koji su već u lageru
+async function lgZauz(a,b){let L=lagerZ.map(x=>x);if(lgQOK()){const c=db.collection('lager');const [p,q]=await Promise.all([c.where('br','>=',a).where('br','<=',b).limit(50).get(),c.where('sifra','>=',lgSf(a)).where('sifra','<=',lgSf(b)).limit(50).get()]);L=[...p.docs,...q.docs].map(d=>d.data())}
+ return [...new Set(L.filter(x=>!x.stari).map(x=>+x.sifra).filter(x=>x>=a&&x<=b))].sort((x,y)=>x-y)}
 async function lgNuOk(novo){
  if(lgUb)return;
  const u={};for(const k in lgU)u[k]=String(lgU[k]==null?'':lgU[k]).trim();
  const nz=k=>lgUi(k)[1].replace(/ \(.*/,'');
  for(const k of ['deb','du','sh'])u[k]=lgUbr(u[k]);
- const n=/^\d+$/.test(u.n)&&+u.n>0&&+u.n<=200?+u.n:0;
- const bad=['vrsta','deb','kl','kla','ob','lok','du','sh'].filter(k=>!u[k]);if(!n)bad.push('n');
+ const bad=['vrsta','deb','kl','kla','ob','lok','du','sh'].filter(k=>!u[k]);
  if(bad.length){lgNuM('<span style="color:#ff6b6b">Još upiši: '+bad.map(nz).join(', ')+'</span>',bad);lgNuF(bad[0]);return}
+ const n=lgKom(),kr=(t,k)=>{lgNuM('<span style="color:#ff6b6b">'+t+'</span>',[k]);if(lgMobOn())lgNuF('ok');else lgNuF(k)};
+ if(!(lgOd()>0)||lgDo()>9999||!Number.isInteger(n)){kr('Broj ploče mora biti od 0001 do 9999.',lgOd()>0?'do':'od');return}
+ if(n<1){kr('„Do ploče” ne može biti manje od „Od ploče”.','do');return}
+ if(n>200){kr('Odjednom se može upisati najviše 200 ploča.','do');return}
  const nep=[];for(const k of lgUpop){const h=lgUop(k).find(x=>x.toLowerCase()===u[k].toLowerCase());if(h)u[k]=h;else{if(k!=='ob')u[k]=u[k].toUpperCase();nep.push(k)}}
  const pit=nep.filter(k=>!lgUnv[k+'|'+u[k].toLowerCase()]);
  if(pit.length&&!novo){lgNuM(pit.map(k=>'„'+esc(u[k])+'” nije na '+lgUi(k)[3]+'.').join(' ')+' <button type="button" class="btn" id="lgu_nov">Dodaj na popis i spremi</button>',pit);const b=document.getElementById('lgu_nov');if(b)b.focus();return}
  lgUb=true;
  try{
+  await lgFetchNext();const base=lgU.od?+lgU.od:+lgNextSifra(),sf=i=>lgSf(base+i);
+  if(lgU.od){const z=await lgZauz(base,base+n-1);if(z.length){kr((z.length>1?'Već postoje ploče ':'Već postoji ploča ')+z.slice(0,5).map(lgSf).join(', ')+(z.length>5?' …':'')+'. Prvi slobodan broj je '+lgNextSifra()+'.','od');return}}
   if(nep.length){const uz=(a,v)=>[...(Array.isArray(a)?a:[]).filter(x=>x!==v),v];
    if(nep.some(k=>k!=='kla')){const s=await db.doc('postavke/lager').get(),o=s.exists?s.data()||{}:{};if(nep.includes('vrsta'))o.materijali=uz(o.materijali,u.vrsta);if(nep.includes('kl'))o.klase=uz(o.klase,u.kl);if(nep.includes('ob'))o.obrade=uz(o.obrade,u.ob);await db.doc('postavke/lager').set({min:lagerMin,...o})}
    if(nep.includes('kla')){const s=await db.doc('postavke/lagerklasa').get(),o=s.exists?s.data()||{}:{};await db.doc('postavke/lagerklasa').set({...o,klase:uz(o.klase,u.kla)})}}
-  await lgFetchNext();const base=+lgNextSifra(),sf=i=>String(base+i).padStart(4,'0');
   const rec={ispisan:false,dob:u.dob,vrsta:u.vrsta,deb:u.deb,mjera:u.du+'x'+u.sh,ob:u.ob,kl:u.kl,kla:u.kla,ve:u.ve,mg:u.mg,lok:u.lok,tip:u.tip||'Ploča',st:'Cijela'};
   await Promise.all(Array.from({length:n},(_,i)=>db.collection('lager').add({...rec,sifra:sf(i),br:base+i,kom:1,t:Date.now()})));
-  lgNextC=sf(n);lgCount();
-  Object.assign(lgU,u,{du:'',sh:'',n:'1',ve:'',mg:''});lgUdv=true;try{const z={dv:1};for(const k of ['vrsta','deb','kl','kla','ob','lok','dob'])z[k]=lgU[k];localStorage.setItem('lgU',JSON.stringify(z))}catch(e){}
+  lgNextC=lgSf(Math.max(base+n,+lgNextC||1));lgCount();
+  Object.assign(lgU,u,{du:'',sh:'',od:'',do:'',ve:'',mg:''});lgUdv=true;try{const z={dv:1};for(const k of ['vrsta','deb','kl','kla','ob','lok','dob'])z[k]=lgU[k];localStorage.setItem('lgU',JSON.stringify(z))}catch(e){}
   lgNuM('<span style="color:#1fae62;font-weight:700">✓ Spremljeno: '+sf(0)+(n>1?' do '+sf(n-1):'')+' · '+esc(u.vrsta)+' '+esc(lgUz(u.deb))+' cm · '+esc(lgUz(u.du))+'×'+esc(lgUz(u.sh))+'</span>');
-  if(!lgMobOn())document.querySelectorAll('#lg_nu [data-lgu]').forEach(e=>{e.value=lgU[e.dataset.lgu]});lgNuF('du');lgNuS();
+  if(!lgMobOn())document.querySelectorAll('#lg_nu [data-lgu]').forEach(e=>{e.value=lgU[e.dataset.lgu]});lgNuS();lgNuF('du');
  }catch(e){lgNuM('<span style="color:#ff6b6b">Nije spremljeno. Provjeri vezu i pokušaj ponovno.</span>')}
  finally{lgUb=false}
 }
 // klik na ponuđeno ne smije uzeti fokus iz polja
 document.addEventListener('mousedown',e=>{if(!lgMobOn()&&e.target.closest&&e.target.closest('#lg_nu [data-lguk]'))e.preventDefault()});
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#lg_nu_o,#lgu_ok,#lgu_nov,#lgu_v,#lgu_r,#lgu_dr,#lgu_xo,#lgu_kd,[data-lguk],[data-lgus],[data-lgut],[data-lgun]');if(!t||!$('#main').contains(t))return;const D=t.dataset;
- if(t.id==='lg_nu_o'){lgUo=!lgUo;lgUf='';lgUm='';lgUe=[];if(lgUo&&!lgMobOn())lgNuR();if(lgUo)lgNuF(lgUred.find(lgUfali)||'n');else lgNuR()}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#lg_nu_o,#lgu_ok,#lgu_nov,#lgu_v,#lgu_r,#lgu_dr,#lgu_xo,#lgu_kd,[data-lguk],[data-lgus],[data-lgut],[data-lgun],[data-lguko]');if(!t||!$('#main').contains(t))return;const D=t.dataset;
+ if(t.id==='lg_nu_o'){lgUo=!lgUo;lgUf='';lgUm='';lgUe=[];if(lgUo&&!lgMobOn())lgNuR();if(lgUo)lgNuF(lgUred.find(lgUfali)||(lgMobOn()?'ok':'do'));else lgNuR()}
  else if(t.id==='lgu_v'){lgUv=!lgUv;t.textContent='Više '+(lgUv?'▲':'▼');$('#lgu_vb').style.display=lgUv?'grid':'none'}
- else if(t.id==='lgu_r'){for(const k of lgUred)lgU[k]='';Object.assign(lgU,{n:'1',ve:'',mg:'',tip:'Ploča'});lgUdv=false;lgUm='';lgUe=[];if(!lgMobOn())lgNuR();lgNuF('vrsta')}
+ else if(t.id==='lgu_r'){for(const k of lgUred)lgU[k]='';Object.assign(lgU,{od:'',do:'',ve:'',mg:'',tip:'Ploča'});lgUdv=false;lgUm='';lgUe=[];if(!lgMobOn())lgNuR();lgNuF('vrsta')}
  else if(t.id==='lgu_dr'){lgUd=true;lgUp='';lgNuR();const x=document.getElementById('lgu_x');if(x)x.focus()}
  else if(t.id==='lgu_xo')lgNuTxt();
- else if(t.id==='lgu_kd'){const v=lgUbr(lgUp);if(v)lgNuP(lgUk,v);else lgNuM('<span style="color:#ff6b6b">Upiši broj.</span>')}
+ else if(t.id==='lgu_kd'){const cb=lgUk==='od'||lgUk==='do',v=cb?(/^\d+$/.test(lgUp)&&+lgUp>0?String(+lgUp):''):lgUbr(lgUp);if(v)lgNuP(lgUk,v);else lgNuM('<span style="color:#ff6b6b">Upiši broj.</span>')}
  else if(D.lguk!=null)lgNuP(D.lguk,D.v,D.nov);
  else if(D.lgus)lgNuF(D.lgus);
  else if(D.lgut){const c=D.lgut;if(c==='⌫')lgUp=lgUt?lgUp.slice(0,-1):'';else if(c===','){if(!lgUt)lgUp='0,';else if(!/[.,]/.test(lgUp))lgUp=(lgUp||'0')+','}else lgUp=(lgUt?lgUp:'')+c;lgUp=lgUp.slice(0,7);lgUt=true;const v=document.getElementById('lgu_kv');if(v)v.innerHTML=esc(lgUz(lgUp))||'<span style="opacity:.35">0</span>'}
- else if(D.lgun){lgU.n=String(Math.max(1,Math.min(200,(+lgU.n||1)+ +D.lgun)));$('#lgu_n').textContent=lgU.n+' kom'}
+ else if(D.lgun||D.lguko){const o=lgOd(),n=Math.max(1,Math.min(200,D.lguko?+D.lguko:lgKom()+ +D.lgun));lgU.od=String(o);lgU.do=String(o+n-1);lgUm='';lgNuR()}
  else lgNuOk(t.id==='lgu_nov')});
-document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches)return;if(t.id==='lgu_x'){lgNuT(lgUk,t.value);return}if(!t.matches('#lg_nu [data-lgu]'))return;const k=t.dataset.lgu;lgU[k]=t.value;if(!lgMobOn()&&lgUi(k)){lgUt=true;lgNuT(k,t.value)}});
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches)return;if(t.id==='lgu_x'){lgNuT(lgUk,t.value);return}if(!t.matches('#lg_nu [data-lgu]'))return;const k=t.dataset.lgu;if(k==='do'&&!lgU.od)lgU.od=String(lgOd());lgU[k]=t.value.trim();if(k==='od'||k==='do')lgNuS();if(!lgMobOn()&&lgUi(k)){lgUt=true;lgNuT(k,t.value)}});
 document.addEventListener('focusin',e=>{const t=e.target;if(!t.matches||lgMobOn())return;if(!t.matches('#lg_nu [data-lgu]')){if(!t.closest('#lg_nu'))lgUf='';return}lgUf=t.dataset.lgu;lgUt=false;if(t.select)t.select();lgNuT(lgUf,'')});
 document.addEventListener('keydown',e=>{const t=e.target;if(!t.matches)return;if(t.id==='lgu_x'){if(e.key==='Enter'){e.preventDefault();lgNuTxt()}return}if(!t.matches('#lg_nu [data-lgu]'))return;
  const k=t.dataset.lgu,br=['deb','du','sh'].includes(k);if(e.key!=='Enter'&&!(br&&t.value&&['x','X','*',' '].includes(e.key)))return;e.preventDefault();if(!lgUi(k))return;
+ if(k==='od'||k==='do'){lgNuD(k);return}
  let v=t.value.trim();if(!v&&k!=='dob'){lgNuM('<span style="color:#ff6b6b">Upiši: '+lgUi(k)[1].replace(/ \(.*/,'')+'</span>',[k]);return}
  if(br&&!lgUbr(v)){lgNuM('<span style="color:#ff6b6b">Upiši broj.</span>',[k]);return}
  if(lgUt&&v&&!br&&lgUi(k)[2])v=lgUtc(k,v)||v;lgNuP(k,v)});
@@ -1631,7 +1644,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!=='pro
   if(s.pq&&!t.pq){const b=document.querySelector('#pnd [data-p="oq"]');if(b){b.click();return}}
   if(s.pt&&t.pt&&(s.pt!==t.pt||s.pg!==t.pg)){if(t.pg)pnS.ov=t.pg;pnS.tab=t.pt;pnR(1);return}
   stranica(t)};
- const stranica=t=>{if(t.ph)phase=t.ph;if(t.v==='kupci')kupSel=t.k;if(t.v==='dobavljaci')dbSel=t.d;if(t.v==='chat')chatKan=t.c||null;if(t.v==='ljudi')person=t.o;if(t.v==='lager'){lgUo=!!t.lg;if(t.lg&&t.lg!=='d'){lgUk=t.lg;lgUd=false;lgUt=false;lgUp=['du','sh'].includes(lgUk)?String(lgU[lgUk]||''):''}}
+ const stranica=t=>{if(t.ph)phase=t.ph;if(t.v==='kupci')kupSel=t.k;if(t.v==='dobavljaci')dbSel=t.d;if(t.v==='chat')chatKan=t.c||null;if(t.v==='ljudi')person=t.o;if(t.v==='lager'){lgUo=!!t.lg;if(t.lg&&t.lg!=='d'){lgUk=t.lg;lgUd=false;lgUt=false;lgUp=lgNuPv(lgUk)}}
   if(t.v!==view){try{history.replaceState(history.state,'','#'+t.v)}catch(e){}backing=true;const d=dbSel;route(t.v);dbSel=d}render();scrollTo(0,0);if(t.ov.includes('pnd')&&!prozori().some(e=>e.id==='pnd')){if(t.pt)pnS.tab=t.pt;pnOpen()}};
  const korak=()=>{if(H.length<2)return;radi=1;const t=H[H.length-2];vrati(t);setTimeout(()=>{radi=0;const s=sad();H.pop();
   // ako se korak nije mogao napraviti (npr. nespremljena ponuda traži potvrdu), ostaje zapamćen
