@@ -287,7 +287,7 @@ html.tc .pgl b{color:#1d1a16}
 #rokq{position:fixed;inset:0;z-index:10001;background:#000b;display:flex;align-items:flex-start;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 16px 16px;overflow:auto}#rokq .rq{background:light-dark(#fff,#1c1f28);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(440px,100%);box-shadow:0 8px 30px #0008}#rokq h3{margin:0 0 6px;font:700 24px 'Barlow Condensed',sans-serif}#rokq p{margin:0 0 6px}#rokq label{display:block;margin:12px 0 5px}#rokq input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;background:var(--bg)}#rokq .rqi{margin-top:12px}#rokq .rqe{min-height:22px;margin-top:8px;color:light-dark(#b3261e,#ff7b72);font-weight:600}#rokq .rqa{display:flex;gap:10px;justify-content:space-between;margin-top:6px}
 .sefk .pd{flex:none;font-weight:700;white-space:nowrap;color:#ffb454}.sefk .pd.los,.sefr .los{color:#ff7b72;font-weight:700}.sefk{grid-column:1/-1}.sefs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px}.sefs button{flex:0 1 auto}.sefv{display:block;margin:10px 12px}.sefn{margin:8px 12px 10px}.sefr{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;padding:9px 12px;border-top:1px solid var(--line)}
 .it:has(>.dko){flex-wrap:wrap}.it:has(>.dko)>.tx{min-width:0}.dko{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px 16px;padding:0 8px 7px 0;font-size:14px;line-height:1.3}.dko a{color:light-dark(#1a5fb4,#8ec7ff);text-decoration:none}
-#sheet .pane{max-height:100%}html.glv #main .nv2{position:sticky;z-index:4;background:linear-gradient(var(--top),var(--top)),var(--bg)}
+#sheet .pane{max-height:100%}
 .otpb{flex:none;margin:4px 8px 4px 4px;min-height:36px;padding:4px 10px;border:0;border-radius:9px;background:#2a9d4b;color:#fff;font:700 15px 'Barlow Condensed',sans-serif;white-space:nowrap;cursor:pointer}.otpb.ok{background:none;color:#2fbf62;box-shadow:inset 0 0 0 2px #2a9d4b}
 .otpr button{display:flex;width:100%;gap:10px;justify-content:space-between;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:inherit;font-size:15px;min-height:44px;padding:6px 12px;cursor:pointer}.otps{flex:none;font-weight:700;color:#2fbf62}.otpu{list-style:none;margin:0;padding:0}
 .otpn{margin:10px 0 2px!important}.otpv{margin:0;font-weight:700}.otpt{width:100%;border-collapse:collapse;margin-top:10px}.otpt td{padding:5px 0;border-bottom:1px dashed #9aa3ab}.otpt td+td{text-align:right;font-weight:700;white-space:nowrap}#otp_c,.otpi{display:block;width:100%;height:auto;aspect-ratio:600/260;touch-action:none;border:2px dashed #9aa3ab;border-radius:10px;background:#fbfcfe}#otp_ok{background:#2a9d4b;color:#fff;width:100%}
@@ -345,7 +345,8 @@ td.kx.lpg{position:relative}.kx.lpg::before{content:'';position:absolute;left:50
 /* ---- izbornik u dvije razine: gore kartice u zaglavlju, ispod jedna traka (namjerno drugi oblik nego polja faza) ---- */
 .top nav a,html.tm .top nav a,html.tc .top nav a{position:relative;flex:1 1 auto;padding:9px 6px 8px!important;font-size:20px!important;font-weight:700!important;line-height:1.2}
 .top nav a:not([hidden])~a::before,.nv2 a+a::before{content:'';position:absolute;left:-2px;top:24%;bottom:24%;width:2px;border-radius:1px;background:#ffffff4d}
-.nv2{display:flex;margin:-10px 0 16px;background:rgba(127,135,150,.22);box-shadow:0 0 0 100vmax rgba(127,135,150,.22);clip-path:inset(0 -100vmax)}
+/* podnaslov uvijek stoji ispod izbornika (Tonči 28.12.2026.); --zv = donji rub zaglavlja, podloga mora biti neprozirna */
+.nv2{display:flex;margin:-10px 0 16px;position:sticky;top:var(--zv,0px);z-index:4;--nv:color-mix(in srgb,rgb(127,135,150) 22%,var(--bg));background:var(--nv);box-shadow:0 0 0 100vmax var(--nv);clip-path:inset(0 -100vmax)}
 .nv2 a{position:relative;flex:1 1 auto;text-align:center;padding:7px 6px 5px;min-height:38px;color:var(--ink);text-decoration:none;font:700 20px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.02em;border-bottom:3px solid transparent}
 .nv2 a+a::before{left:-1px;background:rgba(127,135,150,.6)}.nv2 a.on{border-color:var(--acc)}.nv2 a:not(.on){opacity:.78}
 @media(max-width:700px){.top nav a,html.tm .top nav a,html.tc .top nav a{padding:8px 2px 7px!important;font-size:clamp(14px,4.3vw,17.5px)!important}.nv2 a{font-size:clamp(14px,4.3vw,17.5px);letter-spacing:.02em}}
@@ -895,7 +896,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','👔 Pregled za šefa'],['odrzavanje','🔧 Održavanje'],['kupci','👥 Kupci'],['dobavljaci','🚚 Dobavljači'],['nabava','🧱 Nabava'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','📜 Opći uvjeti poslovanja'],['lager','🧱 Lager']];
-const VER='v618';
+const VER='v619';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -1905,6 +1906,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!=='pro
   const z=hz();let b=Math.max(0,document.querySelector('.top').getBoundingClientRect().bottom/z);for(const r of R){const s=b+'px';if(r.style.top!==s)r.style.top=s;b+=r.getBoundingClientRect().height/z}
   const pb=document.documentElement.classList.contains('pnda')&&document.querySelector('#pnd .pnb');if(pb)b=Math.max(b,pb.getBoundingClientRect().bottom/z);
   const kb=document.getElementById('pane').classList.contains('kb');for(const e of o){const s=(kb&&e.id==='sheet'?0:b)+'px';if(e.style.top!==s)e.style.top=s}};
+ const zv=()=>{const t=document.querySelector('.top');document.documentElement.style.setProperty('--zv',(parseFloat(getComputedStyle(t).top)||0)+t.getBoundingClientRect().height/hz()-.5+'px')};zv();new ResizeObserver(zv).observe(document.querySelector('.top'));addEventListener('resize',zv);
  const mo=new MutationObserver(gl);const gk=e=>mo.observe(e,{attributes:true,attributeFilter:['class']});gk(document.getElementById('sheet'));gk(document.getElementById('pane'));new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.id==='nv'){gk(n);gl()}}).observe(document.body,{childList:true});mo.observe(document.getElementById('main'),{childList:true});addEventListener('resize',gl);
  const zat=f=>{const o=otv(),e=o.find(x=>x.id==='nv')||o[0];if(!e){f();return}if(e.id==='nv'){const x=document.getElementById('nv_x');x?x.click():e.classList.remove('open')}else closeSheet();if(e.classList.contains('open'))return;setTimeout(()=>zat(f),140)};
  // klik na izbornik iznad otvorene kartice: kartica se zatvori (kao ✕), pa se otvori stranica
