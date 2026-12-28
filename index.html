@@ -469,6 +469,10 @@ html.tf :is(.note,.lt,small){color:var(--mute)}
 html.tf .menu a:hover span{color:#0c0d0c!important}
 html.tf :is(#ns_start button,#main input,#main select){border-radius:0!important}
 }
+.qw.km{padding-right:50px}.qw.km .qx{right:54px}#kom{position:absolute;right:0;top:4px;bottom:0;width:44px;padding:0;border:0;border-radius:10px;background:#ffffff26;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}#kom[hidden]{display:none}html.tf #kom{border-radius:0}
+#kom.on{background:var(--acc);color:#fff}html.tf #kom.on{background:var(--y);color:#0c0d0c}
+body.kombira *{cursor:crosshair!important}body.kombira :is(#main,#pnd,#sheet,.nv2,.top) :hover:not(:has(:hover)){outline:3px solid var(--acc);outline-offset:-1px}
+#kombar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;padding:4px 4px 4px 16px;display:flex;align-items:center;gap:8px;background:#111;color:#fff;border:2px solid var(--acc);font:700 17px/1.25 Barlow,sans-serif;width:max-content;max-width:94vw;box-sizing:border-box}#kombar button{flex:none;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;color:#fff;font-size:20px;font-weight:900;cursor:pointer}#kom svg path{stroke-width:2.2!important}
 #login{display:none;position:fixed;inset:0;z-index:30;background:var(--top);color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
 .need-login #login{display:flex}#login h2{font:700 40px 'Barlow Condensed',sans-serif;margin:0}#login p{color:#c9ced3;max-width:320px;margin:0}
 #login .btn{font-size:18px;padding:14px 22px}#login .seg button{background:#ffffff14;color:#fff;border-color:#ffffff30}#login .seg button[aria-pressed=true]{background:#fff;color:#15181a}
@@ -478,7 +482,7 @@ html.tf :is(#ns_start button,#main input,#main select){border-radius:0!important
 <body>
 <div class="top">
   <div class="row1"><button id="back" class="tg bk" aria-label="Natrag"><svg class="ba" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Natrag</button><span id="live" class="live" hidden><i></i><span>Spajanje…</span></span><button id="ja" class="tg" hidden></button><button id="hide" class="tg" aria-pressed="false" hidden style="display:none">Sakrij ✓</button><span class="sp"></span><h1>Proizvodnja</h1></div>
-  <div class="qw"><input id="q" class="srch" type="search" placeholder="Traži kupca, objekt, narudžbu…" autocomplete="off"><button id="qx" class="qx" type="button" hidden aria-label="Obriši pretragu">✕</button></div>
+  <div class="qw"><input id="q" class="srch" type="search" placeholder="Traži kupca, objekt, narudžbu…" autocomplete="off"><button id="qx" class="qx" type="button" hidden aria-label="Obriši pretragu">✕</button><button id="kom" type="button" hidden aria-pressed="false" aria-label="Komentar" title="Komentar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4zM12 7v6M9 10h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 <nav id="nav"><a href="#kancelarija" data-v="kancelarija">Kancelarija</a><a href="#proizvodnja" data-v="proizvodnja">Proizvodnja</a><a href="#kalendar" data-v="kalendar">Kalendar</a><a href="#chat" data-v="chat">Chat</a><a href="#vise" data-v="vise">Ostalo</a></nav>
 </div>
 <main id="main"><p class="note">Učitavanje…</p></main>
@@ -896,7 +900,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','👔 Pregled za šefa'],['odrzavanje','🔧 Održavanje'],['kupci','👥 Kupci'],['dobavljaci','🚚 Dobavljači'],['nabava','🧱 Nabava'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','📜 Opći uvjeti poslovanja'],['lager','🧱 Lager']];
-const VER='v621';
+const VER='v623';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -1583,7 +1587,7 @@ const lgUred=['por','blok','vk','vrsta','st','deb','kl','bo','ob','kla','lok','d
 const lgUtr2=k=>k==='dob'?lgU.por==='Kupljena':k==='blok'?lgU.por==='Od bloka':true,lgUfali=k=>!String(lgU[k]||'').trim()&&(!lgUne(k)||!lgUpr[k]&&lgUtr2(k))||k==='lok'&&lgLkD();
 function lgUnext(k){const i=lgUred.indexOf(k);return lgUred.slice(i+1).find(lgUfali)||lgUred.find(lgUfali)||'ok'}
 // unos na mobitelu preko cijelog ekrana: gore upisano, dolje pitanje i tipke nadohvat palca; kad se otvori tipkovnica (lgk), polje ide gore da ga ne prekrije
-const LG_PAL='.lgum{position:fixed;left:0;right:0;top:0;bottom:0;z-index:40;padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box}body:has(#proba) .lgum{top:34px}.lgum #lg_nu{height:100%;box-sizing:border-box;display:flex;flex-direction:column}.lgum #lg_nu>*{flex:none}.lgum #lg_nu>#lgu_c{flex:1 1 0;min-height:40px;overflow-y:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;margin-bottom:8px}.lgum #lg_nu>#lgu_dn{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}#lgu_dn>*{flex:none}#lgu_dn>#lgu_t{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}.lgum.lgk #lg_nu>#lgu_c{flex:none;max-height:40px}.lgum.lgk #lgu_t{padding-bottom:45vh}html.tf .lgun{background:var(--y);color:#0c0d0c;padding:5px 10px}html.tfc .lgun{background:none;color:var(--y);padding:0}';
+const LG_PAL='.lgum{position:fixed;left:0;right:0;top:0;bottom:0;z-index:40;padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box}.lgum #lg_nu{height:100%;box-sizing:border-box;display:flex;flex-direction:column}.lgum #lg_nu>*{flex:none}.lgum #lg_nu>#lgu_c{flex:1 1 0;min-height:40px;overflow-y:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;margin-bottom:8px}.lgum #lg_nu>#lgu_dn{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}#lgu_dn>*{flex:none}#lgu_dn>#lgu_t{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}.lgum.lgk #lg_nu>#lgu_c{flex:none;max-height:40px}.lgum.lgk #lgu_t{padding-bottom:45vh}html.tf .lgun{background:var(--y);color:#0c0d0c;padding:5px 10px}html.tfc .lgun{background:none;color:var(--y);padding:0}';
 const lgPal=()=>lgUo&&lgMobOn()?'lgum':'';
 document.addEventListener('focusin',e=>{if(e.target.id==='lgu_x'&&lgMobOn()){const w=document.getElementById('lg_nuw');if(w)w.classList.add('lgk')}});
 function lgNuV(){return '<div id="lg_nuw" class="'+lgPal()+'">'+lgNuH()+'</div>'}
@@ -3323,6 +3327,20 @@ document.addEventListener('input',e=>{const t=e.target,D=t&&t.dataset;if(!D||!t.
   else if(D.ot){const [i,k]=D.ot.split('.');(i==='z'?S.ot:S.ot.L[+i])[k]=v}
   else if(D.f){const [id,k]=D.f.split('.'),f=pnC.faktori.find(z=>z.id===id);if(!f)return;if(k==='n'){f.n=v;delete f.kr}else if(k==='j'){f.j=v;delete f.j1}else f[k]=k==='bi'||/\d\s*\+/.test(v)?v:v.trim()===''?'':pnN(v.replace('−','-').replace(/^\s*\+/,''));pnFSave('faktori')}
   else if(D.s){const [a,b,c]=D.s.split('.');if(c){const T=pnC.postavke[a]=pnC.postavke[a]||{};T[b]={...(T[b]||{}),[c]:v.trim()?pnN(v):''}}else if(b)pnC.postavke[a]={...(pnC.postavke[a]||{}),[b]:pnN(v)};else pnC.postavke[a]=pnN(v);for(const z of document.querySelectorAll('#pnd [data-s^="skp."]')){const q=z.dataset.s.split('.');z.placeholder=pnSkH(q[1],q[2]);if(z!==t&&z.dataset.s===D.s)z.value=v}pnFSave('postavke')}});
+// ---- brza tipka za komentar (samo Claude verzija; na webu ostaje skrivena) ----
+// Traka #kombar je role=dialog, pa je tipka natrag zatvara kao svaki prozor. Tipka uključi biranje, a sljedeći dodir na bilo što otvara komentar na tom mjestu umjesto da pokrene tipku ispod prsta.
+function komInit(K){if(!K)return;const B=$('#kom');B.hidden=false;B.parentNode.classList.add('km');let na=false;
+  const svoj=e=>B.contains(e.target)||e.target.closest&&e.target.closest('#kombar');
+  const stani=e=>{e.preventDefault();e.stopImmediatePropagation()};
+  const klik=async e=>{if(svoj(e))return;stani(e);const el=e.target.closest('svg')?.parentElement||e.target;bira(false);
+    try{const o=await K.openComposer({element:el});if(!o.opened)toast('Komentar se nije otvorio, probaj još jednom')}catch(x){toast('Komentar se ovdje ne može otvoriti')}};
+  const esc=e=>{if(e.key==='Escape'){e.stopImmediatePropagation();bira(false)}};
+  const DOG=['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','contextmenu'];
+  const drzi=e=>{if(svoj(e))return;if(e.type[0]==='m'||e.type[0]==='c')e.preventDefault();e.stopImmediatePropagation()};
+  const bira=v=>{if(v===na)return;na=v;B.classList.toggle('on',v);B.setAttribute('aria-pressed',v);document.body.classList.toggle('kombira',v);const f=v?addEventListener:removeEventListener;
+    for(const d of DOG)f(d,drzi,{capture:true,passive:false});f('click',klik,true);f('keydown',esc,true);
+    const S=$('#kombar');if(S)S.remove();if(v){const p=document.createElement('div');p.id='kombar';p.setAttribute('role','dialog');p.setAttribute('aria-label','Komentar');p.innerHTML='<span>Dodirni mjesto koje želiš komentirati</span><button type="button" aria-label="Zatvori">✕</button>';p.lastChild.onclick=()=>bira(false);document.body.append(p)}};
+  B.onclick=()=>bira(!na)}
 // ---- baza ----
 (async()=>{
   {const h=location.hash.slice(1);if(VIEWS.includes(h)&&h!=='proizvodnja'){try{history.replaceState(null,'','#proizvodnja');history.pushState({sub:1},'','#'+h)}catch(e){}}}
@@ -3331,6 +3349,7 @@ document.addEventListener('input',e=>{const t=e.target,D=t&&t.dataset;if(!D||!t.
   db=await claude.use('db');
   if(!db){clearTimeout(fail);setLive('bad','Nije povezano');$('#main').innerHTML='<p class="note">Prijava nije uspjela. Osvježi aplikaciju.</p>';return}
   Promise.resolve(claude.use('sample')).then(async m=>{const l=m&&await m.limits();if(l&&l.images){pnSm=m;pnSmN=Math.max(1,l.images.maxCount||1)}}).catch(()=>{});
+  claude.use('comments').then(komInit).catch(()=>{});
   claude.use('dictation').then(d=>micInit(d||(window.top===window?wsr():null))).catch(()=>{});
   try{const u=await claude.use('user');const c=u&&await u.can('data.write');if(c===false)baseW=canWrite=false;uid=u?await u.id():null;try{isAdm=typeof u.isOwner==='function'?!!(await u.isOwner()):null}catch(e){}}catch(e){}
   const meDoc=await db.doc('korisnici/'+uid).get().catch(()=>({exists:false}));
