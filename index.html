@@ -930,7 +930,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','👔 Pregled za šefa'],['odrzavanje','🔧 Održavanje'],['kupci','👥 Kupci'],['dobavljaci','🚚 Dobavljači'],['nabava','🧱 Nabava'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','📜 Opći uvjeti poslovanja'],['lager','🧱 Lager']];
-const VER='v629';
+const VER='v631';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -1588,24 +1588,29 @@ function lgUtr(k,t){let o=lgUd?lgUos(k):lgUop(k);if(String(t||'').trim())o=lgUos
 function lgUtc(k,t){const L=lgUtr(k,t),c=L[0];return c&&(k!=='lok'&&k!=='deb'&&k!=='blok'||c.toLowerCase()===String(t).trim().toLowerCase().replace(',',k==='deb'?'.':','))?c:''}
 // lokacija po zonama: zona › strana › red › pozicija, zapis „PARKING DESNO R12 P4”; popis zona je iz Dokumenata
 let lgLkK=lgU.lok;const lgLkL=()=>lgZon(lgPop.zo),lgLkZ=()=>[...new Set(lgLkL().map(x=>nrmZ(x.n)).filter(Boolean))],lgLkO=()=>[...new Set(lagerZ.filter(x=>!x.stari&&x.lok&&!lgLk(x.lok)).map(x=>x.lok))].sort((a,b)=>a.localeCompare(b,'hr',{numeric:true}));
+// strana s kosom crtom („L/D”) bira se na kraju, iza reda i pozicije: „KAVALETI R3 P5 L” (Tonči, 28.12.2026)
+const lgLkF=s=>{const v=nrmZ(s).replace(/\s+ILI\s+/g,'/');return /[\/,]/.test(v)?v.split(/[\/,]/).map(x=>x.trim()).filter(Boolean):[]};
+function lgLkK2(z,R,o){const y=R.find(q=>lgLkF(q.s).length),F=lgLkF(y.s);if(!o)o='';const m=o.match(/^(?:(?:R(?:ED)? ?)?(\d+)(?: ?(?:P(?:OZ(?:ICIJA)?)? ?)?(\d+))?)? ?([A-Z]+)?$/);if(!m)return null;const r=+m[1]||0,p=+m[2]||0,w=m[3]||'',g=w?F.filter(n=>nrmK(n).startsWith(w)):[];if(w&&g.length!==1)return null;const f=g[0]||'',k=!r?'r':!p?'p':!f?'f':'';let e='';
+ if(r&&+y.d&&(r<(+y.o||1)||r>+y.d))e=z+' ima redove od '+(+y.o||1)+' do '+(+y.d)+'.';else if(p&&+y.p&&p>+y.p)e=z+' ima pozicije od 1 do '+(+y.p)+'.';return{z,s:'',S:[],F,f,r,p,k,e,y,t:lgLkT(z,'',r,p,f)}}
 // čita i kratki upis: „park 12 4”, „dizalica 3 5”; k je ono što još treba odabrati (s strana, r red, p pozicija), e greška
 function lgLk(t){const T=nrmK(t);if(!T)return null;const L=lgLkL(),Z=lgLkZ(),na=(A,o)=>{const h=A.filter(n=>o===nrmK(n)||o.startsWith(nrmK(n)+' ')).sort((a,b)=>b.length-a.length)[0];if(h)return[h,o.slice(nrmK(h).length).trim()];const w=(o.match(/^[A-Z]+(?= |$)/)||[''])[0],g=w?A.filter(n=>nrmK(n).startsWith(w)):[];return g.length===1?[g[0],o.slice(w.length).trim()]:null};
- const a=na(Z,T);if(!a)return null;let [z,o]=a,x='';const R=L.filter(y=>nrmZ(y.n)===z),S=[...new Set(R.map(y=>nrmZ(y.s)).filter(Boolean))];
+ const a=na(Z,T);if(!a)return null;let [z,o]=a,x='';const R=L.filter(y=>nrmZ(y.n)===z),S=[...new Set(R.map(y=>nrmZ(y.s)).filter(Boolean))];if(R.some(y=>lgLkF(y.s).length))return lgLkK2(z,R,o);
  if(o&&!/^(R(ED)? ?)?\d/.test(o)){const b=na(S,o);if(!b)return null;[x,o]=b}
  const m=o.match(/^(?:R(?:ED)? ?)?(\d+)(?: ?(?:P(?:OZ(?:ICIJA)?)? ?)?(\d+))?$/);if(o&&!m)return null;const rd=m?+m[1]:0,p=m&&m[2]?+m[2]:0;
  if(!x&&S.length===1)x=S[0];if(!x&&rd){const h=R.filter(y=>+y.o&&+y.d&&rd>=+y.o&&rd<=+y.d);if(h.length===1)x=nrmZ(h[0].s)}
  const y=R.find(q=>nrmZ(q.s)===x)||{},ime=[z,x].filter(Boolean).join(' '),k=S.length&&!x?'s':!rd?'r':!p?'p':'';let e='';
  if(k!=='s'){if(rd&&+y.d&&(rd<(+y.o||1)||rd>+y.d))e=ime+' ima redove od '+(+y.o||1)+' do '+(+y.d)+'.';else if(p&&+y.p&&p>+y.p)e=ime+' ima pozicije od 1 do '+(+y.p)+'.'}
  return{z,s:x,S,r:rd,p,k,e,y,t:lgLkT(z,x,rd,p)}}
-const lgLkT=(z,s,r,p)=>[z,s,r?'R'+r:'',p?'P'+p:''].filter(Boolean).join(' '),lgLkD=()=>{const q=lgLk(lgU.lok);return !!q&&(!!q.e||!!q.k&&lgU.lok!==lgLkK)};
-const lgLkS=q=>q?q.k||'p':'z',lgLkV=(q,v)=>{const k=lgLkS(q);return k==='s'?lgLkT(q.z,v,q.r,q.p):k==='r'?lgLkT(q.z,q.s,v,0):lgLkT(q.z,q.s,q.r,v)};
-const LG_LKN={z:'Lokacija',s:'Lokacija: strana',r:'Lokacija: red',p:'Lokacija: pozicija'};
-const lgLkX=q=>q&&(q.k==='r'?!+q.y.d:q.k!=='s'&&!+q.y.p);
+const lgLkT=(z,s,r,p,f)=>[z,s,r?'R'+r:'',p?'P'+p:'',f||''].filter(Boolean).join(' '),lgLkD=()=>{const q=lgLk(lgU.lok);return !!q&&(!!q.e||!!q.k&&lgU.lok!==lgLkK)};
+const lgLkS=q=>q?q.k||(q.F?'f':'p'):'z',lgLkV=(q,v)=>{const k=lgLkS(q);return k==='f'?lgLkT(q.z,'',q.r,q.p,v):k==='s'?lgLkT(q.z,v,q.r,q.p):k==='r'?lgLkT(q.z,q.s,v,0):lgLkT(q.z,q.s,q.r,v)};
+const LG_LKN={z:'Lokacija',s:'Lokacija: strana',f:'Lokacija: strana',r:'Lokacija: red',p:'Lokacija: pozicija'};
+const lgLkX=q=>q&&q.k!=='f'&&(q.k==='r'?!+q.y.d:q.k!=='s'&&!+q.y.p);
 function lgLkP(t,mob){const tx=String(t||'').trim()||(lgUd?'':String(lgU.lok||'')),q=lgLk(tx),s=mob?'min-height:46px;font-size:17px;padding:5px':'min-height:36px;font-size:14px;padding:6px 14px',b=(v,l,on,x='')=>`<button type="button" class="btn ${on?'':'ghost'}" data-lguk="lok" data-v="${esc(v)}" style="${s};min-width:0;overflow-wrap:anywhere;touch-action:manipulation"${x}>${esc(l)}</button>`,red=mob?'grid-column:1/-1;':'width:100%;';
- if(!q){let L=lgLkZ();if(tx||lgUd){const n=nrmK(tx),A=[...L,...lgLkL().filter(x=>x.s).map(x=>nrmZ(x.n)+' '+nrmZ(x.s)),...lgLkO()];L=[...A.filter(x=>nrmK(x).startsWith(n)),...A.filter(x=>!nrmK(x).startsWith(n)&&nrmK(x).includes(n))];L=[...new Set(L)].slice(0,24)}
+ if(!q){let L=lgLkZ();if(tx||lgUd){const n=nrmK(tx),A=[...L,...lgLkL().filter(x=>x.s&&!lgLkF(x.s).length).map(x=>nrmZ(x.n)+' '+nrmZ(x.s)),...lgLkO()];L=[...A.filter(x=>nrmK(x).startsWith(n)),...A.filter(x=>!nrmK(x).startsWith(n)&&nrmK(x).includes(n))];L=[...new Set(L)].slice(0,24)}
   return L.map(v=>b(v,v,v===tx)).join('')+(tx&&!L.some(v=>nrmK(v)===nrmK(tx))?b(tx,'+ Novo: '+tx,0,' data-nov="1"'):'')}
  const k=lgLkS(q),kr=(v,l)=>`<button type="button" class="btn ghost" data-lgkr="${esc(v)}" style="font-size:15px;padding:4px 12px;min-height:${mob?44:34}px;background:#2b4a6b;color:#fff">${esc(l)}</button>`;
- let h=`<div style="${red}display:flex;flex-wrap:wrap;align-items:center;gap:6px">${kr('',q.z)}${q.s&&q.S.length>1?kr(q.z,q.s):q.s?`<b style="padding:0 6px">${esc(q.s)}</b>`:''}${q.r&&k==='p'?kr(lgLkT(q.z,q.s),'Red '+q.r):''}${mob?'':`<span class="note">${{s:'strana',r:'red',p:'pozicija'}[k]}:</span>`}</div>`;
+ let h=`<div style="${red}display:flex;flex-wrap:wrap;align-items:center;gap:6px">${kr('',q.z)}${q.s&&q.S.length>1?kr(q.z,q.s):q.s?`<b style="padding:0 6px">${esc(q.s)}</b>`:''}${q.r&&(k==='p'||k==='f')?kr(lgLkT(q.z,q.s),'Red '+q.r):''}${q.p&&k==='f'?kr(lgLkT(q.z,'',q.r),'Pozicija '+q.p):''}${mob?'':`<span class="note">${{s:'strana',f:'strana',r:'red',p:'pozicija'}[k]}:</span>`}</div>`;
+ if(k==='f')return h+q.F.map(v=>b(lgLkV(q,v),v==='L'?'L (lijevo)':v==='D'?'D (desno)':v,q.f===v)).join('')+b(lgLkT(q.z,'',q.r,q.p),'Bez strane',0,' data-kraj="1"');
  if(k==='s')return h+q.S.map(v=>b(lgLkV(q,v),v,0)).join('');
  const od=k==='r'?+q.y.o||1:1,kr2=+(k==='r'?q.y.d:q.y.p)||20,N=[];for(let i=od;i<=Math.min(kr2,od+59);i++)N.push(i);
  return h+`<div style="${red}display:grid;grid-template-columns:repeat(${mob?5:'auto-fill,minmax(46px,1fr)'}${mob?',1fr':''});gap:${mob?8:6}px">${N.map(v=>b(lgLkV(q,v),String(v),(k==='r'?q.r:q.p)===v).replace(mob?'min-height:46px;':'~','').replace(mob?'font-size:17px;padding:5px':'padding:6px 14px',mob?'font-size:19px;padding:2px;height:46px':'padding:4px')).join('')}</div>`+b(k==='r'?lgLkT(q.z,q.s):lgLkT(q.z,q.s,q.r),k==='r'?'Bez reda':'Bez pozicije',0,' data-kraj="1"')}
@@ -1662,7 +1667,7 @@ function lgNuF(k){lgUsv=false;if(lgMobOn()){lgUk=k;lgUd=false;lgUp=lgNuPv(k);lgU
 // korak nazad: prethodno pitanje; usred lokacije razina više; na prvom pitanju nakon „Na početak” vraća ono što je bilo upisano
 let lgRz=null;
 function lgNuB(){const mob=lgMobOn(),k=mob?lgUk:lgUf||'por';if(mob&&lgUd){lgNuF(k);return}if(k==='ok'){lgNuF('nap');return}if(k==='do'){lgNuF('od');return}if(k==='od'){lgNuF(lgUred.find(lgUfali)||(mob?'ok':'du'));return}
- if(k==='lok'&&lgLkD()){const q=lgLk(lgU.lok),n=lgLkS(q);lgLkG(n==='p'?lgLkT(q.z,q.s):n==='r'&&q.S.length>1?q.z:'');return}
+ if(k==='lok'&&lgLkD()){const q=lgLk(lgU.lok),n=lgLkS(q);lgLkG(n==='f'?lgLkT(q.z,'',q.r):n==='p'?lgLkT(q.z,q.s):n==='r'&&q.S.length>1?q.z:'');return}
  let j=lgUred.indexOf(k)-1;while(j>=0&&!lgUtr2(lgUred[j]))j--;if(j>=0){lgUm='';lgNuF(lgUred[j]);return}
  if(lgRz){const z=lgRz;lgRz=null;lgU=z.U;lgUpr=z.pr;lgUau=z.au;lgUmat=z.um;lgBlZ=z.bl;lgSl=z.sl;lgLkK=z.lk;lgUm='';lgUe=[];if(!mob)lgNuR();lgNuF(z.k)}}
 function lgNuD(k){if(k==='od')lgNuF('do');else if(k==='blok'&&lgU.vrsta&&!lgMobOn()){const n=lgUnext(k);if(n==='ok')document.getElementById('lgu_ok').focus();else lgNuF(n)}else if(lgMobOn())lgNuF(lgUnext(k));else{const i=LGU.findIndex(x=>x[0]===k),n=lgUred.find(lgUfali);if(k==='do'&&n)lgNuF(n);else if(['sh','ve','mg','slk','nap'].includes(k)){const x=lgUred.slice(lgUred.indexOf(k)+1).find(lgUfali);if(x)lgNuF(x);else document.getElementById('lgu_ok').focus()}else if(i<LGU.length-1){let j=i+1;while(lgUau[LGU[j][0]]||!lgUtr2(LGU[j][0]))j++;lgNuF(LGU[j][0])}else lgNuOk()}}
@@ -2890,23 +2895,28 @@ async function pnMqD(){if(pnMqR||!adm()||!canWrite||pnC.postavke.mat2||!pnC.post
   try{const s=await db.collection('cjenik').doc('ploce').get();if(!s.exists||s.metadata&&s.metadata.fromCache)return;const l=(s.data()||{}).l||[],k=t=>nrmK(t).replace(/ ?QUARTZ ?/g,'').replace(/ /g,''),ima=new Set([...l,...pnC.blokovi].map(b=>k(b.mat)));if(!l.length)return;
     const N=PN_MQ.filter(m=>!ima.has(k(m))).map(m=>({id:'q'+k(m).toLowerCase(),mat:m,vr:'q',deb:'',c:''}));if(N.length)await db.doc('cjenik/ploce').set({l:[...l,...N]});await db.doc('cjenik/postavke').update({mat2:1});pnC.postavke.mat2=1}catch(e){console.log('quartz',e&&e.message)}}
 // jednom: ploče koje su bile „vapnenac / mramor” ili granit dobiju točniju vrstu po nazivu, samo gdje se način računanja (pnVg) ne mijenja
-let pnVrR=false,pnRpR=false,pnObR=false;
+let pnVrR=false,pnRpR=false,pnObR=false,pnKvR=false;
 // obrade za granite i quartz koje je Tonči potvrdio (27.12.2026.); jednom, i samo za vrstu koja još nema nijednu obradu
 const PN_OBV={g:['POLIRANO','BRUŠENO','PALJENO','PALJENO ČETKANO','ŠTOKOVANO','PJESKARENO'],q:['POLIRANO','MAT']};
 async function pnObN(){if(pnObR||!adm()||!canWrite||pnC.postavke.mat5||!pnC.postavke.debljine||!pnC.ploce.length)return;pnObR=true;
   try{const s=await db.collection('cjenik').doc('obrade').get();if(s.metadata&&s.metadata.fromCache){pnObR=false;return}const l=s.exists?(s.data()||{}).l||[]:PN_OB.map((n,i)=>({id:'d'+i,n})),N=Object.keys(PN_OBV).filter(v=>!l.some(p=>p.v===v)).flatMap(v=>PN_OBV[v].map((n,i)=>({id:'o'+v+i,n,v,g:pnGO({n})})));
     if(N.length)await db.doc('cjenik/obrade').set({l:[...l,...N]});await db.doc('cjenik/postavke').update({mat5:1});pnC.postavke.mat5=1}catch(e){console.log('obrade',e&&e.message)}}
+// zona Kavaleti (Tonči 28.12.2026.): jednom se doda ili joj se popune samo prazna polja
+async function pnKvN(){if(pnKvR||!adm()||!canWrite||pnC.postavke.mat6||!pnC.postavke.debljine||!pnC.ploce.length)return;pnKvR=true;
+  try{const s=await db.collection('cjenik').doc('zone').get();if(s.metadata&&s.metadata.fromCache){pnKvR=false;return}const Z=s.exists&&(s.data()||{}).l;
+    if(Array.isArray(Z)){const l=lgZon(Z),D={s:'L/D',o:1,d:6,p:7},K=l.filter(z=>/^KAVALET/.test(nrmZ(z.n)));let n=null;if(!K.length)n=[...l,{id:'zokv',n:'KAVALETI',m:null,...D}];else if(K.length===1)n=l.map(z=>z===K[0]?{...z,...Object.fromEntries(Object.entries(D).filter(([k])=>!z[k]))}:z);if(n)await db.doc('cjenik/zone').set({l:n})}
+    await db.doc('cjenik/postavke').update({mat6:1});pnC.postavke.mat6=1}catch(e){console.log('zone',e&&e.message)}}
 // repro materijali: grupe i popis koji je naveo Tonči (27.12.2026.); jednom se dodaju samo oni kojih nema, upisano ostaje
 const PN_RG=[['o','Osnovno'],['p','Potrošno'],['k','Klesarija'],['m','Montaža'],['j','Pjeskarenje']],PN_RE={o:['STRUJA','VODA','NAFTA'],p:['OBUĆA','ODJEĆA','RUKAVICE'],k:['TENAX','FIBER','ČIČAK'],m:['FLEX LJEPILO','FUGIR MASA','IMPREGNACIJA','PRAJMER'],j:['MASKA ZA PJESKARENJE','PIJESAK ZA PJESKARENJE']};
 const pnRG=p=>PN_RG.some(z=>z[0]===p.g)?p.g:(h=>/PJESKAR/.test(h)?'j':/FUG|FLEX|IMPREGN|PRA?JMER|PRIMER/.test(h)?'m':/TENAX|FIBER|CICAK/.test(h)?'k':/OBUC|ODJEC|RUKAVIC/.test(h)?'p':/STRUJA|\bVODA|NAFT/.test(h)?'o':'')(nrmK(p.n));
 async function pnRpD(){if(pnRpR||!adm()||!canWrite||pnC.postavke.mat4||!pnC.postavke.debljine||!pnC.ploce.length)return;pnRpR=true;
   try{const s=await db.collection('cjenik').doc('repro').get();if(s.metadata&&s.metadata.fromCache){pnRpR=false;return}const l=s.exists&&(s.data()||{}).l||[],K=t=>nrmK(t).replace(/^PIJESAK/,'PJESAK'),ima=new Set(l.map(p=>K(p.n))),N=PN_RG.flatMap(([g])=>PN_RE[g].filter(n=>!ima.has(K(n))).map(n=>({id:'r'+nrmK(n).toLowerCase().replace(/ /g,''),n,g})));
     if(N.length)await db.doc('cjenik/repro').set({l:[...l,...N]});await db.doc('cjenik/postavke').update({mat4:1});pnC.postavke.mat4=1}catch(e){console.log('repro',e&&e.message)}}
-// zone na lageru (Tonči 27.12.2026.): jedan redak po zoni i strani; o i d prvi i zadnji red, p broj pozicija, m dužina pozicije u metrima, prazno = nije upisano. Vrijedi LG_ZON dok se popis ne spremi u cjenik/zone
-const LG_ZON=[['PLAC','LIJEVO'],['PLAC','DOLE'],['PLAC','DESNO'],['KAPUŽNJAK','LIJEVO'],['KAPUŽNJAK','DESNO'],['PJESKARENJE','DESNO'],['ZID',''],['DIZALICA','',1,6,8,3],['PARKING','DESNO',1,15],['PARKING','LIJEVO',16,25]].map(([n,s,o=null,d=null,p=null,m=null],i)=>({id:'zo'+i,n,s,o,d,p,m})),lgZon=l=>!Array.isArray(l)?LG_ZON:l.length&&!l.some(z=>'o' in z)?[...LG_ZON,...l]:l;
+// zone na lageru (Tonči 27.12.2026.): jedan redak po zoni i strani; o i d prvi i zadnji red, p broj pozicija, m dužina pozicije u metrima, prazno = nije upisano. Strana s kosom crtom (L/D) bira se na kraju, iza pozicije. Vrijedi LG_ZON dok se popis ne spremi u cjenik/zone
+const LG_ZON=[['PLAC','LIJEVO'],['PLAC','DOLE'],['PLAC','DESNO'],['KAPUŽNJAK','LIJEVO'],['KAPUŽNJAK','DESNO'],['PJESKARENJE','DESNO'],['ZID',''],['DIZALICA','',1,6,8,3],['PARKING','DESNO',1,15],['PARKING','LIJEVO',16,25],['KAVALETI','L/D',1,6,7]].map(([n,s,o=null,d=null,p=null,m=null],i)=>({id:'zo'+i,n,s,o,d,p,m})),lgZon=l=>!Array.isArray(l)?LG_ZON:l.length&&!l.some(z=>'o' in z)?[...LG_ZON,...l]:l;
 const PN_ZK=[['n','Zona'],['s','Strana'],['o','Red od'],['d','Red do'],['p','Pozicija'],['m','Duž. m']],pnZoN=k=>'odp'.includes(k),pnZoR=z=>`<div class="zor">${PN_ZK.map(([k,n])=>`<input data-zo="${esc(z.id)}.${k}" value="${esc(k==='n'||k==='s'?z[k]||'':pnZ(z[k]))}" placeholder="${n}" aria-label="${n}" autocomplete="off" class="zk-${k}${pnZoN(k)&&!z[k]?' nnp':''}"${k==='n'||k==='s'?'':' inputmode="decimal"'}>`).join('')}${pnBtn('zu:'+z.id,'🗑','pnd1')}</div>`;
 function pnVZo(){const L=lgZon(pnC.zone),N=[...new Set(L.map(z=>z.n))];return `<h1>Zone</h1><div class="pnc"><div class="zor zoh">${PN_ZK.map(z=>`<span>${z[1]}</span>`).join('')}<span></span></div>${N.flatMap(n=>L.filter(z=>z.n===n)).map(pnZoR).join('')}${pnBtn('zv','+ Zona','pnas')}</div>`}
-function pnZoS(t){const [id,k]=t.dataset.zo.split('.'),v=t.value.trim(),b=k!=='n'&&k!=='s',x=b?(pnN(v)>0?k==='m'?pnN(v):Math.round(pnN(v)):null):t.value.toUpperCase().trim();pnC.zone=lgZon(pnC.zone).map(z=>z.id===id?{o:null,d:null,p:null,s:'',...z,[k]:x}:z);if(pnZoN(k))t.classList.toggle('nnp',!x);pnFSave('zone')}
+function pnZoS(t){const [id,k]=t.dataset.zo.split('.'),v=t.value.trim(),b=k!=='n'&&k!=='s',x=b?(pnN(v)>0?k==='m'?pnN(v):Math.round(pnN(v)):null):k==='s'?t.value.toUpperCase().trim().replace(/\s*(?:\/|,|\sILI\s)\s*/g,'/'):t.value.toUpperCase().trim();pnC.zone=lgZon(pnC.zone).map(z=>z.id===id?{o:null,d:null,p:null,s:'',...z,[k]:x}:z);if(pnZoN(k))t.classList.toggle('nnp',!x);pnFSave('zone')}
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.dataset||!t.dataset.zo)return;e.preventDefault();const L=[...document.querySelectorAll('#pnd [data-zo]')],n=L[L.indexOf(t)+1];if(n)n.focus();else t.blur()});
 const pnVrN=p=>{const h=nrmK(p.mat),n=/TRAVERTIN/.test(h)?'t':/ONIKS|ONYX|ONICE/.test(h)?'o':/CARR?ARR?A|CALACAT|STATUAR|BRECCIA|EMPERADOR|FANTASY BROWN|GRIGIO CARNICO|OMBRA DI CARAVAGGIO|STRIATO OLIMPICO|VERDE ALPI/.test(h)?'m':/TAJ MAHAL|PATAGONIA/.test(h)?'k':'',v=p.vr||'v';return n&&'vg'.includes(v)&&pnVg(n)===v?n:v};
 async function pnVrD(){if(pnVrR||!adm()||!canWrite||pnC.postavke.mat3||!pnC.postavke.mat2||!pnC.ploce.length)return;pnVrR=true;
@@ -2917,7 +2927,7 @@ async function pnMtD(){if(pnMtR||!adm()||!canWrite||pnC.postavke.mat1||!pnC.post
     for(const m of PN_MN){if(ima.has(k(m)))continue;const i=m.indexOf(' '),o=l.find(b=>k(b.mat)===k(m.slice(0,i))),q=i>0&&/PLAVI$/.test(m)&&o&&(o.red||[]).find(z=>k(z.sl)===k(m.slice(i))),id='m'+k(m).toLowerCase();N.push(q?{...JSON.parse(JSON.stringify(o)),id,mat:m,c:'',red:[{...JSON.parse(JSON.stringify(q)),id:'r'+id}]}:{...pnBN(),id,mat:m})}
     if(N.length)await db.doc('cjenik/blokovi').set({l:[...l,...N]});await db.doc('cjenik/postavke').update({mat1:1});pnC.postavke.mat1=1}catch(e){console.log('materijali',e&&e.message)}}
 function pnSubs(){if(pnSub||!db)return;pnSub=true;
-  db.collection('cjenik').onSnapshot(s=>{for(const d of s.docs){if(pnFT[d.id])continue;const v=d.data()||{};pnC[d.id]=d.id==='postavke'?v:Array.isArray(v.l)?v.l:[]}pnOk=true;clearTimeout(lgPopT);lgPopT=setTimeout(()=>{lgPopD=true;lgPopW(pnC.blokovi,pnC.ploce,pnC.obrade,pnC.zone)},1500);pnMtD();pnMqD();pnVrD();pnRpD();pnObN();pnLive();if(view==='dobavljaci'&&dbSel)render()},()=>{pnSub=false;toast('Nemaš pristup cjeniku')});
+  db.collection('cjenik').onSnapshot(s=>{for(const d of s.docs){if(pnFT[d.id])continue;const v=d.data()||{};pnC[d.id]=d.id==='postavke'?v:Array.isArray(v.l)?v.l:[]}pnOk=true;clearTimeout(lgPopT);lgPopT=setTimeout(()=>{lgPopD=true;lgPopW(pnC.blokovi,pnC.ploce,pnC.obrade,pnC.zone)},1500);pnMtD();pnMqD();pnVrD();pnRpD();pnObN();pnKvN();pnLive();if(view==='dobavljaci'&&dbSel)render()},()=>{pnSub=false;toast('Nemaš pristup cjeniku')});
   db.collection('ponude').onSnapshot(s=>{pnL=s.docs.map(d=>({...d.data(),id:d.id}));pnLive();if(napPR&&['naplata','f5','uk'].includes(phase))render()},()=>{})}
 function pnLive(){const a=document.activeElement,e=$('#pnd');if(!e||!e.classList.contains('open'))return;if(pnS.of||pnS.dk||pnS.bd&&pnS.bd._d||pnS.pd||pnS.ot||(a&&e.contains(a)&&/INPUT|SELECT/.test(a.tagName)))return;pnR()}
 function pnOpen(){if(!adm()){toast('Ovo može samo administrator');return}if(!$('#pnd'))document.body.insertAdjacentHTML('beforeend','<div id="pnd" role="dialog" aria-label="Ponude i cjenik"></div><div id="pnpr"></div>');pnSubs();pnZagP();$('#pnd').classList.add('open');pnR()}
