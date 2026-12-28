@@ -942,7 +942,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','👔 Pregled za šefa'],['odrzavanje','🔧 Održavanje'],['kupci','👥 Kupci'],['dobavljaci','🚚 Dobavljači'],['nabava','🧱 Nabava'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','📜 Opći uvjeti poslovanja'],['lager','🧱 Lager']];
-const VER='v641';
+const VER='v642';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -1394,12 +1394,14 @@ function lgLab(x,LW,LH,dim){const V=(()=>{try{return localStorage.lgpV||'B'}catc
  const bx='<div class="lgl" style="width:'+LW+'mm;height:'+LH+'mm;border:1px dashed #999;padding:1.5mm;display:flex;gap:2mm;align-items:center;box-sizing:border-box;color:#000;background:#fff;font-family:Arial,sans-serif;overflow:hidden">';
  const num='<div style="font-size:'+Math.round(LH*1.25)+'px;font-weight:700;letter-spacing:1px;white-space:nowrap">'+esc(x.sifra||'')+'</div>';
  const sk=esc([x.kl,x.kla].filter(Boolean).join(' · '));
- if(V==='B'){const q=LH-3,f=k=>(LH*k).toFixed(2)+'mm';return bx+'<canvas width="130" height="130" data-lgc="'+esc(x.id)+'" style="width:'+q+'mm;height:'+q+'mm;flex:none"></canvas><div style="font-size:'+f(0.53)+';font-weight:700;line-height:1;white-space:nowrap;flex:none;margin:0 1.5mm 0 .5mm">'+esc(x.sifra||'')+'</div><div class="lgt3" data-ob="'+esc(x.ob||'')+'" data-sk="'+sk+'" style="flex:1;min-width:0;line-height:1.2;white-space:nowrap;overflow:hidden"><div style="font-size:'+f(0.28)+';font-weight:700">'+esc(x.vrsta||'')+'</div><div style="font-size:'+f(0.22)+'">'+esc(dim)+'</div><div style="font-size:'+f(0.19)+'">'+esc([x.ob,x.kl,x.kla].filter(Boolean).join(' · '))+'</div></div></div>'}
+ if(V==='B'){const q=LH-3,f=k=>(LH*k).toFixed(2)+'mm';const ob=lgNalO(x)?x.ob:'';return bx+'<canvas width="130" height="130" data-lgc="'+esc(x.id)+'" style="width:'+q+'mm;height:'+q+'mm;flex:none"></canvas><div style="flex:none;text-align:center;white-space:nowrap;margin:0 1mm 0 .5mm"><div style="font-size:'+f(0.22)+';line-height:1.1">'+esc(String(dim).replace(/\./g,','))+'</div><div style="font-size:'+f(0.58)+';font-weight:700;line-height:.95">'+esc(x.sifra||'')+'</div></div><div class="lgt3" style="flex:1;min-width:0;line-height:1.12;white-space:nowrap"><div style="font-size:'+f(ob?0.34:0.42)+';font-weight:700">'+esc(x.vrsta||'')+'</div><div style="font-size:'+f(ob?0.23:0.28)+'">'+sk+'</div>'+(ob?'<div style="font-size:'+f(0.23)+'">'+esc(ob)+'</div>':'')+'</div></div>'}
  const m=code128(String(x.sifra||'0')),bars=[];for(let i=0;i<m.length;){if(m[i]==='1'){let j=i;while(m[j]==='1')j++;bars.push('<rect x="'+i+'" width="'+(j-i)+'" height="1"/>');i=j}else i++}
  return bx+'<div style="flex:none"><div style="padding:0 2mm"><svg viewBox="0 0 '+m.length+' 1" preserveAspectRatio="none" shape-rendering="crispEdges" style="width:'+Math.round(LW*0.54)+'mm;height:'+Math.round(LH*0.6)+'mm;display:block">'+bars.join('')+'</svg></div><div style="font-size:'+Math.max(6,Math.round(LH*0.34))+'px;margin-top:0.5mm;white-space:nowrap">'+esc(x.vrsta||'')+' · '+esc(dim)+' · '+sk+'</div></div>'+num+'</div>'}
-// slova na naljepnici: predug red se smanji, sloj i klasa po potrebi prijeđu u red s mjerama, sva tri reda stanu u visinu
+// obrada se piše samo na ploči kojoj se više ne mijenja: ploča iz bloka i gaterirana tek ide na plohu (Tonči, 28.12.2026)
+const lgNalO=x=>!!x.ob&&x.por!=='Od bloka'&&!/^GATER/i.test(x.ob);
+// slova na naljepnici: dugačak naziv prijeđe u dva reda, predug red se smanji, svi redovi stanu u visinu
 function lgNalF(o,LH){o.querySelectorAll('.lgt3').forEach(t=>{const w=t.clientWidth,R=[...t.children],om=e=>w/Math.max(1,e.scrollWidth),sm=(e,k)=>{e.style.fontSize=(parseFloat(e.style.fontSize)*k).toFixed(2)+'mm'};
- if(om(R[2])<.8&&t.dataset.ob&&t.dataset.sk){R[2].textContent=t.dataset.ob;R[1].textContent+=' · '+t.dataset.sk}
+ if(om(R[0])<.66&&/\s/.test(R[0].textContent.trim())){R[0].style.whiteSpace='normal';R[0].style.lineHeight='1.08';sm(R[0],R.length>2?.72:.68)}
  for(const e of R){const k=om(e);if(k<1)sm(e,k*.98)}
  const v=t.parentNode.clientHeight*(LH-3)/LH/Math.max(1,t.scrollHeight);if(v<1)for(const e of R)sm(e,v)})}
 function lgPrint(all){
