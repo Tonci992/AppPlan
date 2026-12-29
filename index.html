@@ -514,7 +514,7 @@ html.tfk #tr::after{content:'';position:absolute;inset:6px 4px;background:url("d
 .rcu li:not(.empty){flex-wrap:wrap;gap:4px 8px;padding-top:6px;padding-bottom:6px}.rcu li:not(.empty)>.tx{flex:1 0 100%!important}.rcu li .pd{flex:1 1 0;min-width:0;white-space:normal}.rcu li .btn{padding:6px 12px;white-space:nowrap}
 /* naziv kartice u boji stroja (Tonči 28.12.2026.): zaglavlje je u ovim izgledima crno, pa se tamne boje posvijetle; sive i roza kartice ostaju bijele */
 html.tf .card header h2{font-weight:900;-webkit-text-stroke:.5px currentColor}
-@supports (color:oklch(from red l c h)){html.tf .card[style*="--c:"]:not([style*="#3d4247"]):not([style*="#6a7075"]):not([style*="#f2a7c3"]):not([style*="#d98bab"]) header h2{color:oklch(from var(--c) max(l,.64) c h)!important}}
+@supports (color:oklch(from red l c h)){html.tf .card[style*="--c:"]:not([style*="#3d4247"]):not([style*="#6a7075"]) header h2{color:oklch(from var(--c) max(l,.64) c h)!important}}
 /* glavni izbornik: samo ikone, Proizvodnja prva (Tonči 29.12.2026.); Kokpit crta svoje 3D ikone */
 .nvi{width:1.8em;height:1.8em;margin:-.3em 0;display:inline-block;vertical-align:middle}.nvi>path{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:square}html.tf #nav a:not(.on) .nvy{stroke:#d9f500}html.tfk .nvi{display:none}
 html.tf #pnd .pnk button.on small{color:inherit}
@@ -957,7 +957,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v674';
+const VER='v675';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
