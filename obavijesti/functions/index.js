@@ -1,4 +1,4 @@
-// Obavijesti na mobitel: posao stigao na stroj, poruka u chatu, rok sljedećeg radnog dana.
+// Obavijesti na mobitel: posao stigao na stroj, poruka u chatu, rok sljedećeg radnog dana, podsjetnik iz Kalendara.
 const {onDocumentCreated,onDocumentWritten}=require('firebase-functions/v2/firestore');
 const {onSchedule}=require('firebase-functions/v2/scheduler');
 const {setGlobalOptions}=require('firebase-functions/v2');
@@ -44,5 +44,16 @@ async function rokovi(sad){const D=dani(sad),s=await db.collection('stavke').whe
   s.forEach(d=>{const x=d.data();if(x.status)return;for(const o of new Set(['tonci',...tkoRadi(x.lista,R)]))(po[o]=po[o]||[]).push(x)});
   for(const [o,L] of Object.entries(po))await posalji([o],{title:(D.length>1?'Rok do ponedjeljka: ':'Rok sutra: ')+L.length,body:L.slice(0,4).map(x=>kratko(x.tekst,60)).join('\n')+(L.length>4?'\n+ još '+(L.length-4):''),tag:'rok',url:'./#moje'});return po}
 exports.rok=onSchedule({schedule:'0 16 * * 1-5',timeZone:'Europe/Zagreb'},()=>rokovi(new Date()));
+// podsjetnici iz Kalendara (postavke/podsjetnici): na dan i toliko dana prije koliko je traženo, u upisani sat, bez sata u 8:00
+// vide ih samo osobe s pravom admin, pa samo njima i zvone; poslano se pamti u obavijestistanje/podsjetnici (pravila ga ne daju aplikaciji)
+const zgMin=t=>Date.parse(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zagreb',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(t).replace(' ','T')+'Z')/6e4;
+const podZvoni=(M,sad)=>{const n=zgMin(sad),L=[];for(const [id,x] of Object.entries(M||{})){if(!x||x.x||!x.n||!/^\d{4}-\d\d-\d\d$/.test(x.d||''))continue;const s=/^\d\d:\d\d$/.test(x.s||'')?x.s:'08:00',t=Date.parse(x.d+'T'+s+'Z')/6e4;
+  for(const pr of new Set([0,+x.pr||0])){const k=n-(t-pr*1440);if(k>=0&&k<60)L.push({id,x,pr,kljuc:x.d+' '+s+' '+pr})}}return L};
+async function podsjetnici(sad){const L=podZvoni((await db.doc('postavke/podsjetnici').get()).data(),sad);if(!L.length)return 0;
+  const st=db.doc('obavijestistanje/podsjetnici'),bio=(await st.get()).data()||{},N=L.filter(q=>bio[q.id]!==q.kljuc);if(!N.length)return 0;
+  const pr=((await db.doc('postavke/glavno').get()).data()||{}).prava||{},kome=OSOBE.filter(o=>o==='tonci'||pr[o]==='admin');let n=0;
+  for(const q of N){const [g,m,d]=q.x.d.split('-').map(Number),k=await posalji(kome,{title:'🔔 '+kratko(q.x.n,80),body:(q.pr?'Za '+q.pr+' dana, ':'Danas, ')+d+'.'+m+'.'+g+'.'+(q.x.s?' u '+q.x.s.replace(/^0/,''):''),tag:'pod-'+q.id,url:'./#kalendar'});
+    if(k){await st.set({[q.id]:q.kljuc},{merge:true});n+=k}}return n}
+exports.podsjetnik=onSchedule({schedule:'* * * * *',timeZone:'Europe/Zagreb'},()=>podsjetnici(new Date()));
 if(process.env.FUNCTIONS_EMULATOR)exports.probaRok=require('firebase-functions/v2/https').onRequest(async(q,r)=>{await rokovi(new Date(q.query.d));r.send('ok')});
-if(process.env.FUNCTIONS_EMULATOR||process.env.HRAST_PROBA)module.exports._proba={dani,tkoRadi,rokovi};
+if(process.env.FUNCTIONS_EMULATOR||process.env.HRAST_PROBA)module.exports._proba={dani,tkoRadi,rokovi,podsjetnici};

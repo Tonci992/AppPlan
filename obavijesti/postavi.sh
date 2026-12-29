@@ -19,7 +19,8 @@ if gcloud secrets versions access latest --secret=HRAST_VAPID >/dev/null 2>&1; t
   (cd functions && node -e 'process.stdout.write(JSON.stringify(require("web-push").generateVAPIDKeys()))') | gcloud secrets versions add HRAST_VAPID --data-file=- --quiet
 fi
 echo "4/5 Postavljam na Firebase, traje nekoliko minuta…"
-D(){ firebase deploy --only functions:obavijesti --project "$P" --non-interactive --force; }
+F=firebase; command -v firebase >/dev/null 2>&1 || F="npx --yes firebase-tools"
+D(){ $F deploy --only functions:obavijesti --project "$P" --non-interactive --force; }
 D || { echo "Prvo postavljanje zna zapeti dok se dozvole ne upišu. Čekam 2 minute i pokušavam ponovno…"; sleep 120; D; } || kraj "Postavljanje nije uspjelo. Pošalji Claudeu zadnjih 20 redaka."
 echo "5/5 Uključujem gumb u aplikaciji…"
 JAVNI=$(gcloud secrets versions access latest --secret=HRAST_VAPID | node -pe 'JSON.parse(require("fs").readFileSync(0)).publicKey')
