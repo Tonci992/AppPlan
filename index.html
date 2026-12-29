@@ -958,7 +958,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v681';
+const VER='v682';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -2194,9 +2194,12 @@ $('#back').onclick=()=>{if($('#nv')&&$('#nv').classList.contains('open')){$('#nv
 // natrag se pamti na jednom mjestu (vidi „natrag“ niže); ovdje se mijenja samo adresa
 function goView(nv){if(nv===view)return;try{history.replaceState(history.state,'','#'+nv)}catch(e){}route(nv)}
 document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href').slice(1);if(!VIEWS.includes(h)||h===view)return;e.preventDefault();goView(h)},true);
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!=='proizvodnja'&&h.indexOf('lager=')!==0&&!(history.state&&history.state.sub)){try{history.replaceState(history.state,'','#proizvodnja')}catch(e){}}route()});for(const a of document.querySelectorAll('#nav a'))a.addEventListener('click',()=>{if(q||$('#q').value){q='';$('#q').value='';$('#qx').hidden=true;$('#q').blur();clearTimeout(qt);if(location.hash==='#'+a.dataset.v)render()}});
+// korak u povijesti (naš history.back() ili tipka natrag) vrati i staru adresu; stranicu je tada već postavio „natrag”, pa se samo ispravi adresa
+let povT=0;addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(Date.now()-povT<700&&h.indexOf('lager=')!==0){try{history.replaceState(history.state,'','#'+view)}catch(e){}return}if(h&&h!=='proizvodnja'&&h.indexOf('lager=')!==0&&!(history.state&&history.state.sub)){try{history.replaceState(history.state,'','#proizvodnja')}catch(e){}}route()});for(const a of document.querySelectorAll('#nav a'))a.addEventListener('click',()=>{if(q||$('#q').value){q='';$('#q').value='';$('#qx').hidden=true;$('#q').blur();clearTimeout(qt);if(location.hash==='#'+a.dataset.v)render()}});
 // ---- natrag: tipka na mišu, preglednik i mobitel vraćaju točno jedan korak, bilo gdje (Tonči 27.12.2026.) ----
 // Korak = otvoren prozor, stranica, faza ili odabir unutar stranice. Novi prozor treba samo role="dialog" i gumb aria-label="Zatvori".
+let natB=0;document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-nat]'))natB=Date.now()},true);
+// zatvoren prozor ili gumb Natrag skida korak; klik na drugu stranicu uvijek dodaje novi, pa natrag vraća baš tamo odakle si došao
 {const KL=['sheet','nv','nest','skc','cimgv','ned','pnd','rokq'];let H=[],T=0,ign=0,radi=0;
  const vidi=e=>getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden';
  const prozori=()=>[...new Set([...[...document.body.children].filter(e=>e.id&&e.id!=='sheet'&&!KL.includes(e.id)&&(e.getAttribute('role')==='dialog'||['lgp','lgq','delq','skn','fcam','fedit','pjz','csvd'].includes(e.id))&&vidi(e)),...KL.map(i=>document.getElementById(i)).filter(e=>e&&e.classList.contains('open')),document.getElementById('ns_mp')].filter(Boolean))];
@@ -2204,7 +2207,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!=='pro
  const isto=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  const sync=()=>{T=0;if(radi||!fazaP&&view==='proizvodnja'&&performance.now()<8000)return;if(document.documentElement.classList.contains('need-login')){H=[];return}const s=sad(),n=H.length;
   if(!n){H=[s];return}if(isto(s,H[n-1]))return;
-  if(n>1&&isto(s,H[n-2])){H.pop();ign=Date.now();try{history.back()}catch(e){}return}
+  if(n>1&&isto(s,H[n-2])&&(s.v===H[n-1].v||Date.now()-natB<700)){H.pop();ign=Date.now();try{history.back()}catch(e){}return}
   H.push(s);if(H.length>60)H.shift();try{history.pushState({nz:H.length},'')}catch(e){}};
  const zatvori=e=>{if(e.id==='sheet'){closeSheet();return}const b=[...e.querySelectorAll('[aria-label="Zatvori"],.bxz,[data-c="x"],[data-p="x"],.cvx,.skx')].find(x=>x.getClientRects().length);if(b)b.click();else if(KL.includes(e.id))e.classList.remove('open');else e.remove()};
  const vrati=t=>{const s=sad();if(s.tr&&!t.tr){trz(0);return}const visak=prozori().filter(e=>!t.ov.includes(e.id));if(visak.length){zatvori(visak[visak.length-1]);if(s.v===t.v)return;setTimeout(()=>stranica(t),30);return}
@@ -2219,7 +2222,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!=='pro
  const korak=()=>{if(H.length<2)return;radi=1;const t=H[H.length-2];vrati(t);setTimeout(()=>{radi=0;const s=sad();H.pop();
   // ako se korak nije mogao napraviti (npr. nespremljena ponuda traži potvrdu), ostaje zapamćen
   if(!isto(s,H[H.length-1])){H.push(s);try{history.pushState({nz:H.length},'')}catch(e){}}},80)};
- addEventListener('popstate',()=>{if(Date.now()-ign<500){ign=0;return}if(T){clearTimeout(T);sync()}korak()});
+ addEventListener('popstate',()=>{povT=Date.now();if(Date.now()-ign<500){ign=0;return}if(T){clearTimeout(T);sync()}korak()});
  // klik na poveznicu stranice na kojoj već jesi ne smije se brojati kao natrag
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a[href^="#"]'))e.preventDefault()});
  // unutar okvira (Claude aplikacija) preglednik ne mora javiti povijest, pa tipku na mišu hvatamo sami
