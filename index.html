@@ -352,7 +352,7 @@ td.kx.lpg{position:relative}.kx.lpg::before{content:'';position:absolute;left:50
 /* podnaslov uvijek stoji ispod izbornika (Tonči 28.12.2026.); --zv = donji rub zaglavlja, podloga mora biti neprozirna */
 .nv2{display:flex;margin:-10px 0 16px;position:sticky;top:var(--zv,0px);z-index:4;--nv:color-mix(in srgb,rgb(127,135,150) 22%,var(--bg));background:var(--nv);box-shadow:0 0 0 100vmax var(--nv);clip-path:inset(0 -100vmax)}
 .nv2 a{position:relative;flex:1 1 auto;text-align:center;padding:7px 6px 5px;min-height:38px;color:var(--ink);text-decoration:none;font:700 20px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.02em;border-bottom:3px solid transparent}
-.nv2 a+a::before{left:-1px;background:rgba(127,135,150,.6)}.nv2 a.on{border-color:var(--acc)}.nv2 a:not(.on){opacity:.78}
+.nv2 a+a::before{left:-1px;background:rgba(127,135,150,.6)}.nv2 a.on{border-color:var(--acc)}.nv2 a:not(.on){opacity:.78}html:not(.pnda) .nvk,.nvk a:not(.on){display:none}.nvk a::before{display:none!important}
 @media(max-width:700px){.top nav a,html.tm .top nav a,html.tc .top nav a{padding:8px 2px 7px!important;font-size:clamp(14px,4.3vw,17.5px)!important}.nv2 a{font-size:clamp(14px,4.3vw,17.5px);letter-spacing:.02em}}
 /* ---- dobavljači ---- */
 .dbs{grid-column:1/-1;margin-bottom:12px}.dbw{overflow-x:auto;-webkit-overflow-scrolling:touch}.dbt{width:100%;min-width:960px;border-collapse:collapse}.dbt th,.dbt td{border:1px solid var(--line);padding:0;text-align:center}.dbt thead tr{background:#8080801f}.dbt th{padding:9px 6px;font:700 14px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em}.dbt .l{text-align:left}.dbt th.l{padding-left:10px}.dbt th:nth-child(1){width:19%}.dbt th:nth-child(2){width:13%;min-width:110px}.dbt th:nth-child(3){width:18%}
@@ -960,7 +960,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v664';
+const VER='v665';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -1898,12 +1898,13 @@ function vNabava(){const p={id:'f0',n:'Nabava',m:['f0-ploce','f0-repro']};return
 // glavni izbornik: Kancelarija, Proizvodnja (Faze s podnaslovom Zadaci, Lager, Više), Kalendar, Chat, Ostalo; NAVOF kaže kojoj kartici stranica pripada
 const subLink=f=>SUB.filter(([h])=>f(h)&&(h!=='sef'||me==='tonci')&&(h!=='kupci'||!zakl('kupci'))&&(h!=='odrzavanje'||!zakl('odrzavanje'))).map(([h,n])=>`<a href="#${h}">${esc(n)}<span>›</span></a>`).join('');
 // drugi red u Kancelariji: grupa Ponude, svaki naslov otvara svoju karticu (Tonči 26.12.2026.)
-const navK=()=>adm()?`<div class="nv2">${[['p','HRAST BR'],['r','Popisi'],['b','Cjenici'],['f','Faktori']].map(([k,n])=>`<a href="#kancelarija" data-act="ponude" data-pt="${k}" class="${$('#pnd.open')&&pnGr(pnS.tab)===pnGr(k)?'on':''}">${n}</a>`).join('')}</div>`:'';
+// od 29.12.2026. grupe su redci u popisu Kancelarije, a gore piše samo otvorena grupa
+const PN_GR=[['p','HRAST BR'],['r','Popisi'],['b','Cjenici'],['f','Faktori']],navK=()=>adm()?`<div class="nv2 nvk">${PN_GR.map(([k,n])=>`<a href="#kancelarija" data-act="ponude" data-pt="${k}" class="${$('#pnd.open')&&pnGr(pnS.tab)===pnGr(k)?'on':''}">${n}</a>`).join('')}</div>`:'';
 const nav2=()=>`<div class="nv2">${[['proizvodnja','Faze',view==='proizvodnja'],['moje','Zadaci',view==='moje'],['lager','Lager',view==='lager'],['pvise','Više',view==='pvise'||PVIS.includes(view)]].map(([v,n,on])=>`<a href="#${v}" class="${on?'on':''}"${view===v?' aria-current="page"':''}>${n}</a>`).join('')}</div>`;
 // stranice pod Proizvodnja › Više (dostupne i radnicima)
 const PVIS=['nabava','reklamacije','brzinest','odrzavanje','pravila'];
 const vPvise=()=>`<div class="menu">${subLink(h=>PVIS.includes(h))}</div>`;
-function vKancelarija(){return `<div class="menu">${subLink(h=>h==='sef')}${canWrite&&!adm()?'<a href="#kancelarija" data-act="upit">Novi upit<span>›</span></a><a href="#kancelarija" data-act="nova">Nova narudžba<span>›</span></a>':''}${canWrite?'<a href="#kancelarija" data-act="mapa">Novi projekti iz mape (Synology)<span>›</span></a>':''}${subLink(h=>NAVOF[h]==='kancelarija'&&h!=='sef')}</div>`}
+function vKancelarija(){return `<div class="menu">${adm()?PN_GR.map(([k,n])=>`<a href="#kancelarija" data-act="ponude" data-pt="${k}">${n}<span>›</span></a>`).join(''):''}${subLink(h=>h==='sef')}${canWrite&&!adm()?'<a href="#kancelarija" data-act="upit">Novi upit<span>›</span></a><a href="#kancelarija" data-act="nova">Nova narudžba<span>›</span></a>':''}${canWrite?'<a href="#kancelarija" data-act="mapa">Novi projekti iz mape (Synology)<span>›</span></a>':''}${subLink(h=>NAVOF[h]==='kancelarija'&&h!=='sef')}</div>`}
 // ---- pregled za šefa: što kasni, što predugo stoji u fazi, tko nema posla ----
 // Tonči 26.12.2026.: predugo = više od 24 sata u istoj fazi; subota, nedjelja i blagdani se ne broje
 const SEF_H=24;let sefG='',sefSve=false,sefBr=false;
