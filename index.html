@@ -925,9 +925,10 @@ function vMoje(){
   if(!uid)return '<p class="note">Prijavi se da vidiš svoje narudžbe.</p>';
   const u=users[uid];if(!u)return `<p class="note">Prvo odaberi tko si.</p><button class="btn" data-act="ja">Tko si?</button>`;
   const nn=norm(u.ime.split(' ')[0]),sts=ST.filter(s=>norm((cfg.radnici||{})[s.id]).split(/[^a-z0-9]+/).includes(nn)).map(s=>s.id);
-  const jobs=items.filter(i=>!skriven(i)&&sts.includes(i.lista)).sort((a,b)=>rokKey(a)-rokKey(b)||byRed(a,b));
+  const red=PH.flatMap(p=>p.m),rac=PH.find(p=>p.id==='f5').m; // redom kao u procesu, računi na dnu
+  const jobs=items.filter(i=>!skriven(i)&&sts.includes(i.lista)).sort((a,b)=>red.indexOf(a.lista)-red.indexOf(b.lista)||rokKey(a)-rokKey(b)||byRed(a,b));
   const mph=PHS.filter(p=>!p.m.length&&norm(radOf(p.id)).split(/[^a-z0-9]+/).includes(nn));
-  return `<div class="tbl">${card(null,'Na mojim strojevima'+(sts.length?'':' (nisi upisan ni na jedan stroj)'),'#33383d','',jobs,true,'m')}</div>${mph.map(p=>`<div class="phT uk">${esc(p.n.toUpperCase())} <span>${phOpen(p)}</span></div><div class="tbl">${phBody(p,false)}</div>`).join('')}<div class="tbl">${card(u.osoba,'Sitnarije ali bitne','#ff6a13','',undefined,false,'m')}</div>`}
+  return `<div class="tbl">${card(null,'Zadaci'+(sts.length?'':' (nisi upisan ni na jedan stroj)'),'#3d4247','',jobs.filter(i=>!rac.includes(i.lista)),true,'m')}</div>${mph.map(p=>`<div class="phT uk">${esc(p.n.toUpperCase())} <span>${phOpen(p)}</span></div><div class="tbl">${phBody(p,false)}</div>`).join('')}<div class="tbl">${rac.filter(x=>jobs.some(i=>i.lista===x)).map(x=>{const s=ST.find(q=>q.id===x);return card(x,s.n,s.c,'',jobs.filter(i=>i.lista===x),false,'m')}).join('')}${card(u.osoba,'Sitnarije ali bitne','#ff6a13','',undefined,false,'m')}</div>`}
 const zaPlatiti=()=>items.filter(i=>i.status==='gotovo'&&!i.placeno&&POP.some(p=>p.id===i.lista)).sort((a,b)=>(a.t||0)-(b.t||0));
 function vPopravci(){
   const zp=zaPlatiti();
@@ -957,7 +958,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v677';
+const VER='v678';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
