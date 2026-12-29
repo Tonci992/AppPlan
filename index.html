@@ -953,8 +953,8 @@ function vDnevnik(){
   for(const d of deleted)all.push({u:d.u,t:d.t,a:'obrisao',tekst:d.tekst});
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
-const SUB=[['sef','👔 Pregled za šefa'],['odrzavanje','🔧 Održavanje'],['kupci','👥 Kupci'],['dobavljaci','🚚 Dobavljači'],['nabava','🧱 Nabava'],['reklamacije','📸 Reklamacije'],['brzinest','✂ Brzi nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','📜 Opći uvjeti poslovanja'],['lager','🧱 Lager']];
-const VER='v647';
+const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Brzi nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
+const VER='v648';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -1838,7 +1838,7 @@ const nav2=()=>`<div class="nv2">${[['proizvodnja','Faze',view==='proizvodnja'],
 // stranice pod Proizvodnja › Više (dostupne i radnicima)
 const PVIS=['nabava','reklamacije','brzinest','odrzavanje','pravila'];
 const vPvise=()=>`<div class="menu">${subLink(h=>PVIS.includes(h))}</div>`;
-function vKancelarija(){return `<div class="menu">${subLink(h=>h==='sef')}${canWrite?'<a href="#kancelarija" data-act="upit">➕ Novi upit<span>›</span></a><a href="#kancelarija" data-act="nova">➕ Nova narudžba<span>›</span></a><a href="#kancelarija" data-act="mapa">📁 Novi projekti iz mape (Synology)<span>›</span></a>':''}${subLink(h=>NAVOF[h]==='kancelarija'&&h!=='sef')}</div>`}
+function vKancelarija(){return `<div class="menu">${subLink(h=>h==='sef')}${canWrite?'<a href="#kancelarija" data-act="upit">Novi upit<span>›</span></a><a href="#kancelarija" data-act="nova">Nova narudžba<span>›</span></a><a href="#kancelarija" data-act="mapa">Novi projekti iz mape (Synology)<span>›</span></a>':''}${subLink(h=>NAVOF[h]==='kancelarija'&&h!=='sef')}</div>`}
 // ---- pregled za šefa: što kasni, što predugo stoji u fazi, tko nema posla ----
 // Tonči 26.12.2026.: predugo = više od 24 sata u istoj fazi; subota, nedjelja i blagdani se ne broje
 const SEF_H=24;let sefG='',sefSve=false,sefBr=false;
@@ -1870,7 +1870,7 @@ function qrBlok(){const u=location.origin+location.pathname;let svg='';try{const
   return `<div style="text-align:center;width:fit-content;margin:16px auto 0;padding:0 10px 6px;background:var(--bg)"><div style="background:#fff;display:inline-block;width:220px;max-width:70vw;border-radius:12px;padding:6px">${svg}</div><p class="note" style="margin:6px 0 0">Skeniraj za otvaranje aplikacije<br><b>${esc(u)}</b></p></div>`}
 function vVise(){
 
-return `<div class="menu">${uid?`<a href="#vise" data-act="ja">👤 ${esc((users[uid]||{}).ime||'Tko si?')}<span>›</span></a>`:''}${adm()?`<a href="#vise" data-act="tema">🎨 Izgled: ${esc((TEME.find(x=>x[0]===(ls('tema')||'m'))||TEME[1])[1])}<span>${tmOpen?'⌄':'›'}</span></a>`:''}${adm()&&tmOpen?`<div class="tmsel">${TEME.map(([k,n])=>`<button data-tm="${k}" class="${(ls('tema')||'m')===k?'on':''}">${n}</button>`).join('')}</div>`:''}${subLink(h=>NAVOF[h]==='vise')}${adm()?'<a href="#vise" data-act="putpr">🧭 Putanja iz naloga (pravila)<span>›</span></a><a href="#prava">🔑 Prava pristupa (administrator)<span>›</span></a><a href="#izvoz">📦 Izvezi podatke<span>›</span></a>':''}</div>${qrBlok()}<p class="note" style="width:fit-content;margin-inline:auto;padding:0 10px;background:var(--bg);margin-top:12px;text-align:center">Verzija aplikacije: <b>${VER}</b>${cfg.osobe?' · imena u bazi ✓':''} · ${esc((users[uid]||{}).ime||'')}</p><p style="text-align:center"><button class="btn ghost" data-act="odjava">Odjava</button></p>`}
+return `<div class="menu">${uid?`<a href="#vise" data-act="ja">${(users[uid]||{}).ime?'Korisnik: '+esc(users[uid].ime):'Tko si?'}<span>›</span></a>`:''}${adm()?`<a href="#vise" data-act="tema">Izgled: ${esc((TEME.find(x=>x[0]===(ls('tema')||'m'))||TEME[1])[1])}<span>${tmOpen?'⌄':'›'}</span></a>`:''}${adm()&&tmOpen?`<div class="tmsel">${TEME.map(([k,n])=>`<button data-tm="${k}" class="${(ls('tema')||'m')===k?'on':''}">${n}</button>`).join('')}</div>`:''}${subLink(h=>NAVOF[h]==='vise')}${adm()?'<a href="#vise" data-act="putpr">Putanja iz naloga (pravila)<span>›</span></a><a href="#prava">Prava pristupa (administrator)<span>›</span></a><a href="#izvoz">Izvezi podatke<span>›</span></a>':''}</div>${qrBlok()}<p class="note" style="width:fit-content;margin-inline:auto;padding:0 10px;background:var(--bg);margin-top:12px;text-align:center">Verzija aplikacije: <b>${VER}</b>${cfg.osobe?' · imena u bazi ✓':''} · ${esc((users[uid]||{}).ime||'')}</p><p style="text-align:center"><button class="btn ghost" data-act="odjava">Odjava</button></p>`}
 const NAVOF={sef:'kancelarija',pvise:'proizvodnja',kancelarija:'kancelarija',kupci:'kancelarija',materijali:'vise',lager:'proizvodnja',proizvodnja:'proizvodnja',moje:'proizvodnja',odrzavanje:'proizvodnja',reklamacije:'proizvodnja',brzinest:'proizvodnja',vise:'vise',nalozi:'vise',dostave:'vise',ljudi:'vise',dnevnik:'vise',chat:'chat',kalendar:'kalendar',pravila:'proizvodnja',dobavljaci:'kancelarija',uvjeti:'kancelarija',korisnici:'vise',prava:'vise',izvoz:'vise',nabava:'proizvodnja'};
 const VIEWS=Object.keys(NAVOF);
 function vSearch(){
