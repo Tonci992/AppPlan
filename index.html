@@ -957,7 +957,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v653';
+const VER='v655';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -1653,8 +1653,8 @@ function lgLkP(t,mob){const tx=String(t||'').trim()||(lgUd?'':String(lgU.lok||''
 // odabran dio lokacije: true kad još nešto treba odabrati
 function lgLkN(v,kraj,nov){const q=lgLk(v);if(!q){const n=nrmK(v);if(!nov&&n&&!lgLkO().some(x=>nrmK(x)===n)&&lgLkL().some(x=>nrmK(x.n+' '+(x.s||'')).startsWith(n))){lgNuM('<span style="color:#ff6b6b">Odaberi zonu.</span>',['lok']);return null}lgLkK=v;return v}if(q.e){lgNuM('<span style="color:#ff6b6b">'+esc(q.e)+'</span>',['lok']);return null}if(!q.k||kraj){lgLkK=q.t;return q.t}lgLkG(q.t);return null}
 function lgLkG(v){lgU.lok=v;lgLkK='';lgUd=false;lgUp='';lgUm='';lgUe=lgUe.filter(x=>x!=='lok');if(lgMobOn()){lgNuR();return}const e=document.querySelector('#lg_nu [data-lgu="lok"]');if(e){if(document.activeElement!==e)e.focus();e.value=v?v+' ':'';e.setSelectionRange(e.value.length,e.value.length);e.style.border=''}const m=document.getElementById('lgu_m');if(m)m.innerHTML='';lgUt=false;lgNuT('lok','')}
-// boje debljina kao u Excelu „Izračun 95” (stupac debljina); ostale debljine tamo nemaju boju
-const LG_DBC={'1.2':'#b4c7e7','2':'#61ffa8','3':'#ffff66','3.1':'#e2f0d9','4':'#ffd966','5':'#ff7c80'};
+// boje debljina kao u Excelu „Izračun 95” (stupac debljina), jače, po njegovoj fotki od 29.12.2026.; ostale debljine tamo nemaju boju
+const LG_DBC={'1.2':'#8ea9db','2':'#00b050','3':'#ffc000','3.1':'#a9d08e','4':'#f58a1f','5':'#ff0000'};
 const lgDbc=v=>LG_DBC[String(+String(v??'').trim().replace(',','.'))]||'',lgDbs=v=>lgDbc(v)?';background:'+lgDbc(v)+';color:#000':'';
 function lgDbF(){const e=document.querySelector('#lg_nu [data-lgu="deb"]');if(e){const c=lgDbc(e.value);e.style.background=c;e.style.color=c?'#000':''}}
 const lgU3=k=>innerWidth>379&&['kl','bo','ob'].includes(k)&&lgUop(k).length>8;
