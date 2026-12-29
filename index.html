@@ -473,7 +473,7 @@ html.tf :is(#pnd,#nv,#main) [aria-label=Zatvori]{background:var(--y)!important;c
 html.tf #lg_nu{border-radius:0!important}
 html.tf .bxz{background:var(--y)!important;color:#0c0d0c!important;border:1px solid #0c0d0c!important}
 html.tf :is(.note,.lt,small){color:var(--mute)}
-html.tf .menu a:hover span{color:#0c0d0c!important}
+html.tf .menu a:hover span{color:#0c0d0c!important}html.tf.tfc .menu a:not(:hover){filter:none}html.tf.tfc .menu a:not(:hover)>span:last-child{color:var(--y)!important}
 html.tf :is(#ns_start button,#main input,#main select){border-radius:0!important}
 }
 body.trz .qx[hidden]{display:block}body.trz .qx{margin-top:-1px!important}
@@ -1026,7 +1026,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v694';
+const VER='v695';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
