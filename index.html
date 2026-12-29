@@ -953,8 +953,8 @@ function vDnevnik(){
   for(const d of deleted)all.push({u:d.u,t:d.t,a:'obrisao',tekst:d.tekst});
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
-const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Brzi nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v648';
+const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
+const VER='v649';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -1341,7 +1341,7 @@ document.addEventListener('click',async e=>{if(view!=='brzinest')return;const t=
   if(t.closest('#bn_go')){if(micOn)micStop();bnTxt=$('#bn_t').value;ls('bnTxt',bnTxt);bnRun();$('#bn_out').innerHTML=bnOut;$('#bn_out').classList.toggle('bnedit',bnEd);if(bnD)bnD.R.slabs.forEach((s,k)=>bnMark(k));bnZoom();$('#bn_out').scrollIntoView({behavior:'smooth',block:'start'});return}
   const zb=t.closest('[data-bnz]');if(zb){const NZ=[20,30,40,50,65,80,100,130,170,220];let z=+ls('nsZ')||50;const k=NZ.reduce((q,v,x)=>Math.abs(v-z)<Math.abs(NZ[q]-z)?x:q,0);z=NZ[Math.max(0,Math.min(NZ.length-1,k+ +zb.dataset.bnz))];ls('nsZ',String(z));bnZoom();return}
   if(t.closest('#bn_ps')){const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};const d={W:num($('#bn_W').value),H:num($('#bn_H').value),k:num($('#bn_k').value),r:num($('#bn_r').value),rot:$('#bn_rot').checked,d:num($('#bn_d').value),fk:num($('#bn_fk').value),t:Date.now(),u:uid||''};if(await guard(db.doc('postavke/nesting').set(d))){cfgNest=d;toast('Postavke spremljene.');if(document.activeElement)document.activeElement.blur();render()}return}
-  if(t.closest('#bn_pdf')&&bnD){const bt=t.closest('#bn_pdf');bt.disabled=true;try{const {W,H,rub,kerf,P,R,kd,ply}=bnD,_u=bnSel=null,dt=new Date(),nm='Brzi nesting '+dt.getDate()+'.'+(dt.getMonth()+1)+'.';const pdf=await nestPDF(nestStranice({tekst:'Brzi nesting',nm,W,H,VW:W,VH:H,rub,kerf,deb:'',P,PE:P,R,poly:ply?R.poly:null,def:ply?R.def:null,kd}));if(await spremiDat(nm.replace(/\./g,'-')+'.pdf',pdf,'application/pdf'))toast('📄 PDF spremljen')}catch(x){console.error(x);toast('PDF nije uspio')}bt.disabled=false}});
+  if(t.closest('#bn_pdf')&&bnD){const bt=t.closest('#bn_pdf');bt.disabled=true;try{const {W,H,rub,kerf,P,R,kd,ply}=bnD,_u=bnSel=null,dt=new Date(),nm='Nesting '+dt.getDate()+'.'+(dt.getMonth()+1)+'.';const pdf=await nestPDF(nestStranice({tekst:'Nesting',nm,W,H,VW:W,VH:H,rub,kerf,deb:'',P,PE:P,R,poly:ply?R.poly:null,def:ply?R.def:null,kd}));if(await spremiDat(nm.replace(/\./g,'-')+'.pdf',pdf,'application/pdf'))toast('📄 PDF spremljen')}catch(x){console.error(x);toast('PDF nije uspio')}bt.disabled=false}});
 (function(){
 /*
  jquery-qrcode v0.14.0 - https://larsjung.de/jquery-qrcode/ */
