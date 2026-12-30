@@ -618,6 +618,7 @@ html.tfh body::after{display:none!important}
 <button class="tg" id="l_first" style="opacity:.6">Prvo pokretanje (samo Tonči)</button></div>
 <script src="config.js"></script>
 <script src="fb.bundle.js"></script>
+<script src="ai.js"></script>
 <script src="qr.js"></script>
 <script>
 {
@@ -1061,7 +1062,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v722';
+const VER='v723';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -4076,7 +4077,7 @@ function pnVPl(){const p=pnS.pd,f=(k,n,c)=>`<label class="pnf"><span>${n}</span>
 // slika otpremnice → podaci o pločama; čita ih Claude (mogućnost sample), a gdje je nema (web) gumba nema
 let pnSm=null,pnSmN=1;
 const pnOtB=()=>pnSm?'<label class="pna bl pnot">📷 Slikaj otpremnicu<input type="file" accept="image/*" multiple data-otf hidden></label>':'';
-const PN_OE={not_granted:'Čitanje slike nije dopušteno',rate_limited:'Previše zahtjeva, pokušaj malo kasnije',image_rejected:'Slika se ne može otvoriti, slikaj ponovno',session_expired:'Prijavi se ponovno pa pokušaj opet'};
+const PN_OE={not_granted:'Čitanje slike nije dopušteno',rate_limited:'Previše zahtjeva, pokušaj malo kasnije',image_rejected:'Slika se ne može otvoriti, slikaj ponovno',session_expired:'Prijavi se ponovno pa pokušaj opet',limit_dana:'Dnevni broj slika je potrošen',nema_kredita:'Nema kredita za čitanje slika',kljuc:'Ključ za čitanje slika ne vrijedi',veza:'Nema veze za čitanje slika'};
 // visoka slika ide u dva dijela s preklopom, da sitna slova ostanu čitljiva
 async function pnOtS(f,dva){let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){throw{code:'image_rejected'}}
   const W=bm.width,H=bm.height,v=H>=W,D=dva&&Math.max(W,H)>1500?[[0,.55],[.45,1]]:[[0,1]],o=[];
