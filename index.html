@@ -1068,7 +1068,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['nacrti','Nacrti'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v738';
+const VER='v739';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -2347,10 +2347,12 @@ function vTrazi(){if(adm())pnSubs();setTimeout(()=>{const z=$('#zq');if(z&&tzU!=
   return `<div class="tzw"><div class="kbar"><input id="zq" type="search" placeholder="Traži bilo što u aplikaciji" aria-label="Traži bilo što u aplikaciji" autocomplete="off" enterkeyhint="search" value="${esc(tq)}"></div><div id="tz_l">${tzHTML()}</div></div>`}
 $('#main').addEventListener('input',e=>{if(e.target.id!=='zq')return;tq=e.target.value;if(tq.trim())tzP=tq;tzB='';clearTimeout(tzT);tzT=setTimeout(()=>{if(view!=='trazi')return;tzPop();tzT=setTimeout(()=>{if(view==='trazi'&&tq.trim().length>2&&document.querySelector('#tz_l .tjr,#tz_l li.it'))tzPam()},2500)},150)});
 $('#main').addEventListener('keydown',e=>{if(e.target.id==='zq'&&e.key==='Enter'){tzPam();if(!matchMedia('(pointer:fine)').matches)e.target.blur()}});
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-v="trazi"]');if(!a)return;tzNovo();tzU=0;if(view==='trazi')render()},true);
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-v="trazi"]');if(!a)return;tzNovo();tzU=1;if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();if(view==='trazi')render();else goView('trazi');
+  // tipkovnica odmah spremna (Tonči 31.12.2026.): mobitel je otvori samo ako se polje označi u samom dodiru, bez čekanja
+  const z=$('#zq');if(z&&!sheetOpen())z.focus({preventScroll:true})},true);
 // strelica Natrag: s rezultata ili brzog pregleda najprije na početak pretraživanja
 document.addEventListener('click',e=>{if(view!=='trazi'||!tq&&!tzB||sheetOpen()||$('#nv.open')||!(e.target.closest&&e.target.closest('#main .ntr')))return;e.preventDefault();e.stopPropagation();natB=Date.now();tq='';tzB='';tzZ='';render();scrollTo(0,0)},true);
-document.addEventListener('click',e=>{if(view!=='trazi')return;const b=e.target.closest&&e.target.closest('[data-tzn],[data-tzo],[data-tzb],[data-tzg],[data-tzx]');if(!b)return;const D=b.dataset;
+document.addEventListener('click',e=>{if(view!=='trazi')return;const b=e.target.closest&&e.target.closest('[data-tzn],[data-tzo],[data-tzb],[data-tzg],[data-tzx]');if(!b)return;const D=b.dataset;{const z=$('#zq');if(z&&document.activeElement===z&&!matchMedia('(pointer:fine)').matches)z.blur()}
   if(D.tzx){ls(tzK('n'),'[]');tzPop();return}
   if(D.tzn!==undefined){tq=tzP=D.tzn;render();scrollTo(0,0);tzPam();return}
   if(D.tzb){tzB=D.tzb;render();scrollTo(0,0);return}
@@ -2438,6 +2440,8 @@ function render(){{const a=document.activeElement,k=view+'|'+phase+'|'+q+'|'+dbS
   for(const a of document.querySelectorAll('#nav a'))a.classList.toggle('on',a.dataset.v===(view==='trazi'?'trazi':NA_DOM(view)?'dom':NAVOF[view]==='vise'?'kancelarija':NAVOF[view])&&!q);{const o=document.querySelector('#nav a[data-v="odrzavanje"]');if(o)o.hidden=zakl('odrzavanje');const k=document.querySelector('#nav a[data-v="kupci"]');if(k)k.hidden=zakl('kupci')}
   $('#hide').setAttribute('aria-pressed',hideDone);
   hbNav();if(!ready){return}
+  // dok se piše u Pretraživanju, osvježi se samo popis: zamjena polja mogla bi zatvoriti tipkovnicu na mobitelu
+  if(view==='trazi'){const z=$('#zq');if(z&&document.activeElement===z){if(z.value!==tq)z.value=tq;tzPop();return}}
   const y=scrollY,dbs=(document.querySelector('.dbw')||{}).scrollLeft||0,sub=SUB.find(x=>x[0]===view),fk=document.activeElement&&/^[kfnz]q$/.test(document.activeElement.id)&&document.activeElement.id;
   $('#main').innerHTML=(!q&&view==='lager'?hbJe()?'':lgTr():!q&&(NAVOF[view]==='proizvodnja'||view==='trazi')?nav2():!q&&NAVOF[view]==='kancelarija'?TRP(view)&&!hbJe()?trak():navK():!q&&TRP(view)&&!hbJe()?trak():'')+hbNas()+(canWrite?'':'<p class="note">Samo pregled: nemaš pravo uređivanja.</p>')+novoBar()+(q?vSearch():{sef:vSef,pvise:vPvise,kancelarija:vKancelarija,proizvodnja:vProizvodnja,moje:vMoje,kupci:vKupci,odrzavanje:vPopravci,vise:vVise,nalozi:vNalozi,dostave:vDostave,ljudi:vLjudi,dnevnik:vDnevnik,materijali:vMaterijali,korisnici:vKorisnici,kalendar:vKalendar,reklamacije:vReklamacije,brzinest:vBrziNest,nacrti:vNacrti,trazi:vTrazi,chat:vChat,dom:vDom,pravila:vPravila,uvjeti:vUvjeti,dobavljaci:vDobavljaci,prava:vPrava,izvoz:vIzvoz,nabava:vNabava,lager:vLager}[(view=='odrzavanje'&&zakl('odrzavanje'))||(view==='kupci'&&zakl('kupci'))?'proizvodnja':view]())+(sub&&!q&&view!=='brzinest'&&view!=='nacrti'&&view!=='chat'&&view!=='lager'?'<div class="acts"><button type="button" class="btn ghost bxz" data-nat="1">Natrag</button></div>':'');setTimeout(chatAfter,0);
   if(fk&&$('#'+fk)){const k=$('#'+fk);k.focus();k.setSelectionRange(k.value.length,k.value.length)}
