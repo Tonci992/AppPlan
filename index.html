@@ -1093,6 +1093,8 @@ function nextStep(cur,ruta){const ci=phsIdx(cur);if(ci<0)return null;
 // kvačica na popisu koji nije u putanji (Nalog, Naplata, „čeka raspored“): prvo stroj iste faze, pa sljedeći korak putanje, pa sljedeća faza
 function sljKv(i){const c=phsIdx(i.lista);if(sitno(i)||c<phsIdx('ncng')||c>phsIdx('dostava'))return null;const r=punaRuta(i),g=i.gotoviStrojevi||{};
   return (PHS[c].id===i.lista&&r.find(x=>phsIdx(x)===c&&x!==i.lista&&!g[x]))||r.find(x=>phsIdx(x)>c)||(c<phsIdx('dostava')?PHS[c+1].id:'f5')}
+// posao završen na stroju: sljedeći stroj koji je stvarno upisan u putanji, inače prva sljedeća faza („čeka raspored”, poslije Obrade Naplata). Isto pravilo kao gpropCilj za kvačice u nalogu.
+function sljStroj(i){const c=phsIdx(i.lista),g=i.gotoviStrojevi||{},R=(Array.isArray(i.ruta)?[...i.ruta]:[]).sort((a,b)=>phsIdx(a)-phsIdx(b)),k=R.indexOf(i.lista);return (k>=0?R.slice(k+1):R.filter(x=>phsIdx(x)>c)).find(x=>!g[x])||(PHS[c+1]||{}).id||''}
 // projekt u fazi bez stroja (Tonči 29.12.2026.): blinka samo na vrhu SVOJE faze, nigdje drugdje
 const rasCard=(l,n)=>{const L=inList(l);if(!L.length)return '';const c=card(l,n||'⏳ Čeka raspored','#e0a100','',L,false,'m',true,l);return L.some(i=>!i.status&&!sitno(i))?`<div class="blinkR">${c}</div>`:c};
 // Dobavljači: jedna tablica za Ostalo i za vrh Nabave (postavke/glavno.dobavljaci: i oznaka, n firma, os osoba, ad adresa, br mobitel, o kvačice)
@@ -1206,7 +1208,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['nacrti','Nacrti'],['galerija','Galerija'],['rnalozi','Nalozi'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v789';
+const VER='v790';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -2397,7 +2399,7 @@ function rdPauza(st){const r=rdO(st);if(!r||!canWrite)return;rdU(r,{pz:[...rdPz(
 function rdNast(st){const r=rdO(st);if(!r||!canWrite)return;const P=rdPz(r).map(({a,b})=>({a,b})),z=P[P.length-1];if(!z||z.b)return;z.b=Date.now();rdU(r,{pz:P});rdOsv()}
 // Gotovo: završi rad, pošalje posao na sljedeći stroj (isti korak kao kvačica na kartici) i odmah pokrene sljedeći na redu
 let rdRadi=false;async function rdGotovo(st){const r=rdO(st);if(!r||!canWrite||rdRadi)return;rdRadi=true;try{const i=items.find(x=>x.id===r.sid),now=Date.now();let nx='',rk={};
- if(i&&!i.status&&i.lista===st&&!sitno(i)){const ru=punaRuta(i),k=ru.indexOf(st);nx=k>=0?(k<ru.length-1?ru[k+1]:''):sljKv(i)||'';if(nx){const M=await traziRok([i],nx);if(!M)return;rk=M.get(i)||{}}}
+ if(i&&!i.status&&i.lista===st&&!sitno(i)){nx=sljStroj(i);if(nx){const M=await traziRok([i],nx);if(!M)return;rk=M.get(i)||{}}}
  const uk=rdUk(st,r.sid),sl=rdRed(st).find(x=>x.id!==r.sid&&!sitno(x)),pz0=(Array.isArray(r.pz)?r.pz:[]).map(({a,b})=>({a,b}));rdZ(r,now,1);let v=null,m=null;
  if(nx){const h=hist(i,'završio '+listName(st)+', poslao na '+listName(nx).replace(' – čeka raspored',''));v={lista:i.lista,red:i.red,faze:i.faze||[],rok:i.rok||'',rokTxt:i.rokTxt||'',rokDat:i.rokDat||'',rokSat:i.rokSat||'',t:Date.now(),zadnji:stamp('vratio na '+listName(st)),povijest:[...h.povijest,stamp('vratio na '+listName(st))]};guard(ref(i.id).update({lista:nx,red:now,...rk,t:now,...naplRok(nx),faze:[...(i.faze||[]),{st,...stamp('gotovo')}],...h}))}
  else if(i&&!i.status&&sitno(i)){v={status:'',t:Date.now()};guard(ref(i.id).update({status:'gotovo',t:now,...hist(i,'gotovo')}))}
