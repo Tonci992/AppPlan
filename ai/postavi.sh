@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uključuje čitanje slika (Claude) u web verziji. Pokreće se u Google Cloud Shellu, može se ponoviti bez štete.
+# Uključuje čitanje slika i poruka te traženje firme po imenu (Claude) u web verziji. Pokreće se u Google Cloud Shellu, može se ponoviti bez štete.
 set -euo pipefail
 P=app-plan-3573d; cd "$(dirname "$0")"
 kraj(){ echo; echo "STALO: $1"; exit 1; }
@@ -25,6 +25,6 @@ echo "3/4 Postavljam na Firebase, traje nekoliko minuta…"
 F=firebase; command -v firebase >/dev/null 2>&1 || F="npx --yes firebase-tools"
 D(){ $F deploy --only functions:ai --project "$P" --non-interactive --force; }
 D || { echo "Prvo postavljanje zna zapeti dok se dozvole ne upišu. Čekam 2 minute i pokušavam ponovno…"; sleep 120; D; } || kraj "Postavljanje nije uspjelo. Pošalji Claudeu zadnjih 20 redaka."
-echo "4/4 Uključujem čitanje slika u aplikaciji…"
-curl -sf -X PATCH "https://firestore.googleapis.com/v1/projects/$P/databases/(default)/documents/postavke/ai" -H "Authorization: Bearer $(gcloud auth print-access-token)" -H 'Content-Type: application/json' -d "{\"fields\":{\"regija\":{\"stringValue\":\"$R\"}}}" >/dev/null || kraj "Postavka nije upisana u bazu. Pokreni istu naredbu još jednom."
-echo; echo "GOTOVO. Zatvori aplikaciju i otvori je ponovno, pa probaj Slikaj u Nestingu."
+echo "4/4 Uključujem Claude u aplikaciji…"
+curl -sf -X PATCH "https://firestore.googleapis.com/v1/projects/$P/databases/(default)/documents/postavke/ai" -H "Authorization: Bearer $(gcloud auth print-access-token)" -H 'Content-Type: application/json' -d "{\"fields\":{\"regija\":{\"stringValue\":\"$R\"},\"v\":{\"integerValue\":\"2\"},\"firma\":{\"booleanValue\":true}}}" >/dev/null || kraj "Postavka nije upisana u bazu. Pokreni istu naredbu još jednom."
+echo; echo "GOTOVO. Zatvori aplikaciju i otvori je ponovno, pa probaj Slikaj u Nestingu i Popuni iz upita u projektu."
