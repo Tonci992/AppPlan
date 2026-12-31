@@ -54,6 +54,12 @@ async function podsjetnici(sad){const L=podZvoni((await db.doc('postavke/podsjet
   const pr=((await db.doc('postavke/glavno').get()).data()||{}).prava||{},kome=OSOBE.filter(o=>o==='tonci'||pr[o]==='admin');let n=0;
   for(const q of N){const [g,m,d]=q.x.d.split('-').map(Number),k=await posalji(kome,{title:'🔔 '+kratko(q.x.n,80),body:(q.pr?'Za '+q.pr+' dana, ':'Danas, ')+d+'.'+m+'.'+g+'.'+(q.x.s?' u '+q.x.s.replace(/^0/,''):''),tag:'pod-'+q.id,url:'./#kalendar'});
     if(k){await st.set({[q.id]:q.kljuc},{merge:true});n+=k}}return n}
-exports.podsjetnik=onSchedule({schedule:'* * * * *',timeZone:'Europe/Zagreb'},()=>podsjetnici(new Date()));
+// zakazane obavijesti (cjenik/obavijestired {l:[{k:'2027-01-04T07:00',o:['tonci'],n:naslov,b:tekst,u:poveznica,g:oznaka}]}): upisuje ih aplikacija, samo administrator (pravila za cjenik).
+// Šalju se u upisani sat po Zagrebu, najviše sat kasnije. Nova vrsta zakazane obavijesti ne traži novo postavljanje na Firebase.
+async function zakazano(sad){const n=zgMin(sad),L=((await db.doc('cjenik/obavijestired').get()).data()||{}).l,N=(Array.isArray(L)?L:[]).filter(q=>q&&q.n&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(q.k||'')&&(d=>d>=0&&d<60)(n-Date.parse(q.k+'Z')/6e4)).slice(0,20);if(!N.length)return 0;
+  const st=db.doc('obavijestistanje/zakazano'),bio=(await st.get()).data()||{};let m=0;
+  for(const q of N){const g=String(q.g||'zak').replace(/[^a-z0-9-]/gi,'').slice(0,40)||'zak',o=(Array.isArray(q.o)?q.o:[]).filter(x=>OSOBE.includes(x));if(!o.length||bio[g]===q.k)continue;
+    const k=await posalji(o,{title:kratko(q.n,80),body:String(q.b||'').slice(0,600),tag:g,url:/^\.\/#[\w=-]*$/.test(q.u||'')?q.u:'./'});if(k){await st.set({[g]:q.k},{merge:true});m+=k}}return m}
+exports.podsjetnik=onSchedule({schedule:'* * * * *',timeZone:'Europe/Zagreb'},async()=>{const d=new Date(),r=await Promise.allSettled([podsjetnici(d),zakazano(d)]);for(const x of r)if(x.status==='rejected')console.error('zakazano slanje',x.reason)});
 if(process.env.FUNCTIONS_EMULATOR)exports.probaRok=require('firebase-functions/v2/https').onRequest(async(q,r)=>{await rokovi(new Date(q.query.d));r.send('ok')});
-if(process.env.FUNCTIONS_EMULATOR||process.env.HRAST_PROBA)module.exports._proba={dani,tkoRadi,rokovi,podsjetnici};
+if(process.env.FUNCTIONS_EMULATOR||process.env.HRAST_PROBA)module.exports._proba={dani,tkoRadi,rokovi,podsjetnici,zakazano};
