@@ -1206,7 +1206,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['nacrti','Nacrti'],['galerija','Galerija'],['rnalozi','Nalozi'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v786';
+const VER='v787';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -2410,9 +2410,9 @@ const rdPosao=(i,st,d)=>`<button type="button" class="rdp" data-rd="${d}" data-k
 // kad se na poslu radilo i prije, broj je zbroj, pa to i piše
 const rdV=(st,r,ms)=>`<div class="v">${r&&rdL(st).some(x=>x.sid===r.sid&&x.id!==r.id)?'<small>Ukupno</small> ':''}${rdT(ms)}</div>`;
 const rdDot=s=>`<i class="rdd" style="background:${s.c}"></i>`;
-// dok Tonči ne odluči kako dečki označavaju rad, obje stranice vidi samo on; za sve: rdVidi=()=>true
-const rdVidi=()=>me==='tonci';
-function vMojStroj(){if(!rdVidi())return vPvise();rdPrati();if(!uid||!users[uid])return '<p class="note">Prvo odaberi tko si.</p><button class="btn" data-act="ja">Tko si?</button>';
+// Moj stroj vide svi (Tonči 31.12.2026. 12:21, kartica „Stranica Moj stroj”); pregled Strojevi s vremenima radnika vidi samo on
+const rdPreg=()=>me==='tonci';
+function vMojStroj(){rdPrati();if(!uid||!users[uid])return '<p class="note">Prvo odaberi tko si.</p><button class="btn" data-act="ja">Tko si?</button>';
  const S=RDS(),M=rdMoji(),z=ls('mjst')||'';let st=S.find(x=>x.id===(rdMj||z))||M[0];if(!st||rdSvi)return `<div class="rdw"><h3 class="rdh">Na kojem stroju radiš?</h3><div class="rdl">${S.map(s=>`<button type="button" class="rdp" data-rd="st" data-k="${s.id}">${rdDot(s)}<span><b>${esc(s.n)}</b></span><i>${esc(rdS(s.id).t)}</i></button>`).join('')}</div></div>`;
  const T=M.some(x=>x.id===st.id)?M:[st,...M],x=rdS(st.id),r=x.r,tab=T.length>1?T.map(s=>`<button type="button" class="${s.id===st.id?'on':''}" style="--c:${s.c}" data-rd="st" data-k="${s.id}" aria-pressed="${s.id===st.id}">${esc(s.n)}</button>`).join(''):`<button type="button" class="on" style="--c:${st.c}" aria-pressed="true">${esc(st.n)}</button>`;
  const ost=x.R.filter(i=>!r||i.id!==r.sid),stoji=!r||x.s!=='r';
@@ -2424,7 +2424,7 @@ function rdTraka(st,d){const a=rdSat(d,'od'),k=rdSat(d,'do'),b=Math.min(k,Math.m
  const S=[];let u={r:0,p:0,s:0},t=a;for(const [x,y,s] of I.map(([x,y,s])=>[Math.max(x,a),Math.min(y,b),s]).filter(x=>x[1]>x[0]).sort((p,q)=>p[0]-q[0])){if(x>t)S.push([t,x,'s']);if(y>t){S.push([Math.max(x,t),y,s]);t=y}}if(b>t)S.push([t,b,'s']);for(const [x,y,s] of S)u[s]+=y-x;
  const n=Math.round((k-a)/36e5);return {ima:u.r+u.p>0,h:`<div class="rdx">${S.map(([x,y,s])=>`<i style="width:${((y-x)/(k-a)*100).toFixed(2)}%;background:${rdBoje[s]}"></i>`).join('')}</div><div class="rdy"><span>${rdHM(a)}</span><span>${rdHM((a+k)/2)}</span><span>${rdHM(k)}</span></div><div class="rdz"><span style="--c:${rdBoje.r}">Radi ${rdT(u.r)}</span>${u.p>=6e4?`<span style="--c:${rdBoje.p}">Pauza ${rdT(u.p)}</span>`:''}<span style="--c:${rdBoje.s}">Stoji ${rdT(u.s)}</span></div>`}}
 const rdPoP=(L)=>{const M=new Map();for(const r of L){const x=M.get(r.sid)||{sid:r.sid,n:rdNaz(r),ms:0,st:{},t:0};const m=rdMs(r);x.ms+=m;x.st[r.st]=(x.st[r.st]||0)+m;x.t=Math.max(x.t,r.do||Date.now());M.set(r.sid,x)}return [...M.values()].filter(x=>x.ms>=6e4).sort((a,b)=>b.t-a.t)};
-function vStroj(){if(!rdVidi())return vPvise();rdPrati();const S=RDS(),s=S.find(x=>x.id===rdSt);if(s){const x=rdS(s.id),r=x.r||null,ost=x.R.filter(i=>!r||i.id!==r.sid),now=Date.now(),D=rdTraka(s.id,now);let j=new Date();do{j=new Date(j.getFullYear(),j.getMonth(),j.getDate()-1)}while(neradni(j));const J=rdTraka(s.id,j.getTime()),P=rdPoP(rdL(s.id)).slice(0,15),dn=rdDan(j,now-864e5)?'Jučer':(DANI[(j.getDay()+6)%7]||[])[2];
+function vStroj(){if(!rdPreg())return vPvise();rdPrati();const S=RDS(),s=S.find(x=>x.id===rdSt);if(s){const x=rdS(s.id),r=x.r||null,ost=x.R.filter(i=>!r||i.id!==r.sid),now=Date.now(),D=rdTraka(s.id,now);let j=new Date();do{j=new Date(j.getFullYear(),j.getMonth(),j.getDate()-1)}while(neradni(j));const J=rdTraka(s.id,j.getTime()),P=rdPoP(rdL(s.id)).slice(0,15),dn=rdDan(j,now-864e5)?'Jučer':(DANI[(j.getDay()+6)%7]||[])[2];
   return `<div class="rdw"><h3 class="rdh">${rdDot(s)}${esc(s.n)}</h3><div class="rdk ${x.s}"><u>${esc(x.t)}${r&&x.s==='r'?' od '+rdHM(r.od):''}${rdTko(s.id,r)?' · '+esc(rdTko(s.id,r)):''}</u>${r?`<h3>${fmt(rdNaz(r))}</h3>`:''}${x.ms!==undefined?rdV(s.id,x.s==='r'&&r,x.ms):''}</div>
   ${ost.length?`<h4 class="rdh">Kasnije</h4><div class="rdl">${ost.map(i=>rdPosao(i,s.id,'otv')).join('')}</div>`:''}${!neradni(new Date())&&now>rdSat(now,'od')&&(D.ima||J.ima)?`<h4 class="rdh">Danas</h4>${D.h}`:''}${J.ima?`<h4 class="rdh">${dn}</h4>${J.h}`:''}
   ${P.length?`<h4 class="rdh">Vrijeme po projektu</h4><div class="rdl">${P.map(p=>`<div class="rdp"><span>${fmt(p.n)}</span><i>${rdT(p.ms)}</i></div>`).join('')}</div>`:''}</div>`}
@@ -2589,7 +2589,7 @@ const PR_GL=[['mojstroj','Moj stroj'],['stroj','Strojevi'],['proizvodnja','Faze'
 const U_DOM=v=>NA_DOM(v)||v==='pvise'||v==='kalendar'||v==='lager';
 const nav2=()=>{const n=((HBN[view]||[''])[0])||(SUB.find(x=>x[0]===view)||[])[1],g=U_DOM(view)?'dom':'pvise';return n&&!hbJe()?`<div class="nv2">${NTR(g)}<a href="#${g}" class="on" title="${g==='dom'?'Početni ekran':'Popis Proizvodnje'}">${esc(n)}</a></div>`:''};
 // stranice pod Proizvodnjom (PVIS) dostupne su i radnicima; Zadaci i Nesting su samo na početnom ekranu (Tonči 29.12.2026.), prava im ostaju po Proizvodnji (NAVOF)
-const vPvise=()=>`<div class="menu">${PR_GL.filter(([h])=>rdVidi()||h==='proizvodnja').map(([h,n])=>`<a href="#${h}">${n}<span>›</span></a>`).join('')}${PVIS.map(v=>subLink(h=>h===v)).join('')}</div>`;
+const vPvise=()=>`<div class="menu">${PR_GL.filter(([h])=>h!=='stroj'||rdPreg()).map(([h,n])=>`<a href="#${h}">${n}<span>›</span></a>`).join('')}${PVIS.map(v=>subLink(h=>h===v)).join('')}</div>`;
 function vKancelarija(){return `<div class="menu">${adm()?PN_GR.map(([k,n])=>`<a href="#kancelarija" data-act="ponude" data-pt="${k}">${n}<span>${k==='r'&&upBroj()?`<b class="upb">${upBroj()}</b> `:''}›</span></a>`).join('')+(pnSubs(),''):''}${subLink(h=>h==='sef')}${canWrite&&!adm()?'<a href="#kancelarija" data-act="nova">Novi nalog<span>›</span></a>':''}${canWrite?'<a href="#kancelarija" data-act="mapa">Novi projekti iz mape (Synology)<span>›</span></a>':''}${subLink(h=>NAVOF[h]==='kancelarija'&&h!=='sef')}${tabZ('vise')?'':'<a href="#vise">Ostalo<span>›</span></a>'}</div>`}
 // ---- početni ekran: osam velikih ikona, aplikacija se otvara na njemu (Tonči 29.12.2026.) ----
 // ikone uzima iz gornjeg reda, brojeve na Kalendaru i Chatu također; DOM8 = njegov redoslijed: [data-v, naziv, stranica]
@@ -2837,7 +2837,7 @@ function render(){{const a=document.activeElement,k=view+'|'+phase+'|'+q+'|'+dbS
   if(dbs){const w=document.querySelector('.dbw');if(w)w.scrollLeft=dbs}
   scrollTo(0,y);paintSel()}
 let navSt=[],backing=false;
-let lgFocus='',lgFocusDo=0;function route(v){let h0=v||location.hash.slice(1);if(MAJ_QL.test(h0)){majQo=h0;h0=ready?view:'dom';setTimeout(majQg,0)}if(h0.indexOf('stroj=')===0){rdMj=h0.slice(6);ls('mjst',rdMj);h0='mojstroj'}if(h0.indexOf('lager=')===0){lgFocus=h0.slice(6);lgFocusDo=Date.now()+15000;h0='lager'}const h=h0,nv=VIEWS.includes(h)?h:'dom';if(nv==='brzinest'&&view!=='brzinest'&&!tabZ(nv)){bnNovo(true);setTimeout(()=>openNesting(null),0)}const view0=view,bk0=backing;if(!backing&&nv!==view&&VIEWS.includes(view))navSt.push(view);backing=false;if(navSt.length>30)navSt.shift();view=nv;if(nv!=='dobavljaci')dbSel='';if(nv!==view0&&!bk0){rdSt='';rdSvi=false};if(nv!=='kalendar')kalR='';render()}
+let lgFocus='',lgFocusDo=0;function route(v){let h0=v||location.hash.slice(1);if(MAJ_QL.test(h0)){majQo=h0;h0=ready?view:'dom';setTimeout(majQg,0)}if(h0.indexOf('stroj=')===0){rdMj=h0.slice(6);ls('mjst',rdMj);h0='mojstroj';if(!v)try{history.replaceState(history.state,'','#mojstroj')}catch(e){}}if(h0.indexOf('lager=')===0){lgFocus=h0.slice(6);lgFocusDo=Date.now()+15000;h0='lager'}const h=h0,nv=VIEWS.includes(h)?h:'dom';if(nv==='brzinest'&&view!=='brzinest'&&!tabZ(nv)){bnNovo(true);setTimeout(()=>openNesting(null),0)}const view0=view,bk0=backing;if(!backing&&nv!==view&&VIEWS.includes(view))navSt.push(view);backing=false;if(navSt.length>30)navSt.shift();view=nv;if(nv!=='dobavljaci')dbSel='';if(nv!==view0&&!bk0){rdSt='';rdSvi=false};if(nv!=='kalendar')kalR='';render()}
 $('#back').onclick=()=>{if($('#nv')&&$('#nv').classList.contains('open')){$('#nv').classList.remove('open');return}if($('#sheet').classList.contains('open')){closeSheet();return}if(view!=='dom')goView('dom')};
 // natrag se pamti na jednom mjestu (vidi „natrag“ niže); ovdje se mijenja samo adresa
 function goView(nv){if(nv===view)return;try{history.replaceState(history.state,'','#'+nv)}catch(e){}route(nv)}
@@ -2871,7 +2871,7 @@ let natB=0;document.addEventListener('click',e=>{if(e.target.closest&&e.target.c
  const korak=()=>{if(H.length<2)return;{const s=sad(),bez=t=>({...t,ov:t.ov.filter(i=>i==='pnd'||s.ov.includes(i))});while(H.length>2&&isto(s,H[H.length-1])&&isto(bez(H[H.length-2]),s))H.splice(H.length-2,1)}radi=1;const t=H[H.length-2];vrati(t);setTimeout(()=>{radi=0;const s=sad();H.pop();
   // ako se korak nije mogao napraviti (npr. nespremljena ponuda traži potvrdu), ostaje zapamćen
   if(!isto(s,H[H.length-1])){H.push(s);try{history.pushState({nz:H.length},'')}catch(e){}}},80)};
- addEventListener('popstate',()=>{if(MAJ_QL.test(location.hash.slice(1)))return;povT=Date.now();if(Date.now()-ign<500){ign=0;return}if(T){clearTimeout(T);sync()}korak()});
+ addEventListener('popstate',()=>{if(MAJ_QL.test(location.hash.slice(1))||location.hash.indexOf('#stroj=')===0)return;povT=Date.now();if(Date.now()-ign<500){ign=0;return}if(T){clearTimeout(T);sync()}korak()});
  // klik na poveznicu stranice na kojoj već jesi ne smije se brojati kao natrag
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a[href^="#"]'))e.preventDefault()});
  // unutar okvira (Claude aplikacija) preglednik ne mora javiti povijest, pa tipku na mišu hvatamo sami
