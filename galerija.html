@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0c0d0c">
+<meta property="og:title" content="Klesarija Hrast">
+<meta property="og:description" content="Naši radovi">
+<title>Klesarija Hrast, naši radovi</title>
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}html{background:#0c0d0c;color:#eceeeb;color-scheme:dark;font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}body{margin:0;padding:calc(18px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+header{max-width:1280px;margin:0 auto 16px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:3px solid #d9f500;padding-bottom:10px}h1{margin:0;font-size:24px;line-height:1.2}header span{color:#b9bdb9;white-space:nowrap}
+main{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}main p{grid-column:1/-1;margin:20px 0;font-size:19px}main form{grid-column:1/-1;max-width:420px;margin:24px 0}main form p{margin:0 0 14px}main input{width:100%;min-height:52px;padding:8px 14px;border:2px solid #c4c8c6;border-radius:10px;background:#1b1d1b;color:#fff;font:700 24px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}main form button{width:100%;min-height:52px;margin-top:10px;background:#d9f500;color:#0c0d0c;font:800 18px system-ui,sans-serif;aspect-ratio:auto}main form button:disabled{opacity:.5}#e{min-height:1.4em;margin:12px 0 0;color:#ffb3ab}canvas,#v,#g{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}main input{-webkit-user-select:text;user-select:text}canvas{pointer-events:none}@media(min-width:760px){main{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}}
+main button{padding:0;border:0;border-radius:8px;overflow:hidden;background:#1b1d1b;aspect-ratio:1;cursor:pointer}main canvas{display:block;width:100%;height:100%;object-fit:cover}button:focus-visible{outline:3px solid #d9f500;outline-offset:2px}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;overflow:hidden;touch-action:pan-y pinch-zoom}dialog canvas{display:block;width:100%;height:100%;object-fit:contain}dialog>span{position:absolute;left:16px;bottom:calc(26px + env(safe-area-inset-bottom));padding:4px 12px;border-radius:20px;background:#000a;color:#fff}
+dialog button{position:absolute;display:grid;place-items:center;width:52px;height:52px;padding:0;border:2px solid #c4c8c6;border-radius:50%;background:#d9f500;color:#0c0d0c;cursor:pointer}dialog svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}#x{right:16px;bottom:calc(16px + env(safe-area-inset-bottom))}.s{top:calc(50% - 26px);display:none!important}#l{left:16px}#d{right:16px}@media(hover:hover) and (min-width:760px){.s{display:grid!important}}
+/* fotografije se vide samo dok je stranica u prvom planu */
+#z{position:fixed;inset:0;z-index:2147483647;display:none;place-items:center;padding:24px;background:#0c0d0c;color:#eceeeb;text-align:center;font-size:19px}.skr #g,.skr dialog canvas{filter:blur(40px);opacity:.25}.skr #z{display:grid}@media print{html,body{display:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Klesarija Hrast</h1><span id="n"></span></header>
+<main id="g"></main>
+<dialog id="v" aria-label="Fotografija"><canvas id="i" role="img" aria-label="Fotografija"></canvas><span id="b"></span><button class="s" id="l" aria-label="Prethodna"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="s" id="d" aria-label="Sljedeća"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button id="x" aria-label="Zatvori"><svg viewBox="0 0 24 24"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></svg></button></dialog>
+<div id="z">Fotografije su skrivene dok ova stranica nije u prvom planu. Dodirni za nastavak.</div>
+<script src="config.js"></script>
+<script>
+// Galerija za vanjske suradnike. Fotografije daje baza tek uz točnu šifru, i to jednom: prvi upis potroši šifru, a prijava živi samo dok je ova stranica otvorena (ništa se ne sprema na uređaj).
+(async()=>{const $=i=>document.getElementById(i),C=window.FB_CONFIG||{},E=window.FB_EMU,D='projects/'+C.projectId+'/databases/(default)/documents',B=(E?'http://127.0.0.1:8085':'https://firestore.googleapis.com')+'/v1/'+D,k=location.hash.slice(1),poruka=t=>{const p=document.createElement('p');p.textContent=t;$('g').replaceChildren(p)};
+addEventListener('hashchange',()=>location.reload());for(const t of ['contextmenu','dragstart','copy'])addEventListener(t,e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
+if(!/^[a-f0-9]{32}$/.test(k)){poruka('Link nije potpun. Zatraži ga ponovno.');return}
+let T='',U='',L=[],n=0,G={},sk=0;
+// slika se crta na platno, pa je preglednik ne nudi za spremanje; skriva se čim stranica izgubi prvi plan ili se stisne tipka za snimku
+const crt=async(c,s,ok)=>{const m=new Image();m.src=s;try{await m.decode()}catch(e){return}if(ok&&!ok())return;c.width=m.naturalWidth;c.height=m.naturalHeight;c.getContext('2d').drawImage(m,0,0)},
+ skr=on=>{if(!L.length)on=false;document.documentElement.classList.toggle('skr',on);const z=$('z'),v=$('v'),p=v.open?v:document.body;if(z.parentNode!==p)p.append(z)},vid=()=>{if(Date.now()>=sk&&document.visibilityState==='visible')skr(false)};
+addEventListener('blur',()=>skr(true));addEventListener('pagehide',()=>skr(true));addEventListener('focus',vid);addEventListener('pointerdown',vid,true);document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'?vid():skr(true));
+const tip=e=>{if(e.key==='PrintScreen'||(e.metaKey&&e.shiftKey)||((e.ctrlKey||e.metaKey)&&/^[ps]$/i.test(e.key))){if(L.length&&/^[ps]$/i.test(e.key))e.preventDefault();sk=Date.now()+2500;skr(true);setTimeout(()=>{if(document.hasFocus())vid()},2600)}};addEventListener('keydown',tip,true);addEventListener('keyup',tip,true);
+const V=v=>!v?null:'stringValue' in v?v.stringValue:'integerValue' in v?+v.integerValue:v.arrayValue?(v.arrayValue.values||[]).map(V):v.mapValue?Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([a,b])=>[a,V(b)])):null,
+ cit=async p=>{const r=await fetch(B+'/'+p,{headers:{Authorization:'Bearer '+T}});if(!r.ok)throw r.status;return V({mapValue:{fields:(await r.json()).fields}})},sl=s=>/^data:image\/(jpeg|png|webp);base64,/.test(s||'')?s:'',
+ post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json',...(T?{Authorization:'Bearer '+T}:{})},body:JSON.stringify(b)});
+async function otvori(sf){
+  if(!T){const r=await post((E?'http://127.0.0.1:9099/identitytoolkit.googleapis.com':'https://identitytoolkit.googleapis.com')+'/v1/accounts:signUp?key='+encodeURIComponent(C.apiKey||'x'),{returnSecureToken:true});if(!r.ok)throw 0;const a=await r.json();U=a.localId;T=a.idToken}
+  const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k+':'+sf)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const r=await post(B+':commit',{writes:[{update:{name:D+'/gledanje/'+k,fields:{u:{stringValue:U},h:{stringValue:h}}},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}},{update:{name:D+'/gledatelji/'+U,fields:{k:{stringValue:k}}}}]});
+  if(!r.ok)throw r.status;poruka('Učitavam fotografije…');
+  for(let q=0;;q++)try{const p=await cit('dijeljeno/'+k),R=await Promise.all(Array.from({length:Math.min(60,p.d||1)-1},(_,i)=>cit('dijeljeno/'+k+'_'+(i+2))));L=[p,...R].flatMap(x=>x.l||[]).filter(x=>x&&/^[a-z0-9]+$/i.test(x.i||'')&&sl(x.th));break}catch(e){if(q>3){poruka('Fotografije se ne mogu učitati. Zatraži novu šifru.');return}await new Promise(z=>setTimeout(z,1500))}
+  if(!L.length){poruka('Na ovom linku više nema fotografija.');return}
+  $('n').textContent='Fotografija: '+L.length;$('g').replaceChildren(...L.map((x,i)=>{const b=document.createElement('button'),m=document.createElement('canvas');b.setAttribute('aria-label','Fotografija '+(i+1));crt(m,x.th);b.append(m);b.onclick=()=>{$('v').showModal();history.pushState({v:1},'');pok(i)};return b}))}
+{const f=document.createElement('form');f.innerHTML='<p>Upiši šifru koju si dobio od Klesarije Hrast. Vrijedi za jedno otvaranje, zato stranicu ne osvježavaj dok gledaš.</p><input id="s" aria-label="Šifra" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"><button>Otvori fotografije</button><p id="e" role="alert"></p>';$('g').replaceChildren(f);
+ f.onsubmit=async e=>{e.preventDefault();const s=$('s').value.toUpperCase().replace(/\s+/g,''),b=f.querySelector('button');if(!s)return;b.disabled=true;$('e').textContent='';try{await otvori(s)}catch(x){if($('e'))$('e').textContent=x===403||x===409||x===400||x===404?'Šifra nije točna ili je već iskorištena. Zatraži novu.':'Nema veze. Provjeri internet i pokušaj ponovno.'}b.disabled=false}}
+async function puna(i){const x=L[i];if(!G[x.i])G[x.i]=cit('zig/'+x.i).then(d=>sl(d.img)||x.th,()=>{delete G[x.i];return x.th});return G[x.i]}
+async function pok(i){n=(i+L.length)%L.length;const j=n,tu=()=>n===j;$('b').textContent=(j+1)+' / '+L.length;await crt($('i'),L[j].th,tu);const s=await puna(j);if(n===j&&$('v').open){await crt($('i'),s,tu);if(L.length>1)puna((j+1)%L.length)}}
+const zat=()=>{if(history.state&&history.state.v)history.back();else $('v').close()};addEventListener('popstate',()=>{if($('v').open)$('v').close()});$('v').addEventListener('cancel',e=>{e.preventDefault();zat()});$('x').onclick=zat;$('l').onclick=()=>pok(n-1);$('d').onclick=()=>pok(n+1);
+addEventListener('keydown',e=>{if(!$('v').open)return;if(e.key==='ArrowLeft')pok(n-1);if(e.key==='ArrowRight')pok(n+1)});
+let X=null,Y=0;$('v').addEventListener('touchstart',e=>{X=e.touches.length===1&&(!window.visualViewport||visualViewport.scale<1.05)?e.touches[0].clientX:null;Y=e.touches[0].clientY},{passive:true});$('v').addEventListener('touchend',e=>{if(X===null)return;const a=e.changedTouches[0].clientX-X,b=e.changedTouches[0].clientY-Y;X=null;if(Math.abs(a)>45&&Math.abs(a)>1.5*Math.abs(b))pok(n+(a<0?1:-1))});
+})();
+</script>
+</body>
+</html>
