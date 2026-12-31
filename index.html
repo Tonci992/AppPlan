@@ -156,6 +156,7 @@ ul{list-style:none;margin:0;padding:0}
 .it.upnov{box-shadow:inset 0 0 0 3px #e0a100}@media(prefers-reduced-motion:no-preference){.it.upnov{animation:upP 1.8s ease-in-out infinite}@keyframes upP{0%,100%{box-shadow:inset 0 0 0 3px #e0a10033}50%{box-shadow:inset 0 0 0 3px #e0a100}}.it{transition:background .2s}.ck::before{transition:background .15s}}
 .mic{margin-top:6px;padding:10px 14px;border-radius:10px;border:1px solid #c9d2dc;background:#eef3f8;font-size:16px;font-weight:600}
 .mic.on{background:#e63946;color:#fff;border-color:#e63946;animation:micp 1.2s infinite}
+.mkw{display:block;position:relative;height:0;z-index:2;grid-column:1/-1}.mki{position:absolute;right:5px;top:5px;width:34px;height:34px;min-height:0;padding:0;margin:0;border:0;border-radius:10px;background:#0c0d0c;color:#d9f500;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}.mki::after{content:"";position:absolute;inset:-5px}.mki[hidden]{display:none}.mki.on{background:#d7261e;color:#fff;animation:micp 1.2s infinite}html.tf .mki{border-radius:0}textarea.mkt{padding-right:46px!important}@media print{.mkw{display:none}}
 @keyframes micp{50%{opacity:.7}}
 .toastm{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:10px;z-index:99;font-size:15px;max-width:90%}
 .seg button.mc.kam{display:flex;align-items:center;gap:4px;width:128px}
@@ -766,29 +767,29 @@ function traziRok(L,nl,sil){const T=sil?L:L.filter(i=>trebaRok(i,nl)||trebaStr(i
   document.body.appendChild(d);setTimeout(()=>(I[0]||d.querySelector('.rqs')).focus(),50)})}
 async function premjestiSel(nl){const rkM=await traziRok([...mSel].map(x=>items.find(y=>y.id===x)).filter(Boolean),nl);if(!rkM){render();return}const ids=[...mSel];mSel.clear();let r=Date.now();for(const id of ids){const i=items.find(x=>x.id===id);if(!i||i.lista===nl)continue;const rk=[...rkM].find(x=>x[0].id===id)?.[1]||{};Object.assign(i,rk);i.lista=nl;i.red=r++;await guard(ref(id).update({lista:nl,red:i.red,...rk,t:Date.now(),...naplRok(nl),...hist(i,'prebacio na '+listName(nl))}))}const b=$('#msb');if(b)b.dataset.n='';paintSel();render()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&mSel.size){mSel.clear();paintSel()}});
-let dict=null,micB=null,micT=null,micBase='',micOn=false;
+let dict=null,micB=null,micT=null,micBase='',micV0='',micOn=false;const micJav=v=>micT.dispatchEvent(new Event(v,{bubbles:!!(micB&&micB._t)}));
 function wsr(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;let r=null;const fp=[],ff=[],fs=[];const st=x=>fs.forEach(f=>f(x));
   return{onPartial:f=>fp.push(f),onFinal:f=>ff.push(f),onState:f=>fs.push(f),
   start(){r=new R();r.lang='hr-HR';r.interimResults=true;r.continuous=true;
     r.onresult=e=>{let it='';for(let k=e.resultIndex;k<e.results.length;k++){const x=e.results[k];if(x.isFinal)ff.forEach(f=>f({text:x[0].transcript.trim()}));else it+=x[0].transcript}if(it)fp.forEach(f=>f({text:it.trim()}))};
     r.onend=()=>st({state:'idle',reason:'stopped'});
-    return new Promise((res,rej)=>{r.onstart=()=>{st({state:'listening'});res()};r.onerror=e=>{const c=e.error==='not-allowed'||e.error==='service-not-allowed'?'not_granted':e.error;rej(Object.assign(new Error(c),{code:c}))};r.start()})},
+    return new Promise((res,rej)=>{r.onstart=()=>{st({state:'listening'});res()};r.onerror=e=>{const c=e.error==='not-allowed'||e.error==='service-not-allowed'?'not_granted':e.error;if(c==='network')toastMsg('Govor treba internet. Nastavi tipkanjem.');rej(Object.assign(new Error(c),{code:c}))};r.start()})},
   stop(){try{r&&r.stop()}catch(e){}return Promise.resolve()}}}
 let micZadnji=0;const micNR=t=>String(t||'').replace(/\s*\bnovi red\b[.,]?\s*/gi,'\n').replace(/\n(\S)/g,(m,b)=>'\n'+b.toLocaleUpperCase('hr'));
 function micPauza(){if(micZadnji&&Date.now()-micZadnji>=2000&&micBase&&!/\n\s*$/.test(micBase))micBase=micBase.replace(/\s+$/,'')+'\n';micZadnji=0}
 function micJoin(a,b){a=a||'';b=micNR(b);if(b&&(!a.trim()||/\n\s*$/.test(a)))b=b[0].toLocaleUpperCase('hr')+b.slice(1);return !b?a:!a?b:a+(/\s$/.test(a)||/^\n/.test(b)?'':' ')+b}
-function micSet(on){micOn=on;if(micB){micB.classList.toggle('on',on);micB.textContent=micB.id==='cmic'?(on?'⏹':'🎤'):(micB.id==='ns_mic'?on?'Zaustavi':'Govori':on?'⏹ Zaustavi':'🎤 Govori')}}
+function micSet(on){micOn=on;if(micB){micB.classList.toggle('on',on);if(micB._t){micB.setAttribute('aria-pressed',on);return}micB.textContent=micB.id==='cmic'?(on?'⏹':'🎤'):(micB.id==='ns_mic'?on?'Zaustavi':'Govori':on?'⏹ Zaustavi':'🎤 Govori')}}
 function micStop(){if(micOn&&dict){Promise.resolve(dict.stop()).catch(()=>{})}micSet(false)}
 function micClick(b){if(!dict)return;if(micOn&&micB===b){micStop();return}if(micOn)micStop();
-  micB=b;micT=document.getElementById(b.dataset.mic);micBase=micT.value;micZadnji=0;
+  micB=b;micT=b._t||document.getElementById(b.dataset.mic);micV0=micBase=micT.value;micZadnji=0;
   const p=dict.start();micSet(true);
   Promise.resolve(p).catch(e=>{micSet(false);const c=(e&&(e.code||e.message))||'';
     if(String(c).includes('not_granted')){b.hidden=true;toastMsg('Mikrofon nije dopušten. Možeš koristiti mikrofon na tipkovnici.')}})}
 function micInit(d){dict=d;if(!d)return;
-  d.onPartial(({text})=>{if(micT){micPauza();micT.value=micJoin(micBase,text);micT.dispatchEvent(new Event('input'))}});
-  d.onFinal(({text})=>{if(micT){micPauza();micBase=micJoin(micBase,text);micZadnji=Date.now();micT.value=micBase;micT.dispatchEvent(new Event('input'))}});
-  d.onState(({state})=>{if(state==='listening')micSet(true);else if(state==='idle')micSet(false)});
-  for(const b of document.querySelectorAll('[data-mic]'))b.hidden=false}
+  d.onPartial(({text})=>{if(micT){micPauza();micT.value=micJoin(micBase,text);micJav('input')}});
+  d.onFinal(({text})=>{if(micT){micPauza();micBase=micJoin(micBase,text);micZadnji=Date.now();micT.value=micBase;micJav('input')}});
+  d.onState(({state})=>{if(state==='listening')micSet(true);else if(state==='idle'){micSet(false);if(micT&&micB&&micB._t&&micT.isConnected&&micT.value!==micV0){micV0=micT.value;micJav('change')}}});
+  for(const b of document.querySelectorAll('[data-mic]'))b.hidden=false;mkSvi()}
 function toastMsg(t){const n=document.createElement('div');n.className='toastm';n.textContent=t;document.body.appendChild(n);setTimeout(()=>{n.parentNode&&n.parentNode.removeChild(n)},4000)}
 let items=[],cfg={radnici:{}},db=null,canWrite=true,q='',hideDone=true,me='',person='jura',personSet=false,uid=null,users={},deleted=[],asked=false,view='strojevi',ready=false;
 const norm=s=>String(s||'').toLowerCase().replace(/đ/g,'d').normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -1172,7 +1173,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['nacrti','Nacrti'],['rnalozi','Nalozi'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v773';
+const VER='v774';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -2024,7 +2025,7 @@ function lgUnext(k){const i=lgUred.indexOf(k);return lgUred.slice(i+1).find(lgUf
 // unos na mobitelu preko cijelog ekrana: gore upisano, dolje pitanje i tipke nadohvat palca; kad se otvori tipkovnica (lgk), polje ide gore da ga ne prekrije
 // PRAVILO (Tonči, 29.12.2026): ponuđeno uvijek pada u listu, jedno ispod drugog, a ne lijevo i desno; brojevi (debljina, red, pozicija) ostaju kao tipke
 const lgLi=k=>!['deb','slk','kol'].includes(k);
-const LG_PAL='.gvw{display:inline-flex;gap:6px;flex:none}.gvb{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:4px 10px;border:0;border-radius:10px;background:#0c0d0c;color:#d9f500;font:700 16px Barlow,system-ui,sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation}.gvb[hidden]{display:none}.lgun>.gvw{margin-top:-5px;margin-bottom:-5px}html.tfs .lgun>.gvw{margin-right:-10px}.lgun .gvb{min-height:35px;padding:0 10px;position:relative}.lgun .gvb::after{content:;position:absolute;inset:-5px 0}.gvm.on{background:#d7261e;color:#fff;min-width:108px}html.tf .gvb{border-radius:0}.gvt{font-size:16px;line-height:1.25;margin:0 0 6px;overflow-wrap:anywhere}.gvt[hidden]{display:none}.lgl>.btn{display:flex;align-items:center;justify-content:flex-start;text-align:left;padding:4px 14px!important}#lgu_t .btn,#lgu_bl .btn{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}body:has(.lgum) #toast{top:112px;bottom:auto}.lgum{position:fixed;left:0;right:0;top:0;bottom:0;z-index:40;padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box}.lgum #lg_nu{height:100%;box-sizing:border-box;display:flex;flex-direction:column}.lgum #lg_nu>*{flex:none}.lgum #lg_nu>#lgu_c{flex:1 1 0;min-height:40px;overflow-y:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;margin-bottom:8px}.lgum #lg_nu>#lgu_dn{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}#lgu_dn>*{flex:none}#lgu_dn>#lgu_t{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}.lgum.lgk #lg_nu>#lgu_c{flex:none;max-height:40px}.lgum.lgk #lgu_t{padding-bottom:45vh;order:2}/* „Dalje” je na dnu preko cijele širine; dok je otvorena tipkovnica ide odmah ispod polja, da ga ne prekrije */#lgu_xo{width:100%;min-height:44px;padding:4px 14px;font-size:19px;margin-top:6px}.lgum.lgk #lgu_xo{order:1;margin:0 0 8px}html.tf .lgun{background:var(--y);color:#0c0d0c;padding:5px 10px}html.tfc .lgun{background:none;color:var(--y);padding:0}';
+const LG_PAL='.gvw{display:inline-flex;gap:6px;flex:none}.gvb{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:4px 10px;border:0;border-radius:10px;background:#0c0d0c;color:#d9f500;font:700 16px Barlow,system-ui,sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation}.gvb[hidden]{display:none}.lgun>.gvw{margin-top:-5px;margin-bottom:-5px}html.tfs .lgun>.gvw{margin-right:-10px}.lgun .gvb{min-height:35px;padding:0 10px;position:relative}.lgun .gvb::after{content:"";position:absolute;inset:-5px 0}.gvm.on{background:#d7261e;color:#fff;min-width:108px}html.tf .gvb{border-radius:0}.gvt{font-size:16px;line-height:1.25;margin:0 0 6px;overflow-wrap:anywhere}.gvt[hidden]{display:none}.lgl>.btn{display:flex;align-items:center;justify-content:flex-start;text-align:left;padding:4px 14px!important}#lgu_t .btn,#lgu_bl .btn{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}body:has(.lgum) #toast{top:112px;bottom:auto}.lgum{position:fixed;left:0;right:0;top:0;bottom:0;z-index:40;padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box}.lgum #lg_nu{height:100%;box-sizing:border-box;display:flex;flex-direction:column}.lgum #lg_nu>*{flex:none}.lgum #lg_nu>#lgu_c{flex:1 1 0;min-height:40px;overflow-y:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;margin-bottom:8px}.lgum #lg_nu>#lgu_dn{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}#lgu_dn>*{flex:none}#lgu_dn>#lgu_t{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}.lgum.lgk #lg_nu>#lgu_c{flex:none;max-height:40px}.lgum.lgk #lgu_t{padding-bottom:45vh;order:2}/* „Dalje” je na dnu preko cijele širine; dok je otvorena tipkovnica ide odmah ispod polja, da ga ne prekrije */#lgu_xo{width:100%;min-height:44px;padding:4px 14px;font-size:19px;margin-top:6px}.lgum.lgk #lgu_xo{order:1;margin:0 0 8px}html.tf .lgun{background:var(--y);color:#0c0d0c;padding:5px 10px}html.tfc .lgun{background:none;color:var(--y);padding:0}';
 const lgPal=()=>lgUo&&lgMobOn()?'lgum':'';
 document.addEventListener('focusin',e=>{if(e.target.id==='lgu_x'&&lgMobOn()){const w=document.getElementById('lg_nuw');if(w)w.classList.add('lgk')}});
 function lgNuV(){return '<div id="lg_nuw" class="'+lgPal()+'">'+lgNuH()+'</div>'}
@@ -2206,7 +2207,7 @@ try{speechSynthesis.getVoices()}catch(e){}
 // natpis i boja gumba, bez ponovnog crtanja stranice
 const gvBH=(s='')=>gvMoze()?`<span class="gvw"${s?` style="${s}"`:''}><button type="button" class="gvb" data-gv="z" aria-label="Pitanja naglas" aria-pressed="${!gv.tih}"${gv.on?'':' hidden'}>${gvZv()}</button><button type="button" class="gvb gvm${gv.on?' on':''}" data-gv="m" aria-pressed="${gv.on}">${gvNt()}</button></span>`:'';
 const gvZv=()=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/>${gv.tih?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>'}</svg>`;
-const gvNt=()=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>${!gv.on?'Govori':gv.st==='slusa'?'Slušam':gv.st==='pita'?'Pitam':'Čekam'}`;
+const gvNtI=v=>`<svg viewBox="0 0 24 24" width="${v}" height="${v}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`,gvNt=()=>gvNtI(20)+`${!gv.on?'Govori':gv.st==='slusa'?'Slušam':gv.st==='pita'?'Pitam':'Čekam'}`;
 const gvTH=()=>`<div class="gvt"${gv.on&&gv.t?'':' hidden'}>${esc(gv.t)}</div>`;
 function gvC(){for(const b of document.querySelectorAll('[data-gv=m]')){b.classList.toggle('on',gv.on);b.setAttribute('aria-pressed',gv.on);b.innerHTML=gvNt()}for(const b of document.querySelectorAll('[data-gv=z]')){b.hidden=!gv.on;b.setAttribute('aria-pressed',!gv.tih);b.innerHTML=gvZv()}for(const d of document.querySelectorAll('.gvt')){d.textContent=gv.t;d.hidden=!(gv.on&&gv.t)}}
 function gvAb(){gv.k++;const r=gv.r;gv.r=null;if(r)try{r.abort?r.abort():Promise.resolve(r.stop()).catch(()=>{})}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
@@ -2297,6 +2298,22 @@ const gvLgI2=k=>{if(k==='ok'&&!lgMobOn()){const b=document.getElementById('lgu_o
 function gvLgN(k,t){t=String(t).toLocaleUpperCase('hr');const x=document.getElementById('lgu_x')||document.querySelector('#lg_nu [data-lgu="'+k+'"]');if(x&&!lgMobOn())x.value=t;else if(x)x.value=t;lgNuT(k,t)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#lg_nu_o,[data-lgut],[data-lgkr],#lgu_r,#lgu_b');if(!t)return;if(t.id==='lg_nu_o'){if(lgUo&&!gv.on&&gvMoze()&&ls('gv_lager')==='1')gvOn(gvLg,'lager')}else if(t.dataset.lgut)gvStoj();else if(gv.on&&lgUo)gvP()});
 document.addEventListener('input',e=>{if(gv.on&&e.isTrusted&&e.target.closest&&e.target.closest('#lg_nu'))gvStoj()});
+// ---- mala ikonica mikrofona u svakom većem polju za tekst (Tonči 31.12.2026. 09:32); tipkanje uvijek ostaje ----
+// Nova stranica ne treba ništa: svaki <textarea> dobije ikonicu sam. Bez nje: polje samo za čitanje, polje koje već ima gumb s data-mic, ili data-bezmic.
+const MK_NE='#cin,#bn_t,#e_nap,#ns_vt,#fe_i,#np_ti,#np_pd,#iz_t,#sh_t,[data-bezmic]';
+function mkSvi(){if(!dict)return;for(const t of document.querySelectorAll('textarea:not(.mkt)')){if(t.readOnly||t.disabled||t.parentNode===document.body||t.matches(MK_NE))continue;
+  const w=document.createElement('span'),b=document.createElement('button');w.className='mkw';b.type='button';b.className='mki';b.setAttribute('aria-label','Unos govorom');b.setAttribute('aria-pressed','false');b.innerHTML=gvNtI(18);b._t=t;w.append(b);t.classList.add('mkt');t.before(w)}}
+{let T=0;new MutationObserver(()=>{if(!T)T=setTimeout(()=>{T=0;mkSvi()},0)}).observe(document.body,{childList:true,subtree:true})}
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.mki'))e.preventDefault()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.mki');if(b){e.preventDefault();micClick(b)}});
+// čim počne tipkati, govor stane i ništa mu se ne prepiše
+document.addEventListener('input',e=>{if(micOn&&e.isTrusted&&e.target===micT){micT=null;micStop()}},true);
+// polje nestane s ekrana: govor stane; ako je stranica samo ponovno nacrtana s istim tekstom, nastavlja se u istom polju
+const micKlj=t=>t.id?'#'+CSS.escape(t.id):['o','nr','dk'].filter(k=>t.dataset[k]).map(k=>'#pnd textarea[data-'+k+'="'+t.dataset[k]+'"]')[0]||'';
+function micPaz(){if(!micOn||!micT)return;if(micT.isConnected){if(micT.checkVisibility?micT.checkVisibility({visibilityProperty:true}):micT.getClientRects().length)return}
+  else{const k=micKlj(micT),n=k&&document.querySelector(k);if(n&&n.value&&n.value===micT.value){mkSvi();const b=n.id&&document.querySelector('[data-mic="'+n.id+'"]')||(n.previousElementSibling||{}).firstElementChild;if(b&&(b.dataset.mic||b._t===n)){micT=n;micB=b;micSet(true);return}}}
+  micT=null;micStop()}
+setInterval(micPaz,400);
 // ---- strojevi: rad na stroju (početak, pauza, gotovo) i pregled svih strojeva (Tonči 31.12.2026. 07:14 i 07:26) ----
 // Zapis: postavke/rad-<stroj>-<GGGG-MM>, jedno polje x<id> po radu {sid,naz,o,ime,od,do,pz:[{a,b}],g,ot}. „Stoji” se računa, ne upisuje se.
 // Polje se uvijek piše cijelo i na vrhu dokumenta: na webu update spaja (setDoc merge) i točku u ključu ne čita kao put, a u Claude verziji zamjenjuje samo navedena polja.
