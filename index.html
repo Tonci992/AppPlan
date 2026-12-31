@@ -1152,7 +1152,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['nacrti','Nacrti'],['rnalozi','Nalozi'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v767';
+const VER='v768';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -2229,7 +2229,7 @@ const LG_GVP={por:'Podrijetlo?',blok:'Koji blok?',vk:'Vrsta kamena?',vrsta:'Koji
 const gvLgK=()=>lgMobOn()?lgUk:lgUf||(lgUred.find(lgUfali)||'ok'),gvLgI=k=>k==='deb'?lgUz(lgU.deb)+(/^1$/.test(lgU.deb)?' centimetar':/[.,]|^[234]$/.test(lgU.deb)?' centimetra':' centimetara'):k==='kl'&&/^[IVX]+$/.test(lgU.kl)?({I:1,II:2,III:3,IV:4,V:5,VI:6,VII:7,VIII:8,IX:9}[lgU.kl]||lgU.kl)+'. sloj':k==='kol'?lgPl(lgKom()).replace('ploču','ploča'):k==='lok'?(lgU.lok.split(' ').pop()||'').replace(/^R(\d)/,'red $1').replace(/^P(\d)/,'pozicija $1').replace(/^L$/,'lijevo').replace(/^D$/,'desno'):k==='blok'?'blok '+lgU.blok:k==='kla'?lgU.kla.replace(/^(\d)\. KLASA$/,'$1. klasa'):lgUz(lgU[k]);
 const gvRj=t=>String(t).toLocaleLowerCase('hr');
 // odgovor na pitanje k: {k, v, c riječi, kraj, x naredba} ili null
-function gvLgO(k,T){if(!T.length)return null;const pr=n=>/^(preskoci|dalje|nista)$/.test(n),L=LG_GVL[k],t0=T[0].n,br=(q,i=0)=>q[i]&&/^\d+(\.\d+)?$/.test(q[i].n);
+function gvLgO(k,T){if(!T.length||k==='ok')return null;const pr=n=>/^(preskoci|dalje|nista)$/.test(n),L=LG_GVL[k],t0=T[0].n,br=(q,i=0)=>q[i]&&/^\d+(\.\d+)?$/.test(q[i].n);
   if(k==='nap')return pr(t0)&&T.length===1||t0==='bez'||/^(nema|ne)$/.test(t0)&&T.length<3?{k,v:'',c:T.length}:{k,v:T.map(x=>x.r).join(' '),c:T.length};
   if(k==='slk')return /^(slikaj|kamera|fotografiraj)$/.test(t0)?{k,x:'cam',c:1}:/^(bez|ne|nema|preskoci|dalje|gotovo)$/.test(t0)?{k,v:lgU.slk,c:t0==='bez'?2:1}:null;
   if(['kol','od','do'].includes(k)){let i=0;if(k==='kol'&&t0==='od'&&br(T,T[1]&&/^ploc/.test(T[1].n)?2:1)){const a=T[1]&&/^ploc/.test(T[1].n)?2:1,d=T.findIndex((x,j)=>j>a&&x.n==='do');if(d>0){const m=br(T,d+1)?d+1:br(T,d+2)?d+2:0;if(m&&+T[m].n>=+T[a].n)return{k,x:'ras',v:[+T[a].n,+T[m].n],c:m+1}}return null}while(T[i]&&!br(T,i)&&LG_GVF.test(T[i].n))i++;return br(T,i)&&/^\d+$/.test(T[i].n)&&+T[i].n>0?{k,v:String(+T[i].n),c:i+1}:null}
