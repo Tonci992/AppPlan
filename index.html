@@ -1062,7 +1062,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['nacrti','Nacrti'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v736';
+const VER='v737';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -2311,8 +2311,8 @@ function tjHTML(){const n=tjN(q);tjR=[];if(!n)return '';if(tjQ!==n){tjQ=n;tjSve=
   return `<section class="card m tjs" style="--c:#3d4247;--hc:#fff"><header><h2>U aplikaciji</h2><span class="cnt">${tjR.length}</span></header><ul>${M.map((x,i)=>`<li><button type="button" class="tjr" data-tj="${i}"><span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></span><i>›</i></button></li>`).join('')}${tjR.length>M.length&&!tjSve?`<li><button type="button" class="tjr tjv" data-tjs="1"><b>Prikaži sve (${tjR.length})</b></button></li>`:''}</ul></section>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tj],[data-tjs]');if(!b)return;if(b.dataset.tjs){tjSve=true;tzPop();return}const x=tjR[+b.dataset.tj];if(x){tzPam();x[2]()}});
 // ---- Pretraživanje kao posebna stranica (Tonči 30.12.2026.) ----
-// Prije upisa pokazuje skupine iz TZ_D: n nedavno traženo, o zadnje otvoreno, b brzi pregledi, g gdje tražiti. Popisi n i o pamte se na uređaju, po osobi.
-const TZ_D='nob';let tq='',tzP='',tzB='',tzZ='',tzT=0,tzU=0;
+// Prije upisa pokazuje sve četiri skupine (Tonči, kartica 31.12.2026.): n nedavno traženo, o zadnje otvoreno, b brzi pregledi, g traži samo u. Popisi n i o pamte se na uređaju, po osobi.
+let tq='',tzP='',tzB='',tzZ='',tzT=0,tzU=0;
 const tzK=k=>'tz'+k+'_'+(me||'x'),tzL=k=>{try{const a=JSON.parse(ls(tzK(k))||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
 // zapamti traženo; dok se ista riječ dopisuje, ostaje samo zadnji oblik
 function tzPam(){const t=tq.trim();if(t.length<2)return;const n=norm(t),L=tzL('n').filter(x=>norm(x)!==n&&!(x===tzZ&&n.startsWith(norm(x))));tzZ=t;ls(tzK('n'),JSON.stringify([t,...L].slice(0,8)))}
@@ -2332,7 +2332,7 @@ function tzPoc(){let h='';const G={
   o:()=>{const N=new Map(vidN()?ncSvi().filter(v=>v.id).map(v=>[v.id,v]):[]),L=[];for(const x of tzL('o')){const id=x.slice(1);if(x[0]==='i'){const i=items.find(y=>y.id===id);if(i&&!skriven(i))L.push(tzRed(`data-tzo="${esc(x)}"`,i.tekst,listName(i.lista)))}else{const v=N.get(id);if(v)L.push(tzRed(`data-tzo="${esc(x)}"`,v.ime,'Nacrti'+(v.pr?' › '+v.pr:'')))}if(L.length>5)break}return tzKar('Zadnje otvoreno',L.join('')||'<li class="tzp">Ovdje će biti narudžbe i nacrti koje si zadnje otvorio.</li>')},
   b:()=>tzKar('Brzi pregledi',TZB().map(([k,n])=>tzRed(`data-tzb="${k}"`,n,'',`<b class="tzb">${tzBL(k).length}</b>`)).join('')),
   g:()=>{const v=x=>!tabZ(x)&&!zakl(x);return tzKar('Traži samo u',[['kupci','Kupci'],['nacrti','Nacrti'],['lager','Ploče u Lageru'],['chat','Fotografije'],['dobavljaci','Dobavljači']].filter(([x])=>v(x)).map(([x,n])=>tzRed(`data-tzg="${x}"`,n)).join(''))}};
-  for(const k of TZ_D)h+=G[k]();return `<div class="tzg">${h}</div>`}
+  for(const k of 'nobg')h+=G[k]();return `<div class="tzg">${h}</div>`}
 const vidN=()=>!tabZ('nacrti')&&!zakl('nacrti');
 function tzHTML(){if(tq.trim()){q=tq.trim();try{return vSearch()}finally{q=''}}
   if(tzB){const b=TZB().find(x=>x[0]===tzB),L=tzBL(tzB);if(b)return `<div class="tbl">${card(null,b[1],'#3d4247','',L,true,'m')}</div>`}return tzPoc()}
@@ -2349,7 +2349,8 @@ document.addEventListener('click',e=>{if(view!=='trazi')return;const b=e.target.
   if(D.tzn!==undefined){tq=tzP=D.tzn;render();scrollTo(0,0);tzPam();return}
   if(D.tzb){tzB=D.tzb;render();scrollTo(0,0);return}
   if(D.tzo){const id=D.tzo.slice(1);if(D.tzo[0]==='i')openEditor(id);else{const v=ncSvi().find(x=>x.id===id);if(v)nacrtProzor(v)}return}
-  if(D.tzg==='lager')tjLg(()=>{lzOn=true;render();lzPoc()});else tjIdi(D.tzg,()=>{if(D.tzg==='chat')chatKan='foto';kupSel=D.tzg==='kupci'?'':kupSel;dbSel=''})});
+  // pretraga Lagera otvara se u jednom koraku, da natrag odmah vrati na Pretraživanje
+  if(D.tzg==='lager'){if(lgQOK()||lagerZ.length){lgKorX();lzOn=true;goView('lager');scrollTo(0,0);lzPoc()}else tjLg(()=>{lzOn=true;render();lzPoc()})}else tjIdi(D.tzg,()=>{if(D.tzg==='chat')chatKan='foto';kupSel=D.tzg==='kupci'?'':kupSel;dbSel=''})});
 function vSearch(){let h='';try{h=tjHTML()}catch(e){console.log('trazilica',e&&e.message)}const o=vSearch0(!!h);return h?`<div class="tbl tjt">${h}</div>${o}`:o}
 function vSearch0(ima){
   const n=norm(q),a=items.filter(i=>!skriven(i)&&norm(i.tekst+' '+listName(i.lista)+' '+(Array.isArray(i.ploceKod)?i.ploceKod.map(x=>x.k).join(' '):'')+' '+OZ.filter(x=>(i.oznake||{})[x[0]]).map(x=>x[2]).join(' ')+(i.nBr?' n'+i.nBr.n+'_':'')+otpL(i).map(x=>x.br?' otp'+x.br+'_':'').join('')).includes(n)).sort((x,y)=>x.lista.localeCompare(y.lista)||byRed(x,y));
