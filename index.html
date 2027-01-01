@@ -1299,7 +1299,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['nacrti','Nacrti'],['galerija','Galerija'],['rnalozi','Nalozi'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v806';
+const VER='v807';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -2489,13 +2489,15 @@ function rdKreni(st,sid){const i=items.find(x=>x.id===sid);if(!i||!canWrite)retu
 function rdPauza(st){const r=rdO(st);if(!r||!canWrite)return;rdU(r,{pz:[...rdPz(r).map(({a,b})=>({a,b})),{a:Date.now(),b:0}]});rdOsv()}
 function rdNast(st){const r=rdO(st);if(!r||!canWrite)return;const P=rdPz(r).map(({a,b})=>({a,b})),z=P[P.length-1];if(!z||z.b)return;z.b=Date.now();rdU(r,{pz:P});rdOsv()}
 // Gotovo: završi rad, pošalje posao na sljedeći stroj (isti korak kao kvačica na kartici) i odmah pokrene sljedeći na redu
-let rdRadi=false;async function rdGotovo(st){const r=rdO(st);if(!r||!canWrite||rdRadi)return;rdRadi=true;try{const i=items.find(x=>x.id===r.sid),now=Date.now();let nx='',rk={};
+// s=1: Stop na kartici posla, stroj staje i sljedeći posao se ne pokreće sam
+let rdRadi=false;async function rdGotovo(st,s){const r=rdO(st);if(!r||!canWrite||rdRadi)return;rdRadi=true;try{const i=items.find(x=>x.id===r.sid),now=Date.now();let nx='',rk={};
  if(i&&!i.status&&i.lista===st&&!sitno(i)){nx=sljStroj(i);if(nx){const M=await traziRok([i],nx);if(!M)return;rk=M.get(i)||{}}}
- const uk=rdUk(st,r.sid),sl=rdRed(st).find(x=>x.id!==r.sid&&!sitno(x)),pz0=(Array.isArray(r.pz)?r.pz:[]).map(({a,b})=>({a,b}));rdZ(r,now,1);let v=null,m=null;
+ const uk=rdUk(st,r.sid),sl=s?null:rdRed(st).find(x=>x.id!==r.sid&&!sitno(x)),pz0=(Array.isArray(r.pz)?r.pz:[]).map(({a,b})=>({a,b}));rdZ(r,now,1);let v=null,m=null;
  if(nx){const h=hist(i,'završio '+listName(st)+', poslao na '+listName(nx).replace(' – čeka raspored',''));v={lista:i.lista,red:i.red,faze:i.faze||[],rok:i.rok||'',rokTxt:i.rokTxt||'',rokDat:i.rokDat||'',rokSat:i.rokSat||'',t:Date.now(),zadnji:stamp('vratio na '+listName(st)),povijest:[...h.povijest,stamp('vratio na '+listName(st))]};guard(ref(i.id).update({lista:nx,red:now,...rk,t:now,...naplRok(nx),faze:[...(i.faze||[]),{st,...stamp('gotovo')}],...h}))}
+ else if(i&&!i.status&&!sitno(i)&&i.lista!==st&&paraOf(i).includes(st)){v={gotoviStrojevi:{[st]:false},t:Date.now(),...hist(i,'vratio na '+listName(st))};guard(ref(i.id).update({gotoviStrojevi:{[st]:true},t:now,...hist(i,'završio '+listName(st))}))}
  else if(i&&!i.status&&sitno(i)){v={status:'',t:Date.now()};guard(ref(i.id).update({status:'gotovo',t:now,...hist(i,'gotovo')}))}
  if(sl)m=rdNovi(st,sl,now+1);rdOsv();
- toast(rdKr(rdNaz(r))+' gotovo, '+rdT(uk),async()=>{if(m)rdU(m,{do:now+1});rdU(r,{do:0,pz:pz0,g:0,ot:Date.now()+1});rdOsv();if(v)await ref(i.id).update(v)})}finally{rdRadi=false}}
+ toast(rdKr(rdNaz(r))+' gotovo, '+rdT(uk)+(s&&nx?', ide na '+listName(nx).replace(' – čeka raspored',''):''),async()=>{if(m)rdU(m,{do:now+1});rdU(r,{do:0,pz:pz0,g:0,ot:Date.now()+1});rdOsv();if(v)await ref(i.id).update(v)});return true}finally{rdRadi=false}}
 const rdKr=t=>String(t).split(/,| - /)[0].trim();
 // ---- stranice ----
 const rdRok=i=>{const t=i.rok?rokLabel(i):'';return t?`<em class="${rokCls(i)==='late'?'ks':''}">${esc(t)}</em>`:''};
@@ -2531,13 +2533,18 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  const t=Date.now();if(t-(rdOsv.t||0)<600)return;rdOsv.t=t;if(a==='kre')rdKreni(st(),k);else if(a==='pau')rdPauza(st());else if(a==='nast')rdNast(st());else if(a==='got')rdGotovo(st());scrollTo(0,0)});
 setInterval(()=>{if(!document.hidden&&(document.activeElement||{}).type!=='time')rdOsv()},3e4);
 // ---- kartica posla: start, pauza i stop na vrhu (Tonči 1.1.2027. 19:14: „zeleni, žuti i crveni … input vrijeme kada se stroj pali i pauzira i gasi”) ----
-// Isti zapisi kao Moj stroj. Stop zatvori rad (g:0), a posao ostaje na stroju; dalje ide kao i dosad (Gotovo na Moj stroj, kvačice u nalogu, premještanje).
+// Isti zapisi kao Moj stroj. Stop = rezanje je završeno (Tonči 1.1.2027. 20:46): isto što i Gotovo na Moj stroj, posao ide dalje, a kartica se zatvori.
+// Nespremljeno na kartici (rdKp se razlikuje od rdKz) prvo se spremi, da se zatvaranjem ne izgubi.
+let rdKz=null;const rdKp=()=>{const p=$('#pane'),b=x=>!x.closest('#e_rd,#e_nal,#e_pj,.mki,.mic');return [...p.querySelectorAll('input,textarea,select')].filter(b).map(x=>x.value).join('|')+[...p.querySelectorAll('button[aria-pressed]')].filter(b).map(x=>x.getAttribute('aria-pressed')).join('')+['#e_kl','#e_upl','#e_xls'].map(x=>(p.querySelector(x)||{}).innerHTML||'').join('|')};
+async function rdKstop(st){const e=$('#e_rd'),id=e&&e.dataset.id,ot=()=>$('#sheet').classList.contains('open'),ck=t=>new Promise(r=>setTimeout(r,t));
+ if(rdKz!==null&&rdKp()!==rdKz){$('#e_save').onclick();do{await ck(120);if(ot()&&!document.querySelector('#rokq.open'))return}while(ot());await ck(120)}
+ if(await rdGotovo(st,1)&&ot()&&($('#e_rd')||{dataset:{}}).dataset.id===id)closeSheet()}
 let rdKs='';const rdKm=i=>{const M=RDS().map(s=>s.id);return [...new Set([i.lista,...paraOf(i)])].filter(x=>M.includes(x))};
 const rdKi=i=>!i.status&&!i.dup&&(rdKm(i).length>0||!sitno(i)&&phsIdx(i.lista)>=phsIdx('f1')&&phsIdx(i.lista)<=phsIdx('f4'));
 const rdKo=(i,L)=>{const T=L.filter(s=>(rdO(s)||{}).sid===i.id),M=rdMoji().map(s=>s.id);return L.includes(rdKs)?rdKs:T[0]||L.find(s=>M.includes(s))||L[0]||''};
 function rdKar(){const e=$('#e_rd');if(!e)return;const i=items.find(x=>x.id===e.dataset.id);if(!i||!rdKi(i)){e.innerHTML='';return}
  const L=rdKm(i),st=rdKo(i,L),r=st&&rdO(st)||null,m=r&&r.sid===i.id?r:null,P=m?rdPz(m):[],z=P[P.length-1],s=!m?'':z&&!z.b?'p':'r',uk=st?rdUk(st,i.id):0,g=(k,c,n,on,ne)=>`<button type="button" class="${c}${on?' on':''}${ne?' ne':''}" data-rk="${k}" aria-pressed="${!!on}"${ne?' aria-disabled="true"':''}>${n}</button>`;
- const h=`<div class="rdg">${g('start','z','Start',s==='r',!st)}${g('pauza','u','Pauza',s==='p',!m)}${g('stop','c','Stop',false,!m)}</div><div class="rdgs">${L.length>1?L.map(x=>`<button type="button" class="${x===st?'on':''}" data-rk="stroj" data-k="${x}" aria-pressed="${x===st}">${rdDot(RDS().find(y=>y.id===x))}${esc(listName(x))}</button>`).join(''):st?`${rdDot(RDS().find(y=>y.id===st))}<b>${esc(listName(st))}</b>`:`<b>${esc(listName(i.lista))}</b>`}<span>${s==='r'?'Radi od '+rdHM(m.od):s==='p'?z.n||!rdDan(z.a,Date.now())?'Zaustavljeno':'Pauza '+rdT(Date.now()-z.a):uk>=6e4?'Stop':''}</span>${m||uk>=6e4?`<b class="uk">${rdT(uk)}</b>`:''}</div>`;
+ const h=`<div class="rdg">${g('start','z','Start',s==='r',!st)}${g('pauza','u','Pauza',s==='p',!m)}${g('stop','c','Stop',false,!m)}</div><div class="rdgs">${L.length>1?L.map(x=>`<button type="button" class="${x===st?'on':''}" data-rk="stroj" data-k="${x}" aria-pressed="${x===st}">${rdDot(RDS().find(y=>y.id===x))}${esc(listName(x))}</button>`).join(''):st?`${rdDot(RDS().find(y=>y.id===st))}<b>${esc(listName(st))}</b>`:`<b>${esc(listName(i.lista))}</b>`}<span>${s==='r'?'Radi od '+rdHM(m.od):s==='p'?z.n||!rdDan(z.a,Date.now())?'Zaustavljeno':'Pauza '+rdT(Date.now()-z.a):uk>=6e4?(rdL(st).filter(x=>x.sid===i.id).pop()||{}).g?'Gotovo':'Zaustavljeno':''}</span>${m||uk>=6e4?`<b class="uk">${rdT(uk)}</b>`:''}</div>`;
  if(e._h!==h){e._h=h;e.innerHTML=h}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#e_rd [data-rk]');if(!b)return;const i=items.find(x=>x.id===$('#e_rd').dataset.id),a=b.dataset.rk;if(!i)return;if(a==='stroj'){rdKs=b.dataset.k;rdKar();return}
  if(!canWrite)return;const t=Date.now(),L=rdKm(i),st=rdKo(i,L);if(!st){toast('Posao još nije na stroju. Prvo ga premjesti na stroj.');return}if(t-(rdOsv.t||0)<600)return;rdOsv.t=t;
@@ -2546,7 +2553,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const S=rdL(st).filter(x=>!x.do).map(x=>({r:x,pz:sir(x)})),n=rdKreni(st,i.id);rdKar();if(S.length&&n)toast(rdKr(rdNaz(S[0].r))+' je zaustavljen, '+listName(st)+' sada radi '+rdKr(i.tekst),async()=>{rdU(n,{do:((rdD[n.k]||{})[n.id]||{}).od});for(const x of S)rdU(x.r,{do:0,pz:x.pz,g:0,ot:Date.now()+1});rdOsv();rdKar()})}
  else if(!m)toast('Prvo stisni Start');
  else if(a==='pauza'){if(p)toast('Već je na pauzi');else{rdPauza(st);rdKar()}}
- else{const pz=sir(m);rdZ(m,t,0);rdOsv();rdKar();toast('Stop, '+rdT(rdUk(st,i.id)),async()=>{rdU(m,{do:0,pz,g:0,ot:Date.now()+1});rdOsv();rdKar()})}});
+ else rdKstop(st)});
 // ---- pretraga lagera korak po korak, kao unos ploče samo obrnuto (Tonči, 29.12.2026: „Želim da ovu tablicu možda maknemo tja… uvijek imam gumb pretraži”) ----
 // lzC odgovori, lzK pitanje, lzR rezultat je otvoren, lzOn prozor na mobitelu; tablica je iza gumba „Tablica”
 // Web ne čita cijeli lager: broji upitom, a kad ostane do 150 ploča pročita ih jednom i dalje sužava kod sebe.
@@ -3169,7 +3176,7 @@ function openEditor(id,preset,goAcc){
         $('#e_ncl').onclick=async e=>{const x=e.target.closest('[data-ncx]');if(x){const L=ncL(),v=L[+x.dataset.ncx];if(!v||!await pitajBrisanje('Obrisati nacrt „'+(v.ime||'')+'“?'))return;const cu=items.find(y=>y.id===id)||i,L2=L.filter(y=>y!==v);const bez=v.mt?{ncBez:[...(cu.ncBez||[]),v.ime+'|'+v.mt]}:{};if(await guard(ref(id).update({nacrti:L2,...bez,t:Date.now(),...hist(cu,'obrisao nacrt '+(v.ime||''))}))){Object.assign(cu,bez);cu.nacrti=L2;i.nacrti=L2;ncP();if(v.sd&&await majNcX(v.sd.slice(3),v.id))return;for(let k=0;k<(v.n||1);k++)try{await db.collection('nacrtdio').doc(v.id+'_'+k).delete()}catch(z){}}return}const o=e.target.closest('[data-nco]');if(o){const v=ncL()[+o.dataset.nco];if(v)otvoriNacrt({...v,sid:v.sd||id,oid:id})}}}
   {const PN=$('#pane'),ac=k=>PN.querySelector('.acc[data-acc="'+k+'"]');const kd=ac('kod'),la=[...PN.querySelectorAll('.acc')].pop();if(kd&&la&&kd!==la)la.after(kd);
   // naziv projekta je na dnu, iznad gumba (Tonči 1.1.2027.); nova kartica i sitni zadaci ostaju s nazivom na vrhu
-  if(id&&!sitno(i)&&!POP.some(x=>x.id===i.lista)){const t=$('#e_t'),p=$('#e_pj'),a=PN.querySelector('.acts.e3');if(a){t.classList.add('dno');a.before(t);if(p)a.before(p)}}{const a=PN.querySelector('.acts.e3'),z=$('#e_save');if(a&&z)a.before(z)}if($('#e_rd')){rdPrati(RDS().filter(x=>rdKm(i).includes(x.id)));rdKar()}}
+  if(id&&!sitno(i)&&!POP.some(x=>x.id===i.lista)){const t=$('#e_t'),p=$('#e_pj'),a=PN.querySelector('.acts.e3');if(a){t.classList.add('dno');a.before(t);if(p)a.before(p)}}{const a=PN.querySelector('.acts.e3'),z=$('#e_save');if(a&&z)a.before(z)}if($('#e_rd')){rdPrati(RDS().filter(x=>rdKm(i).includes(x.id)));rdKar();rdKz=null;setTimeout(()=>{if($('#e_rd'))rdKz=rdKp()},60)}}
   if(goAcc){const h=$('#pane').querySelector(`.acc[data-acc="${goAcc}"] .acch`);if(h){h.click();setTimeout(()=>h.scrollIntoView({block:'start',behavior:'smooth'}),80)}}
   const paintSum=()=>{const S=(k,v)=>{const e=document.getElementById('as_'+k);if(e)e.innerHTML=v};
     const dt=$('#e_rt')&&$('#e_rt').value?(([y,m,d])=>+d+'.'+(+m)+'.')($('#e_rt').value.split('-')):'';
