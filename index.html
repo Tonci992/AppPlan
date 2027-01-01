@@ -1243,7 +1243,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['nacrti','Nacrti'],['galerija','Galerija'],['rnalozi','Nalozi'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v799';
+const VER='v800';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -4811,7 +4811,7 @@ async function pvA(a,v){const S=pnS,o=S.of;
  if(a!=='mjps'||!o||o.vd)return;if(S.pvo){S.pvo='';pvCrt();return}if(!(o.st||[]).length){toast('Upiši stavke');return}const n=o.st.filter(x=>!((x.r||{}).izn>0)).length;if(n&&!pnPot('pvs',`Stavke bez cijene: ${n}. Stisni još jednom za slanje.`))return;
  if((S.od||!o.id)&&!await pnOSv(o))return;if(POSTA&&pvGo(o)){await pnMo(o,'');return}S.pvo=o.id;S.pvk='';S.pvw=1;pnR();const k=await pvSpr(o);S.pvw=0;S.pvk=k;if(!k&&!POSTA)S.pvo='';pvCrt();const e=$('#pv_b .mjn');if(e)e.scrollIntoView({block:'nearest'})}
 // ---- upute za montažu (Tonči 1.1.2027.: „Napiši ih ti, ja odobrim”) ----
-// Ovo su nacrti teksta. Kupac i monter vide samo ono što je odobreno, a odobren ili promijenjen tekst stoji u bazi (cjenik/upute). Redak velikim slovima je naslov, svaki drugi je korak. re = po čemu se prepozna proizvod
+// Ovo su nacrti teksta. Kupac i monter vide samo ono što je odobreno, a odobren ili promijenjen tekst stoji u bazi (cjenik/upute). Redak velikim slovima je naslov, svaki drugi je korak. re = po čemu se prepozna proizvod, op = opće upute, vrijede i kad se proizvod ne prepozna
 const PRS_U=[{i:'step',n:'Stepenice',re:/stub|stepen|gaz|celo|podest/,t:`PRIJE MONTAŽE
 Provjerite broj komada i mjere prema nacrtu. Vidljivo oštećenje javite nam prije lijepljenja.
 Podloga mora biti čvrsta, ravna, suha i čista. Novi beton mora se prije toga osušiti.
@@ -4832,7 +4832,7 @@ ODRŽAVANJE
 Čistite mekom krpom i sredstvom s neutralnim pH. Ne koristite ocat, limun, kiselinu ni izbjeljivač.
 Proliveno vino, ulje, kavu i sok odmah upijte papirom. Ne trljajte.
 Impregnacija usporava upijanje, ali ne sprječava svaku mrlju. Ponovite je kad voda na kamenu više ne ostaje u kapima.`},
-{i:'klup',n:'Klupice i pragovi',re:/klup|prag|\berta|prozor|okapn|poklop|kapa/,t:`PRIJE MONTAŽE
+{i:'klup',n:'Klupice, pragovi i erte',re:/klupi?c|prag|\bert[aeiu]\b|prozor|okapn|poklop|\bkap[aeu]\b/,t:`PRIJE MONTAŽE
 Provjerite broj komada i mjere prema nacrtu. Vidljivo oštećenje javite nam prije lijepljenja.
 Očistite ležište od prašine i žbuke. Mora biti čvrsto, ravno i suho.
 Postavite komad na suho i provjerite stoji li ravno uz prozor ili vrata.
@@ -4840,6 +4840,9 @@ MONTAŽA
 Koristite fleksibilno ljepilo za prirodni kamen, klasa C2 S1. Za svijetli kamen uzmite bijelo ljepilo.
 Nanesite ljepilo na podlogu i na cijelu poleđinu kamena. Komad mora ležati cijelom dužinom, ne samo na krajevima.
 Vanjsku klupicu i prag postavite s padom prema van, najmanje 2 %. Unutarnju klupicu postavite vodoravno.
+Kod okvira prozora i vrata prvo postavite klupicu ili prag, zatim bočne erte, a na kraju gornju.
+Gornju ertu poduprite dok se ljepilo ne stvrdne. Teške erte pričvrstite i metalnim sidrima.
+Kape i poklopnice moraju prelaziti zid s obje strane, da voda kaplje dalje od zida. Spojeve između njih zatvorite silikonom za prirodni kamen.
 Utor na donjoj strani vanjske klupice ostavite slobodan, najmanje 2 cm od zida. On sprječava da voda curi po fasadi.
 Vanjska klupica prelazi preko gotove fasade prema nacrtu, obično 3 do 4 cm.
 Spoj s prozorom, vratima i zidom zatvorite silikonom za prirodni kamen, ne fug masom.
@@ -4851,7 +4854,7 @@ ODRŽAVANJE
 Čistite mekom krpom i sredstvom s neutralnim pH. Ne koristite ocat, limun ni kiselinu.
 Ispod tegli s cvijećem stavite podmetač, jer voda i zemlja ostavljaju mrlje.
 Provjerite silikon jednom godišnje i zamijenite ga gdje se odvojio.`},
-{i:'pod',n:'Podovi',re:/\bpod(ovi|na|ne|ova)?\b|plocic|poploc|oplocen|taraca|teras|dvoris|cokl/,t:`PRIJE MONTAŽE
+{i:'pod',n:'Podovi',re:/\bpod(a|ovi|ova|ove|n[aeiou]\w*)?\b|plocic|poploc|oplocen|taraca|teras|dvoris|cokl|kupaon|kupatil|\btus/,t:`PRIJE MONTAŽE
 Provjerite količinu i mjere prema nacrtu. Vidljivo oštećenje javite nam prije lijepljenja.
 Podloga mora biti čvrsta, ravna i čista, a novi estrih osušen. Vani prije polaganja mora biti gotova hidroizolacija.
 Podno grijanje isključite prije polaganja. Uključite ga tek kad se ljepilo i fuge osuše, i pojačavajte postupno.
@@ -4861,6 +4864,7 @@ Koristite fleksibilno ljepilo za prirodni kamen, klasa C2 S1. Za svijetli kamen 
 Nanesite ljepilo na podlogu i na cijelu poleđinu ploče. Ispod ploče ne smije ostati prazan prostor.
 Ne polažite kamen bez fuge. Unutra je fuga obično 2 do 3 mm, a vani šira, prema nacrtu.
 Vani napravite pad od najmanje 2 %, da voda otječe.
+U kupaonici i tušu hidroizolacija mora biti gotova prije polaganja, a pad ide prema odvodu.
 Dilatacije koje postoje u podlozi moraju se nastaviti kroz kamen.
 Uz zid ostavite razmak i zatvorite ga silikonom za prirodni kamen ili pokrijte coklom.
 Ljepilo s lica kamena obrišite odmah, vlažnom spužvom. Ne koristite kiselinu.
@@ -4873,7 +4877,7 @@ Perite vodom i sredstvom s neutralnim pH. Ne koristite ocat, limun, kiselinu ni 
 Na ulaz stavite otirač, jer pijesak grebe kamen.
 Proliveno odmah upijte papirom. Ne trljajte.
 Impregnacija usporava upijanje, ali ne sprječava svaku mrlju. Ponovite je kad voda na kamenu više ne ostaje u kapima.`},
-{i:'obl',n:'Obloge i fasade',re:/oblog|fasad|zid|kamin|maska|stup/,t:`PRIJE MONTAŽE
+{i:'obl',n:'Obloge i fasade',re:/oblog|fasad|zid|kamin|\bmask|kupaon|kupatil/,t:`PRIJE MONTAŽE
 Provjerite količinu i mjere prema nacrtu. Vidljivo oštećenje javite nam prije lijepljenja.
 Kamen debljine 1 cm teži oko 27 kg po m². Provjerite može li zid ili žbuka to nositi.
 Podloga mora biti čvrsta, ravna, suha i čista. Boju i slabu žbuku uklonite.
@@ -4914,7 +4918,7 @@ Nakon kupanja isperite kamen čistom vodom. Klor i sol s vremenom oštećuju pov
 Kemikalije za bazen ne ostavljajte na kamenu i ne prelijevajte ih preko ruba.
 Čistite sredstvom s neutralnim pH. Ne koristite kiselinu ni sredstvo za kamenac.
 Provjerite fuge i silikon prije svake sezone.`},
-{i:'rad',n:'Radne ploče',re:/radn|kuhinj|pult|sank|stol|umivaon|lavabo|skaf/,t:`PRIJE MONTAŽE
+{i:'rad',n:'Radne ploče i umivaonici',re:/radn|kuhinj|pult|sank|\bstol|umivaon|lavabo|skaf/,t:`PRIJE MONTAŽE
 Provjerite mjere i izreze za sudoper i ploču za kuhanje prema nacrtu. Vidljivo oštećenje javite nam prije postavljanja.
 Ormarići moraju biti pričvršćeni, ravni i u istoj visini. Provjerite ih libelom.
 Ploču nosite uspravno, na rubu, i nikad položenu. Najslabija je oko izreza, zato je tamo ne opterećujte.
@@ -4925,13 +4929,34 @@ Uz zid ostavite 2 do 3 mm i zatvorite silikonom za prirodni kamen.
 Spoj dviju ploča zalijepite dvokomponentnim ljepilom u boji kamena. Višak uklonite odmah.
 Oko ploče za kuhanje ostavite razmak koji piše u njenim uputama.
 Ne stajte i ne klečite na ploči.
+Umivaonik i škaf postavite na čvrst nosač. Spojite odvod i provjerite da ne pušta vodu prije nego zatvorite spojeve silikonom.
 NAKON MONTAŽE
 Ne opterećujte spoj i ne koristite sudoper dok se ljepilo i silikon ne stvrdnu.
 ODRŽAVANJE
 Režite na dasci, a vruće lonce stavite na podmetač.
 Čistite mekom krpom i sredstvom s neutralnim pH. Ne koristite ocat, limun ni sredstvo za kamenac.
 Proliveno vino, ulje, kavu i sok odmah upijte papirom.
-Prirodni kamen povremeno impregnirajte sredstvom koje smije doći u dodir s hranom. Kvarc i keramika se ne impregniraju.`}];
+Prirodni kamen povremeno impregnirajte sredstvom koje smije doći u dodir s hranom. Kvarc i keramika se ne impregniraju.`},
+{i:'opc',n:'Opće upute',op:1,re:/stup|balustr|ograd|spomen|nadgrob|\bvaz|zardinj|dimnja|fontan|\bklup[aeu]\b|\bkugl/,t:`PRIJE MONTAŽE
+Provjerite broj komada i mjere prema nacrtu. Vidljivo oštećenje javite nam prije postavljanja.
+Podloga ili temelj mora biti čvrst, ravan, suh i čist. Novi beton mora se prije toga osušiti.
+Teške komade dižite dizalicom i širokim trakama, nikad lancem ili sajlom. Zaštitite rubove na mjestu gdje ih traka steže.
+Kamen ne spuštajte na rub ni na tvrdi pod. Ispod stavite drvo ili stiropor.
+MONTAŽA
+Postavite komad na suho i provjerite stoji li ravno i okomito.
+Koristite fleksibilno ljepilo za prirodni kamen, klasa C2 S1. Za svijetli kamen uzmite bijelo ljepilo.
+Nanesite ljepilo na podlogu i na cijelu donju stranu kamena. Ispod kamena ne smije ostati prazan prostor.
+Stupove, balustrade i druge visoke komade spojite i trnovima od nehrđajućeg čelika, prema nacrtu. Samo ljepilo nije dovoljno.
+Poduprite visoke komade dok se ljepilo ne stvrdne.
+Spojeve zatvorite fug masom ili silikonom za prirodni kamen. Vani se voda ne smije zadržavati na kamenu ni ulaziti u spojeve.
+Ljepilo s lica kamena obrišite odmah, vlažnom spužvom. Ne koristite kiselinu.
+NAKON MONTAŽE
+Ne opterećujte kamen i ne naslanjajte se na njega dok se ljepilo ne stvrdne. Vrijeme piše na vreći ljepila.
+Do kraja radova pokrijte ga materijalom koji propušta zrak, ne najlonom.
+ODRŽAVANJE
+Čistite mekom krpom ili četkom i sredstvom s neutralnim pH. Ne koristite ocat, limun, kiselinu ni izbjeljivač.
+Iz vaza i žardinjera voda mora slobodno otjecati, jer zimi led može rascijepiti kamen.
+Provjerite spojeve jednom godišnje i zatvorite ih gdje su popustili.`}];
 // ---- kupac i monter iza QR koda (Tonči 1.1.2027.: „Na taj qr kod bi trebao moći kupac i monter ući sa šifrom”) ----
 // Stranica p.html čita samo potvrdadok/<id>, a id nastaje iz šifre, pa tko nema šifru od baze ne dobije ništa. Kupac vidi ponudu, nacrt, otpremnicu, račun i upute; monter lokaciju, radni nalog, nacrt i upute, bez cijena i bez kupčeva broja.
 // cjenik/pri_<projekt> = {l:[{k šifra kupca, id paket kupca, mi paket montera, d {izvor:{h otisak, i, n, v, j}} gotove datoteke, v {izvor:0|1} odluka ureda, a {nacrt: što je dopisano}, rac računi, hk i hm otisak zadnjeg paketa, r tko upravo slaže}]}
@@ -5003,7 +5028,7 @@ function prsIz(p,P){const D=majD(p.id),L=[],V=P.v||{},put=x=>{const d=x.c;L.push
   for(const x of D.t){const s=x.id.lastIndexOf('|'),i=items.find(z=>z.id===x.id.slice(0,s)),k=+x.id.slice(s+1),z=i&&otpL(i)[k];if(z)put({k:'t:'+x.id,g:'t',n:'Otpremnica '+x.n,m:[prsDa(z.t),z.potpis||z.dost?'potpisana':''].filter(Boolean).join(' · '),h:prsHs(JSON.stringify([z.t,z.br,z.r,z.dost||0,(z.potpis||'').length,z.kup,z.voz])),c:true,gr:()=>prsOt(i.id,k)})}
   (P.rac||[]).forEach((r,n)=>put({k:'r:'+r.i,g:'r',n:'Račun '+(n+1),m:String(r.ime||'').replace(/\.[^.]+$/,''),h:r.i,c:true,r}));
   for(const x of D.g){const i=items.find(z=>z.id===x.id);if(i&&i.nalog&&(i.nalog.grupe||[]).length)put({k:'g:'+i.id,g:'g',n:'Radni nalog '+x.n,m:majNp(i,p.id),h:prsNo(i),f:true,q:i.id,gr:()=>prsNa(i.id)})}
-  const pro=norm([p.pro,...D.g.map(x=>x.pro)].join(' '));for(const u of prsUp()){const c=u.re.test(pro);if(c||u.ok||V['u:'+u.i])put({k:'u:'+u.i,g:'u',n:u.n,m:'',h:prsHs(u.t),c,ok:u.ok,tx:u.t,f:true})}
+  const pro=norm([p.pro,...D.g.map(x=>x.pro)].join(' ')),UP=prsUp(),nu=!UP.some(u=>!u.op&&u.re.test(pro));for(const u of UP){const c=u.re.test(pro)||!!u.op&&nu;if(c||u.ok||V['u:'+u.i])put({k:'u:'+u.i,g:'u',n:u.n,m:'',h:prsHs(u.t),c,ok:u.ok,tx:u.t,f:true})}
   for(const x of L)if(x.g==='u'){x.f=!!x.ok&&(x.c||x.c0);x.c=!!x.ok&&x.c}
   return L}
 // paket: točno ono što stranica pokaže. Datoteka koja se još slaže piše se bez f, a koja se ne može složiti ima x
