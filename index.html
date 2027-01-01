@@ -1310,7 +1310,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['nacrti','Nacrti'],['galerija','Galerija'],['rnalozi','Nalozi'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v809';
+const VER='v810';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -2377,7 +2377,10 @@ function gvCuj(A){const c=gvT(A[0]).map(x=>x.n).join(' ');if(/^(stani|stop|preki
   if(gv.a.cuo(A)){try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}else{gv.t='Nisam razumio: '+A[0];gvC();gvP('Nisam razumio.')}}
 // ---- brojevi i riječi: „tristo puta sto pedeset”, „jedan zarez dva”, „dva i pol”, „300x150” ----
 const GV_B={nula:0,jedan:1,jedna:1,jedno:1,jednu:1,dva:2,dvije:2,tri:3,cetiri:4,cetri:4,pet:5,sest:6,sedam:7,osam:8,devet:9,deset:10,jedanaest:11,dvanaest:12,trinaest:13,cetrnaest:14,petnaest:15,sesnaest:16,sedamnaest:17,osamnaest:18,devetnaest:19,dvadeset:20,trideset:30,cetrdeset:40,pedeset:50,sezdeset:60,sedamdeset:70,osamdeset:80,devedeset:90,sto:100,stotinu:100,dvjesto:200,dvjesta:200,dvesto:200,tristo:300,trista:300,cetiristo:400,cetristo:400,petsto:500,sesto:600,seststo:600,sedamsto:700,osamsto:800,devetsto:900};
-function gvT(t){const S=String(t||'').replace(/(\d)\s*[x×*]\s*(?=\d)/gi,'$1 x ').replace(/(\d)(?=[a-zčćžšđ])/gi,'$1 ').replace(/(\d)[.,](?!\d)/g,'$1').split(/\s+/).map(r=>r.replace(/^[„"'(]+|[.,;:!?”"')]+$/g,'')).filter(Boolean).map(r=>({r,n:norm(r)})),O=[],b=n=>Object.prototype.hasOwnProperty.call(GV_B,n)?GV_B[n]:-1;
+// spojeno napisan broj rastavi na riječi: „stopedeset” → „sto pedeset”; riječ koja nije cijela od brojeva ostaje kakva je
+const GV_K=[...Object.keys(GV_B),'tisucu','tisuce','tisuca','hiljadu','hiljade','hiljada','i','pol','zarez'].sort((a,b)=>b.length-a.length),gvRas=t=>{const B=k=>Object.prototype.hasOwnProperty.call(GV_B,k)||/^(tisuc|hiljad)u$/.test(k),D=s=>{if(!s)return [];for(const k of GV_K)if(s.startsWith(k)){const r=D(s.slice(k.length));if(r)return [k,...r]}return null};
+  return String(t||'').split(/(\s+)/).map(w=>{const n=norm(w).replace(/[.,;:!?]+$/,'');if(n.length<6||!/^[a-z]+$/.test(n)||GV_K.includes(n))return w;const r=D(n);return r&&r.length>1&&B(r[0])?r.join(' '):w}).join('')};
+function gvT(t){const S=gvRas(t).replace(/(\d)\s*[x×*]\s*(?=\d)/gi,'$1 x ').replace(/(\d)(?=[a-zčćžšđ])/gi,'$1 ').replace(/(\d)[.,](?!\d)/g,'$1').split(/\s+/).map(r=>r.replace(/^[„"'(]+|[.,;:!?”"')]+$/g,'')).filter(Boolean).map(r=>({r,n:norm(r)})),O=[],b=n=>Object.prototype.hasOwnProperty.call(GV_B,n)?GV_B[n]:-1;
   for(let i=0;i<S.length;){let v=b(S[i].n);if(v<0){if(/^(tisucu|hiljadu)$/.test(S[i].n)){v=1000;i++}else{O.push(S[i++]);continue}}else i++;
     // veći broj pa manji: sto pedeset pet; „dvadeset i pet”; „dvije tisuće trista”
     let z=v>=1000?1000:v>=100?100:v>=20?10:1;if(z===1&&v>0&&S[i]&&/^(tisuce|tisuca|hiljade|hiljada)$/.test(S[i].n)){v*=1000;z=1000;i++}
@@ -2546,7 +2549,7 @@ setInterval(()=>{if(!document.hidden&&(document.activeElement||{}).type!=='time'
 // ---- kartica posla: start, pauza i stop na vrhu (Tonči 1.1.2027. 19:14: „zeleni, žuti i crveni … input vrijeme kada se stroj pali i pauzira i gasi”) ----
 // Isti zapisi kao Moj stroj. Stop = rezanje je završeno (Tonči 1.1.2027. 20:46): isto što i Gotovo na Moj stroj, posao ide dalje, a kartica se zatvori.
 // Nespremljeno na kartici (rdKp se razlikuje od rdKz) prvo se spremi, da se zatvaranjem ne izgubi.
-let rdKz=null;const rdKp=()=>{const p=$('#pane'),b=x=>!x.closest('#e_rd,#e_nal,#e_pj,.mki,.mic');return [...p.querySelectorAll('input,textarea,select')].filter(b).map(x=>x.value).join('|')+[...p.querySelectorAll('button[aria-pressed]')].filter(b).map(x=>x.getAttribute('aria-pressed')).join('')+['#e_kl','#e_upl','#e_xls'].map(x=>(p.querySelector(x)||{}).innerHTML||'').join('|')};
+let rdKz=null;const rdKp=()=>{const p=$('#pane'),b=x=>!x.closest('#e_rd,#e_nal,#e_pj,#e_pl,.mki,.mic');return [...p.querySelectorAll('input,textarea,select')].filter(b).map(x=>x.value).join('|')+[...p.querySelectorAll('button[aria-pressed]')].filter(b).map(x=>x.getAttribute('aria-pressed')).join('')+['#e_kl','#e_upl','#e_xls'].map(x=>(p.querySelector(x)||{}).innerHTML||'').join('|')};
 async function rdKstop(st){const e=$('#e_rd'),id=e&&e.dataset.id,ot=()=>$('#sheet').classList.contains('open'),ck=t=>new Promise(r=>setTimeout(r,t));
  if(rdKz!==null&&rdKp()!==rdKz){$('#e_save').onclick();do{await ck(120);if(ot()&&!document.querySelector('#rokq.open'))return}while(ot());await ck(120)}
  if(await rdGotovo(st,1)&&ot()&&($('#e_rd')||{dataset:{}}).dataset.id===id)closeSheet()}
