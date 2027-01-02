@@ -1450,7 +1450,7 @@ function vDnevnik(){
   all.sort((a,b)=>b.t-a.t);
   return all.length?`<ul class="log">${all.slice(0,200).map(h=>`<li><span class="lt">${hm(h.t)}</span><b>${esc(who(h.u).split(' ')[0])}</b><span>${esc(h.a||'')}</span><span class="lx">${esc(h.tekst||'')}</span></li>`).join('')}</ul>`:'<p class="note">Još nema zabilježenih radnji.</p>'}
 const SUB=[['sef','Pregled za šefa'],['odrzavanje','Održavanje'],['kupci','Kupci'],['dobavljaci','Dobavljači'],['nabava','Nabava'],['reklamacije','Reklamacije'],['brzinest','Nesting'],['nacrti','Nacrti'],['galerija','Galerija'],['rnalozi','Nalozi'],['korisnici','Uređaji i PIN-ovi'],['dnevnik','Dnevnik (tko je što radio)'],['pravila','Pravila'],['uvjeti','Opći uvjeti poslovanja'],['lager','Lager']];
-const VER='v840';
+const VER='v841';
 const nf=x=>typeof x==='number'?x.toLocaleString('hr-HR',{maximumFractionDigits:2}):esc(x??'');
 const matsOf=i=>Array.isArray(i.materijali)?i.materijali:[];
 async function unzipXlsx(buf){
@@ -5512,7 +5512,7 @@ function syIz(){const L=[],J=new Map(majL().filter(p=>p.br).map(p=>[p.id,p])),PO
     if(s)put(s,p,t||0,pod,ime+', poslano '+syDt(posl||Date.parse(o.dat)||t),h,()=>prsPo(o.id),{fix:1,cs:h});if(v==='z'&&!(o.gr||[]).some(G=>(G.red||[]).some(pnPun)))continue;put('d_'+o.id,p,t||0,pod,ime,h,v==='z'?()=>syOb(()=>{const q=pnRaz(JSON.parse(JSON.stringify(o)));if(majPb(q))q.br=String(q.pjn);pnZPr(q)},'.sheet'):()=>prsPo(o.id),{za:s?{k:s.replace(/[^A-Za-z0-9_-]/g,'-'),h}:null})}
   for(const o of pnNrL()){const {t,zadnji,povijest,...c}=o;if(o.pri||!(o.red||[]).length)continue;put('n_'+o.id,J.get(o.pjid)||pri(IT.get(o.sid)),t||0,'NARUDŽBA',pnIme({vd:'n',br:o.br,...majPf(o),naziv:o.naziv||o.dob}),syJs(c),()=>syOb(()=>pnNrPr(JSON.parse(JSON.stringify(o)))))}
   const V=new Set();for(const i of items){if(i.dup||i.dupOf)continue;const p=pri(i),t=i.t||0;
-    if(i.nalog&&(i.nalog.grupe||[]).length&&!V.has(nalK(i))){V.add(nalK(i));put('g_'+i.id,p,t,'RN',dokNaz(nalBr(i)||'NALOG',i),prsNo(i),()=>prsNa(i.id))}
+    if(i.nalog&&(i.nalog.grupe||[]).length&&!V.has(nalK(i))){V.add(nalK(i));put('g_'+i.id,p,t,'RN',dokNaz(nalBr(i)||'NALOG',i),syJs(i.nalog),()=>prsNa(i.id))}
     otpL(i).forEach((x,k)=>{if(x.pri)return;const ime=dokNaz(otpBr(x),i),h=prsHs(syJs([x.t,x.br,x.pjn,x.r,x.kup,x.voz,x.vozilo])),s=x.potpis?'ts_'+i.id+'_'+k+'_'+prsHs(x.potpis).slice(0,8):'';if(s)put(s,p,x.t||t,'OTPREMNICA',ime+', potpisana',h,()=>prsOt(i.id,k),{fix:1});else put('t_'+i.id+'_'+k,p,x.t||t,'OTPREMNICA',ime,h,()=>prsOt(i.id,k))})}
   for(const p of J.values()){for(const r of (prsP(p.id)||{}).rac||[])put('r_'+r.i,p,0,'RAČUN',r.ime||'racun.pdf','',()=>syDat({id:r.i,n:r.n,ime:r.ime,kol:'potvrdadok'}),{fix:1,cij:1});
     // nacrt dodan u aplikaciji; nacrt koji je došao iz mape (put, mt) već je na Synologyju
@@ -5528,13 +5528,15 @@ async function syPos(x){const d={v:x.v||'d',k:x.k,pid:x.p?x.p.id:'',g:x.g||pnGod
     d.ime=x.cij?x.ime:x.ime.slice(0,180).trim()+(z.j==='j'?'.jpg':'.pdf');d.pod=x.pod;d.vel=z.by.length;d.n=Math.max(1,Math.ceil(z.by.length/3e5));d.id='syd_'+x.k.slice(0,60)+'_'+prsNi(5);if(x.nc)d.nc=x.nc;
     for(let k=0;k<d.n;k++){const p=z.by.subarray(k*3e5,(k+1)*3e5);let s='';for(let q=0;q<p.length;q+=32768)s+=String.fromCharCode.apply(null,p.subarray(q,q+32768));await prsSet('kancmape/'+d.id+'_'+k,{d:btoa(s)})}}
   const s='kancmape/sy_'+x.k,st=await docSvjez(s);await prsSet(s,d);if(st&&st.id&&st.id!==d.id)for(let k=0;k<(st.n||0);k++)prsDel('kancmape/'+st.id+'_'+k)}
+// otisci ovise o inačici: kad je poslala novija, starija otvorena aplikacija stane dok se ne osvježi
+const SY_AV=parseInt(VER.slice(1))||0;
 async function syRad(){if(syR||!syOn())return;if(!prsUc()){sySin(6e3);return}syR=syR||1;let jos=0,moj=0;
   try{// mobitel čeka dulje, da posao prije uzme računalo
     if(!prsUk)prsUk=Date.now();const ce=prsUk+(matchMedia('(pointer:coarse)').matches?12e4:25e3)-Date.now();if(ce>0){jos=ce+100;return}
     // pristup prethodnom popisu i samo jedan uređaj odjednom
     let L=syIz();if(syM&&!syFal(L,syM).length)return;const po=await docSvjez('postavke/mape');if(!po||!(po.ver>=2)||Date.now()-po.t>7*864e5){jos=6e5;return}
-    let z=await docSvjez('kancmape/syst')||{};syM=z.m||{};if(!syPs){syPs=syPos0();if(syPs&&syPs!==z.pos)await syStav({pos:syPs})}let F=syFal(L,syM);if(!F.length)return;if(z.r&&z.r.x!==prsJa&&Date.now()-z.r.t<18e4){jos=9e4;return}
-    await syStav({r:{x:prsJa,t:Date.now()}});moj=1;await new Promise(q=>setTimeout(q,1500));z=await docSvjez('kancmape/syst')||{};if(!z.r||z.r.x!==prsJa){moj=0;jos=9e4;return}
+    let z=await docSvjez('kancmape/syst')||{};if((z.av||0)>SY_AV)return;syM=z.m||{};if(!syPs){syPs=syPos0();if(syPs&&syPs!==z.pos)await syStav({pos:syPs})}let F=syFal(L,syM);if(!F.length)return;if(z.r&&z.r.x!==prsJa&&Date.now()-z.r.t<18e4){jos=9e4;return}
+    await syStav({av:SY_AV,r:{x:prsJa,t:Date.now()}});moj=1;await new Promise(q=>setTimeout(q,1500));z=await docSvjez('kancmape/syst')||{};if(!z.r||z.r.x!==prsJa){moj=0;jos=9e4;return}
     let n=0;for(const x of F){if(!syOn()){jos=6e4;break}if(++n>200){jos=3e5;break}if(x.p&&!majN(x.p.id))continue;
       try{sySl=x.ime||'';await syPos(x)}catch(e){console.log('synology',x.k,e&&e.message);syZ.set(x.k,Date.now());jos=jos||9.5e5;continue}
       const h=x.fix?prsHs(x.cs||''):x.h;syM[x.k]=h;await syStav({m:{[x.k]:h},r:{x:prsJa,t:Date.now()}})}}
