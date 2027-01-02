@@ -3,7 +3,7 @@
 Aplikacija za praćenje proizvodnje. Radi u pregledniku i može se dodati na početni zaslon mobitela.
 
 Adresa: https://tonci992.github.io/AppPlan/
-Zadnja verzija: v820
+Zadnja verzija: v822
 
 ## Datoteke
 
